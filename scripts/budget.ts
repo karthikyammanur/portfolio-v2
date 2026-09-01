@@ -1,0 +1,180 @@
+/**
+ * Gate 1 -- client JavaScript budget.
+ *
+ * Walks the built dist/ directory, resolves the JS each page actually loads
+ * (including the transitive module graph reachable from that page's entry
+ * scripts), and gzips the real bytes off disk. Nothing here trusts a
+ * build-reported size.
+ *
+ * Per page: 15 KB gzipped. Whole site: 40 KB gzipped across unique assets.
+ */
+import { gzipSync } from 'node:zlib';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join, resolve, dirname, posix, sep } from 'node:path';
+
+const PER_PAGE_LIMIT = 15 * 1024;
+const SITE_LIMIT = 40 * 1024;
+
+const DIST = resolve(process.cwd(), 'dist');
+
+function walk(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) out.push(...walk(full));
+    else out.push(full);
+  }
+  return out;
+}
+
+/** Every src/href a page references, plus anything an inline script imports. */
+function referencesIn(html: string): string[] {
+  const refs: string[] = [];
+  const attr = /<script[^>]*\ssrc=["']([^"']+)["']/gi;
+  const modulepreload = /<link[^>]*rel=["'](?:modulepreload|preload)["'][^>]*href=["']([^"']+)["']/gi;
+  const hrefFirst = /<link[^>]*href=["']([^"']+)["'][^>]*rel=["'](?:modulepreload|preload)["']/gi;
+  const inlineImport = /import\s*\(?\s*["']([^"']+\.js)["']/gi;
+  for (const re of [attr, modulepreload, hrefFirst, inlineImport]) {
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(html)) !== null) {
+      const ref = m[1];
+      if (ref !== undefined) refs.push(ref);
+    }
+  }
+  return refs;
+}
+
+/** Static + dynamic import specifiers inside a built JS module. */
+function importsIn(js: string): string[] {
+  const out: string[] = [];
+  const patterns = [
+    /(?:^|[^\w$])(?:import|export)\s*(?:[\s\S]*?)\sfrom\s*["']([^"']+)["']/g,
+    /(?:^|[^\w$])import\s*["']([^"']+)["']/g,
+    /(?:^|[^\w$])import\s*\(\s*["']([^"']+)["']\s*\)/g,
+  ];
+  for (const re of patterns) {
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(js)) !== null) {
+      const spec = m[1];
+      if (spec !== undefined) out.push(spec);
+    }
+  }
+  return out;
+}
+
+/** Resolve a reference to a real file inside dist/, or null if external. */
+function toDistFile(ref: string, fromFile: string): string | null {
+  if (/^[a-z]+:/i.test(ref) || ref.startsWith('//')) return null;
+  const clean = ref.split('?')[0]?.split('#')[0];
+  if (clean === undefined || clean === '') return null;
+  const path = clean.startsWith('/')
+    ? join(DIST, clean)
+    : resolve(dirname(fromFile), clean);
+  if (!existsSync(path) || !statSync(path).isFile()) return null;
+  if (!path.startsWith(DIST)) return null;
+  return path;
+}
+
+function gzipLen(buf: Buffer): number {
+  return gzipSync(buf, { level: 9 }).length;
+}
+
+function kb(n: number): string {
+  return `${(n / 1024).toFixed(2)} KB`;
+}
+
+if (!existsSync(DIST)) {
+  console.error('budget: dist/ not found. Run `pnpm build` first.');
+  process.exit(1);
+}
+
+const allFiles = walk(DIST);
+const pages = allFiles.filter((f) => f.endsWith('.html'));
+
+const siteAssets = new Set<string>();
+const rows: { page: string; bytes: number; assets: number; inline: number }[] = [];
+
+for (const page of pages) {
+  const html = readFileSync(page, 'utf8');
+  const seen = new Set<string>();
+  const queue: { file: string; from: string }[] = referencesIn(html)
+    .map((r) => ({ file: r, from: page }));
+
+  while (queue.length > 0) {
+    const next = queue.shift();
+    if (next === undefined) break;
+    const resolved = toDistFile(next.file, next.from);
+    if (resolved === null || !resolved.endsWith('.js')) continue;
+    if (seen.has(resolved)) continue;
+    seen.add(resolved);
+    const src = readFileSync(resolved, 'utf8');
+    for (const spec of importsIn(src)) queue.push({ file: spec, from: resolved });
+  }
+
+  let pageBytes = 0;
+  for (const asset of seen) {
+    pageBytes += gzipLen(readFileSync(asset));
+    siteAssets.add(asset);
+  }
+
+  // Inline scripts count against the page but are not a shared site asset.
+  const inlineSrc = collectInline(html);
+  const inlineGz = inlineSrc.length > 0 ? gzipLen(Buffer.from(inlineSrc, 'utf8')) : 0;
+  pageBytes += inlineGz;
+
+  const route = posix.normalize(page.slice(DIST.length).split(sep).join('/'));
+  rows.push({ page: route, bytes: pageBytes, assets: seen.size, inline: inlineGz });
+}
+
+function collectInline(html: string): string {
+  let out = '';
+  const re = /<script([^>]*)>([\s\S]*?)<\/script>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html)) !== null) {
+    const attrs = m[1] ?? '';
+    const body = m[2] ?? '';
+    if (/\ssrc=/i.test(attrs)) continue;
+    if (/type=["'](?:application\/(?:ld\+)?json|importmap)["']/i.test(attrs)) continue;
+    out += body;
+  }
+  return out;
+}
+
+let siteBytes = 0;
+for (const asset of siteAssets) siteBytes += gzipLen(readFileSync(asset));
+
+rows.sort((a, b) => b.bytes - a.bytes);
+
+console.log('');
+console.log('Client JS budget (gzipped, measured off disk)');
+console.log('---------------------------------------------');
+for (const row of rows) {
+  const flag = row.bytes > PER_PAGE_LIMIT ? 'FAIL' : 'ok  ';
+  console.log(
+    `  ${flag}  ${kb(row.bytes).padStart(9)}  ${String(row.assets).padStart(2)} asset(s)  ${row.page}`,
+  );
+}
+console.log('---------------------------------------------');
+console.log(`  Pages:       ${rows.length}`);
+console.log(`  Per page:    ${kb(PER_PAGE_LIMIT)} limit`);
+console.log(`  Site total:  ${kb(siteBytes)} / ${kb(SITE_LIMIT)} limit  (${siteAssets.size} unique asset(s))`);
+console.log('');
+
+const overPages = rows.filter((r) => r.bytes > PER_PAGE_LIMIT);
+let failed = false;
+
+for (const row of overPages) {
+  console.error(
+    `budget: ${row.page} ships ${kb(row.bytes)} of gzipped client JS, over the ${kb(PER_PAGE_LIMIT)} per-page limit by ${kb(row.bytes - PER_PAGE_LIMIT)}.`,
+  );
+  failed = true;
+}
+
+if (siteBytes > SITE_LIMIT) {
+  console.error(
+    `budget: site total ${kb(siteBytes)} of gzipped client JS, over the ${kb(SITE_LIMIT)} limit by ${kb(siteBytes - SITE_LIMIT)}.`,
+  );
+  failed = true;
+}
+
+process.exit(failed ? 1 : 0);
