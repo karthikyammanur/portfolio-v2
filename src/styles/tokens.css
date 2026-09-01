@@ -1,0 +1,12 @@
+/*
+ * This is the ONLY file in this repository permitted to contain a color.
+ *
+ * Hex literals, rgb(), rgba(), hsl(), and CSS named colors are a lint failure
+ * everywhere else -- enforced by stylelint for .css and by
+ * tests/no-color-literals.test.ts for .astro and .ts. Everything else consumes
+ * color through the custom properties defined here.
+ *
+ * No tokens yet. Those arrive in task 1.1.
+ */
+
+@import 'tailwindcss';
