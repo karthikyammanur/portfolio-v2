@@ -1,0 +1,343 @@
+# Design System Addendum
+
+**Status:** Extends `portfolio-design-system.md`. That document remains authoritative. Where
+this file is silent, the original governs. Where this file speaks, it is because the original
+did not cover the case.
+
+Four things the original does not cover, all of them required by the build:
+
+1. Dark mode (the original defines one register only)
+2. Multi-page information architecture (the original specifies a single page)
+3. The colophon instrument panel (a new component)
+4. The photo archive (the original forbids color photography; the archive needs an exception)
+
+---
+
+## 1. The two registers: Paper and Plate
+
+The original is a light-mode specification. Rather than inventing a second design, treat the
+site as one document printed on two stocks.
+
+**Paper.** Off-white, high-key, cobalt registration. This is the original document, unchanged.
+
+**Plate.** The same layout printed as a photographic plate: warm near-black stock, low-key
+imagery, bone ink, ember registration. Same grid, same type scale, same rules, same spacing,
+same restraint. Nothing moves. Only the stock changes.
+
+This is not an inversion and must not be implemented as one. An inversion produces
+`#000` on `#fff`, which kills the grain, reads as an OLED gimmick, and violates the
+original's core instruction that this is a physical-feeling artifact.
+
+### Token set
+
+Every token in the original keeps its name and its role. Only its value changes.
+
+```css
+:root,
+:root[data-theme="light"] {
+  /* PAPER */
+  --paper:      #f2f2f0;
+  --white:      #fafafa;
+  --gray-100:   #e5e5e3;
+  --gray-300:   #b8b8b6;
+  --gray-500:   #777775;
+  --gray-700:   #3a3a39;
+  --ink:        #050505;
+
+  --accent:     #315cff;   /* cobalt */
+  --artifact-a: #35a8ff;   /* cyan, misregistration only */
+  --artifact-b: #ff4b45;   /* red, misregistration only */
+
+  --noise-opacity: 0.04;
+  --image-filter: grayscale(1) contrast(1.25) brightness(1.08);
+}
+
+:root[data-theme="dark"] {
+  /* PLATE */
+  --paper:      #0b0a09;   /* warm near-black. Never #000. */
+  --white:      #131211;
+  --gray-100:   #1c1a18;
+  --gray-300:   #3b3835;
+  --gray-500:   #8a8580;
+  --gray-700:   #c9c4bd;
+  --ink:        #ece7e0;   /* bone */
+
+  --accent:     #ff6a4d;   /* ember */
+  --artifact-a: #35a8ff;
+  --artifact-b: #ff4b45;
+
+  --noise-opacity: 0.07;
+  --image-filter: grayscale(1) contrast(1.15) brightness(0.82);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { /* repeat the PLATE block verbatim */ }
+}
+```
+
+Note the rename: the original's `--black` becomes `--ink`, because in the Plate register it is
+the lightest value on the page. Every other name survives. Do a project-wide rename once, at
+the token layer, and never refer to a literal color anywhere else.
+
+### Why the accent shifts from cobalt to ember
+
+This is not taste. The original requires (section 2) that `--accent-blue` pass AA for normal
+text, because it is the link color inside body copy. Measured contrast against the Plate
+background `#0b0a09`:
+
+| Color | Ratio on `#0b0a09` | Verdict |
+|---|---|---|
+| `#315cff` cobalt, unchanged | **3.87** | Fails AA for body text |
+| `#6b8cff` cobalt, lifted | 6.42 | Passes, but reads as a different brand |
+| `#ff6a4d` ember | **6.99** | Passes |
+
+Cobalt cannot survive the move to a dark stock without being lightened into a color that no
+longer reads as the same accent. Ember passes cleanly, and it is the register the darkroom
+metaphor asks for anyway. The two accents are siblings, not a brand change: both are the
+single functional color, both appear in the same six permitted places, both are held under
+the same ten percent ceiling.
+
+### Verified contrast, both registers
+
+| Role | Paper | Plate |
+|---|---|---|
+| Body copy on ground (`--gray-700`) | 10.16 | 11.41 |
+| Headings on ground (`--ink`) | 18.18 | 16.08 |
+| Metadata on ground (`--gray-500`) | 4.00 | 5.41 |
+| Accent on ground | 4.56 | 6.99 |
+| Rule color on ground (`--gray-300`) | 1.70 | 1.70 |
+
+The rule color fails as text in both registers, which is correct and intentional. The original
+already forbids using `--gray-300` as a text color. That prohibition now has a number behind it.
+
+Metadata is the weak link in Paper at 4.00. The original already restricts it to 10px to 12px
+uppercase and requires meaningful metadata to be paired with a darker element carrying the same
+meaning. Keep that restriction. It is stricter in the register that needs it.
+
+### What changes and what does not
+
+Changes between registers: the seven neutrals, the accent, noise opacity, image filter.
+
+Does not change: grid, spacing scale, type scale, tracking, leading, rule weights, motion
+timings, component structure, copy, image crops, layout at any breakpoint.
+
+If a component needs a structural change to work in the other register, the component is wrong.
+Fix the component, not the theme.
+
+---
+
+## 2. The exposure control (theme toggle)
+
+The toggle is an editorial control, not a UI widget. No sun icon. No moon icon. No sliding pill.
+
+**Form.** In the header band, in the technical metadata cluster (columns 8 to 12), a two-stop
+control set in `.meta`:
+
+```
+EXPOSURE   ■ PAPER   □ PLATE
+```
+
+The active stop is a filled 6px square in `--ink`. The inactive stop is a 6px square with a 1px
+`--gray-300` border and no fill. Stop labels are 10px uppercase at 0.12em tracking, matching
+every other metadata string on the page. No border, no fill, no background on the control itself.
+
+**Semantics.** A `<fieldset>` with two `<input type="radio">` and real `<label>` elements, or a
+single `<button role="switch" aria-checked>`. Either is acceptable; a radio pair is preferred
+because the two states are named rather than on/off. Focus outline is the required 1px accent
+outline at 2px offset. Keyboard operable with arrow keys (radio) or Space (switch).
+
+**Transition.** One crossfade of the whole document via the View Transitions API, 180ms, linear.
+Feature-detect; where unsupported, the swap is instant, which is a correct outcome and not a
+degradation.
+
+Do not transition color on individual elements. A `transition: background-color 300ms` on `*`
+repaints the entire tree, produces visible tearing on long pages, and is the single most common
+way this effect is done badly.
+
+**Signature.** On activation only, the registration artifact fires once across the header rule:
+the cyan and red offsets separate to 1px and return over 120ms linear. This is the original's
+section 9 aberration, spent on the one interaction that deserves it. It fires once per toggle,
+never on load, never on hover of the control, and not at all under `prefers-reduced-motion`.
+
+**No flash.** A blocking inline script in `<head>`, before any stylesheet, reads
+`localStorage.theme` then `matchMedia('(prefers-color-scheme: dark)')` and stamps `data-theme`
+on `<html>`. This must run synchronously. Any implementation that sets the theme in a React
+effect will flash, and a flash on load is a rejection-checklist failure even though the original
+does not list it.
+
+---
+
+## 3. Information architecture
+
+The original's section 13 describes the index page. It remains correct and unchanged as the
+specification for `/`. The following extends it to a multi-page site.
+
+| Route | Name | Contents |
+|---|---|---|
+| `/` | Index | Header band, hero, statement, selected work (five rows), one full-bleed image plate, current status. Exactly as section 13. |
+| `/work` | Work | Enumerated index of all sixteen projects. Rows only. No cards. Optional filter by context. |
+| `/work/[slug]` | Record | One project. Metadata block, body, stack string, results table, links, images. Sixteen static pages. |
+| `/experience` | Experience | Eight roles reverse-chronological, plus the two research entries, plus the skills inventory as a dense metadata band at the foot. |
+| `/hackathons` | Hackathons | Every hackathon with event, date, placement, team size, and the project produced. Genuinely enumerated, so numbering is legitimate. |
+| `/archive` | Archive | The photo archive, organised by location. |
+| `/contact` | Contact | Email form, links, and the agent connection block. |
+| `/colophon` | Colophon | The instrument panel, technical colophon, verification legend. |
+
+**Navigation.** The header band carries `WORK / EXPERIENCE / HACKATHONS / ARCHIVE / CONTACT` in
+`.meta`, right-aligned in columns 8 to 12, with the exposure control beneath. `COLOPHON` appears
+in the footer only, because that is where a colophon belongs.
+
+The current route is marked with a filled square preceding the label, matching the exposure
+control's vocabulary. Not an underline, not a color change, not a weight change.
+
+**Page rhythm.** Every page opens with the same header band and the same full-bleed `--ink` rule
+beneath it. Every page closes with the colophon footer. Between them, each page is a sequence of
+bands separated by rules. This repetition is the system. Do not vary it per page to make a page
+feel special.
+
+**Section rhythm is the known failure point.** The original warns about this in section 15. Every
+band gets its vertical padding from a single shared component, never from a per-page class. There
+is exactly one place in the codebase where `--space-9` and `--space-10` are applied as section
+padding.
+
+**Redirect.** The current site has a hidden `/classified` route holding the photo archive. It may
+be linked externally. Add a permanent redirect `/classified` to `/archive`.
+
+---
+
+## 4. The colophon instrument panel
+
+A new component, and the site's one memorable interaction. It is informative rather than
+decorative: the site reports on itself in real, checkable numbers.
+
+### 4a. Per-page footer line
+
+Every page carries a single `.meta` line in the colophon footer:
+
+```
+THIS PAGE   LCP 612MS   JS 31.4KB   CLS 0.000
+```
+
+Measured live in the visitor's own browser. This is the memorable element. It appears on all
+eight routes and costs one line of 10px metadata.
+
+### 4b. Full panel at `/colophon`
+
+Three columns of dense metadata, per the original's section 13.6 footer structure.
+
+**Measured, live, client-side:**
+
+- LCP, INP, CLS, TTFB for the current page, via `PerformanceObserver`
+- Transfer size and JavaScript bytes for the current route, summed from
+  `performance.getEntriesByType('resource')` using `encodedBodySize`
+- Font load time
+
+**Baked at build, from CI and Vercel environment:**
+
+- Commit SHA, short, linked to GitHub
+- Build timestamp, Next version, Node version
+- Route count, project count, experience count, image count
+- Lighthouse performance, accessibility, best-practices, and SEO scores from the last CI run,
+  read from a committed JSON that CI writes
+
+**Static, editorial:**
+
+- Typeface and the fallback actually used
+- Grid specification
+- The verification legend: what `verified` and `estimated` mean in the source vault
+- Build year
+
+### Constraints
+
+- Numbers render in `font-variant-numeric: tabular-nums` with a reserved character width.
+  A number updating from `612` to `1204` must not shift a single pixel. Zero CLS from the
+  instrument is a hard requirement; an instrument that degrades the thing it measures is a joke
+  at the site's expense.
+- Measurement is deferred behind `requestIdleCallback` and dynamically imported. Total
+  main-thread cost under 5ms.
+- Every API is feature-detected. Safari does not report INP the same way. A missing metric
+  renders as an em-width dash in `--gray-500`, never as `NaN`, `undefined`, `0`, or a spinner.
+- No metric is ever presented as better than it is. If Lighthouse drops to 91, the page says 91.
+  The entire value of this component is that it is falsifiable.
+
+---
+
+## 5. The photo archive: a documented deviation
+
+The original, section 7, states images are never full-color photography. That rule protects the
+interface. The archive is not interface; it is the object the interface displays.
+
+**The deviation, stated precisely:**
+
+- At rest, in the grid: grayscale per the original's filter. Unchanged.
+- On hover or focus of a single tile: that tile returns to full color over 120ms linear.
+  No scale, no shadow, no lift. Only saturation.
+- In the lightbox: full color.
+- Everywhere else on the site, including the index page's image plate: grayscale, always.
+
+Rationale: an archive whose contents are permanently desaturated is a worse archive. Color is the
+record. Restricting it to interaction keeps every static screenshot of the site compliant with the
+original's neutral ratio, which is the property section 2 actually protects.
+
+This is the only deviation from the original in the entire build. It is not license to introduce
+color anywhere else.
+
+**Layout.** CSS Grid with per-item column and row spans computed from each image's aspect ratio,
+plus `grid-auto-flow: dense`. No masonry library. Masonry libraries are JavaScript, they measure
+in a layout loop, and they are a direct cause of the lag this site is not permitted to have.
+
+**Lightbox.** Native `<dialog>`. Keyboard navigation with arrow keys and Escape. Focus trapped by
+the element's own semantics. Roughly 1KB of inline script. No library.
+
+**Images.** Every image carries explicit intrinsic width and height. Cloudinary serves AVIF with a
+WebP fallback. A blurred low-quality placeholder is generated at build time. Cumulative layout
+shift from images is zero, not small.
+
+---
+
+## 6. Index page band order (supersedes section 13 of the original)
+
+The original's section 13 lists: header, hero, statement, selected work, research, colophon. Two
+changes, both following from the positioning decision recorded below.
+
+Revised order for `/`:
+
+1. Header band
+2. Hero
+3. `01 / STATEMENT`
+4. `02 / SELECTED WORK`, five rows, broken once by the full-bleed image plate
+5. `03 / CURRENT`
+6. Colophon footer
+
+**Research moves off the index** to `/experience`, where the two entries sit alongside the eight
+roles rather than competing with the work index for the same reader.
+
+**`03 / CURRENT` is new and load-bearing.** It exists to keep two things apart that the site would
+otherwise blur: what has been built, and where the work is going. Karthik's evidence is in applied
+ML and full-stack work (three hackathon placements, two things live in production, a current ML
+research role). His stated direction is inference and GPU infrastructure, which is real but
+currently a reading track with no shipped kernels.
+
+Putting both in one band makes the direction read as a claim about accomplishment. Separating them
+with a rule, which is the design's native structural device, lets each be read on its own terms.
+The band states the direction plainly, including its current stage, and does not dress it up.
+
+This is a content rule, not only a layout one. `03 / CURRENT` never carries a metric, an award, or
+a project row. If something in it becomes shippable work, it moves up into `02 / SELECTED WORK`
+and stops being a statement of intent.
+
+---
+
+## 7. Additions to the rejection checklist
+
+The original's seventeen items all still apply, in both registers. Add:
+
+- [ ] The theme flashes on load, in either direction
+- [ ] Theme change animates individual element colors rather than one document crossfade
+- [ ] Any color is written as a literal rather than a token
+- [ ] A component changes structure, and not only color, between registers
+- [ ] The instrument panel causes any layout shift when a number updates
+- [ ] A missing metric renders as `NaN`, `undefined`, `0`, or a spinner
+- [ ] Color appears in the archive at rest, or anywhere outside the archive on interaction
+- [ ] The exposure control has acquired an icon
+- [ ] Section padding is set anywhere other than the single shared band component
