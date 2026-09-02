@@ -12,16 +12,14 @@ import { join, resolve, relative, sep } from 'node:path';
 
 const ROOT = resolve(process.cwd());
 const EXEMPT = join('src', 'styles', 'tokens.css');
-const SKIP_DIRS = new Set([
-  'node_modules',
-  'dist',
-  '.git',
-  '.astro',
-  '.vercel',
-  'coverage',
-  // Claude Design handoff. Vendored reference output, never shipped.
-  'portfolio-design-prompt',
-]);
+const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.astro', '.vercel', 'coverage']);
+
+/**
+ * Claude Design handoff. Vendored reference output, never shipped. Skipped by
+ * path, not by directory name, so a future component directory called
+ * "mockup" is still gated.
+ */
+const SKIP_PATHS = [join('docs', 'reference', 'mockup')];
 const EXTENSIONS = ['.astro', '.ts', '.tsx', '.mts', '.cts', '.js', '.mjs'];
 
 /**
@@ -85,6 +83,7 @@ function sourceFiles(dir: string): string[] {
   for (const entry of readdirSync(dir)) {
     if (SKIP_DIRS.has(entry)) continue;
     const full = join(dir, entry);
+    if (SKIP_PATHS.some((skip) => relative(ROOT, full) === skip)) continue;
     if (statSync(full).isDirectory()) out.push(...sourceFiles(full));
     else if (EXTENSIONS.some((ext) => entry.endsWith(ext))) out.push(full);
   }

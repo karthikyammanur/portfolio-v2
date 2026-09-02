@@ -48,6 +48,6 @@
     ".astro/**",
     ".vercel/**",
     "tests/__fixtures__/**",
-    "portfolio-design-prompt/**"
+    "docs/reference/mockup/**"
   ]
 }

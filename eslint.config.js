@@ -15,7 +15,7 @@ export default defineConfig(
       'playwright-report/**',
       'test-results/**',
       // Claude Design handoff. Vendored output, not project source.
-      'portfolio-design-prompt/**',
+      'docs/reference/mockup/**',
     ],
   },
   js.configs.recommended,
