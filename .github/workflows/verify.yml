@@ -14,7 +14,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -31,7 +31,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -41,5 +41,7 @@ jobs:
       # Assertions are off while the site is a scaffold: an empty page would
       # pass every threshold and prove nothing. The real numbers live in
       # lighthouserc.json, commented, so Phase 2 is a flip and not a rewrite.
+      # Runs on ubuntu. `pnpm lh` on Windows + Node 24 fails in chrome-launcher
+      # cleanup (EPERM removing its temp profile dir); that flake is local-only.
       - name: Lighthouse CI
         run: pnpm lh
