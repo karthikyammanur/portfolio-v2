@@ -12,7 +12,16 @@ import { join, resolve, relative, sep } from 'node:path';
 
 const ROOT = resolve(process.cwd());
 const EXEMPT = join('src', 'styles', 'tokens.css');
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.astro', '.vercel', 'coverage']);
+const SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  '.git',
+  '.astro',
+  '.vercel',
+  'coverage',
+  // Claude Design handoff. Vendored reference output, never shipped.
+  'portfolio-design-prompt',
+]);
 const EXTENSIONS = ['.astro', '.ts', '.tsx', '.mts', '.cts', '.js', '.mjs'];
 
 /**
