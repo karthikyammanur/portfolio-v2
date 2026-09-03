@@ -1,1 +1,5 @@
 * text=auto eol=lf
+
+# Binary. `* text=auto eol=lf` above would corrupt these on checkout.
+*.woff2 binary
+*.png binary

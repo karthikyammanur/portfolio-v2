@@ -6,7 +6,242 @@
  * tests/no-color-literals.test.ts for .astro and .ts. Everything else consumes
  * color through the custom properties defined here.
  *
- * No tokens yet. Those arrive in task 1.1.
+ * It is also the only file permitted to contain a font stack or a raw spacing
+ * value. Every gap, padding, and margin in the codebase resolves to a --space-*
+ * token; every type decision resolves to a --text-/--leading-/--tracking- token.
+ *
+ * Three theme states must all resolve:
+ *
+ *   1. data-theme="light"  -- explicit Paper
+ *   2. data-theme="dark"   -- explicit Plate
+ *   3. no attribute        -- prefers-color-scheme decides
+ *
+ * Bare :root below defines the COMPLETE Paper palette. The two Plate blocks
+ * redefine only what changes. No token may have its only definition inside a
+ * media query or a [data-theme] block -- that is the classic unreadable-page
+ * bug, where the token never applies in the un-stamped state and the page
+ * renders one register's text on the other register's ground.
+ * tests/token-parity.test.ts enforces this.
+ *
+ * Sources: docs/design-system.md sections 2, 3, 6, 8 and
+ * docs/design-addendum.md section 1. Values are lifted, not re-derived.
  */
 
 @import 'tailwindcss';
+
+/* Archivo, self-hosted. Google's CDN would cost a DNS lookup, a TLS handshake,
+ * and a render-blocking request on a site whose whole argument is that it is
+ * fast. This is the already-subset latin variable file.
+ *
+ * The wght axis spans 100-900 and DEFAULTS TO 600 -- the file's own name table
+ * reads "Archivo SemiBold". Declaring the range here is what makes the browser
+ * instance 400 as regular. Never rely on the default weight. */
+@font-face {
+  font-family: Archivo;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-variable.woff2") format("woff2");
+  unicode-range: u+0000-00ff, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da,
+    u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193,
+    u+2212, u+2215, u+feff, u+fffd;
+}
+
+/* Metric-matched fallback, so the swap does not reflow. This design runs at
+ * -0.06em tracking on poster-scale type, where an unadjusted fallback shifts
+ * visibly.
+ *
+ * Measured with fontTools from the actual binaries, not recalled:
+ *   Archivo  upem 1000, asc 878, desc -210, gap 0, mean lowercase 0.520192em
+ *   Arial    upem 2048, asc 1854, desc -434, gap 67, mean lowercase 0.489540em
+ * size-adjust = 0.520192 / 0.489540 = 106.26%. The ascent and descent
+ * overrides are relative to the ADJUSTED em, hence divided by that ratio.
+ * Do not use xAvgCharWidth for this -- the two faces report it on different
+ * conventions and it gives a ratio of 58%, which is nonsense. */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica");
+  size-adjust: 106.26%;
+  ascent-override: 82.63%;
+  descent-override: 19.76%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* ---- PAPER ---------------------------------------------------------- */
+  --paper: #f2f2f0;
+  --white: #fafafa;
+  --gray-100: #e5e5e3;
+  --gray-300: #b8b8b6;
+  --gray-500: #777775;
+  --gray-700: #3a3a39;
+
+  /* The original doc calls this --black. It is --ink here because in the
+   * Plate register it is the LIGHTEST value on the page. Do not reintroduce
+   * --black. */
+  --ink: #050505;
+
+  /* Cobalt. The single functional accent, held under a ten percent ceiling. */
+  --accent: #315cff;
+
+  /* Chromatic aberration only. If either appears in a static screenshot with
+   * nothing hovered, that is a bug. Identical in both registers. */
+  --artifact-a: #35a8ff;
+  --artifact-b: #ff4b45;
+  --noise-opacity: 0.04;
+  --noise-blend: multiply;
+  --image-filter: grayscale(1) contrast(1.25) brightness(1.08);
+
+  /* ---- Families -------------------------------------------------------
+   * Quoted deliberately. Inside a custom property, stylelint's
+   * value-keyword-case rule lowercases bare family names ("Archivo" ->
+   * "archivo"). In a real font-family declaration the opposite rule
+   * (font-family-name-quotes) applies -- do not copy this quoting into
+   * components.
+   *
+   * Georgia is a system face and stays one. No webfont ships for it. */
+  --font-grotesque: "Archivo", "Archivo Fallback", "Helvetica Neue", "Helvetica",
+    "Arial", sans-serif;
+  --font-serif: "Georgia", "Times New Roman", serif;
+
+  /* ---- Type scale, design-system.md section 3 -------------------------
+   * Tracking INVERTS as size drops: -0.06em display, 0 body, +0.12em meta.
+   * That inversion is the signature of the look, not a detail. Leading
+   * tightens as size rises: 0.85 display, 1.5 body. */
+  --text-hero: clamp(4rem, 10vw, 12rem);
+  --leading-hero: 0.85;
+  --tracking-hero: -0.06em;
+  --text-section-title: clamp(2rem, 4vw, 3.5rem);
+  --leading-section-title: 0.95;
+  --tracking-section-title: -0.04em;
+  --text-row-title: clamp(1.25rem, 2vw, 2rem);
+  --leading-row-title: 1.05;
+  --tracking-row-title: -0.03em;
+  --text-body: 15px;
+  --leading-body: 1.5;
+  --tracking-body: 0;
+  --measure-body: 62ch;
+  --text-meta: 10px;
+  --leading-meta: 1.4;
+  --tracking-meta: 0.12em;
+  --weight-display: 700;
+  --weight-body: 400;
+
+  /* ---- Spacing, design-system.md section 6 ----------------------------
+   * Not a doubling scale. Every gap in the codebase resolves to one of these. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* ---- Grain, design-system.md section 8, verbatim --------------------
+   * Generated inline. There is no noise.png in this repo: no asset
+   * dependency and no load flash. Tune baseFrequency between 0.65 and 0.9
+   * if it needs it. If the grain reads as grain at a glance, halve the
+   * opacity rather than changing this. */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* ---- PLATE, by system preference --------------------------------------
+ * The :not([data-theme="light"]) guard is what makes an explicit light
+ * choice beat a dark OS. Only the values change; nothing structural does. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0b0a09;
+    --white: #131211;
+    --gray-100: #1c1a18;
+    --gray-300: #3b3835;
+    --gray-500: #8a8580;
+    --gray-700: #c9c4bd;
+    --ink: #ece7e0;
+    --accent: #ff6a4d;
+    --noise-opacity: 0.07;
+    --noise-blend: screen;
+    --image-filter: grayscale(1) contrast(1.15) brightness(0.82);
+  }
+}
+
+/* ---- PLATE, by explicit choice ----------------------------------------
+ * The same set again, so the toggle wins in both directions. Kept
+ * byte-identical to the block above on purpose; token-parity.test.ts
+ * asserts the two define exactly the same names. */
+:root[data-theme="dark"] {
+  --paper: #0b0a09;
+  --white: #131211;
+  --gray-100: #1c1a18;
+  --gray-300: #3b3835;
+  --gray-500: #8a8580;
+  --gray-700: #c9c4bd;
+  --ink: #ece7e0;
+  --accent: #ff6a4d;
+  --noise-opacity: 0.07;
+  --noise-blend: screen;
+  --image-filter: grayscale(1) contrast(1.15) brightness(0.82);
+}
+
+/*
+ * THE `inline` KEYWORD IS LOAD-BEARING. Do not drop it.
+ *
+ * Verified against this project's tailwindcss 4.3.3:
+ *
+ *   @theme        { --color-paper: var(--paper); }
+ *     -> .bg-paper { background-color: var(--color-paper); }
+ *        and emits --color-paper into Tailwind's own :root layer
+ *
+ *   @theme inline { --color-paper: var(--paper); }
+ *     -> .bg-paper { background-color: var(--paper); }
+ *
+ * Plain @theme bakes an indirection variable into a :root that the register
+ * blocks above do not control, so utilities stop flipping with the theme.
+ * `inline` substitutes the var() straight into the utility, so bg-paper
+ * reads the live custom property. Check with:
+ *   grep -o "\.bg-paper{[^}]*}" dist/_astro/*.css
+ * It must print var(--paper).
+ */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-white: var(--white);
+  --color-gray-100: var(--gray-100);
+  --color-gray-300: var(--gray-300);
+  --color-gray-500: var(--gray-500);
+  --color-gray-700: var(--gray-700);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-artifact-a: var(--artifact-a);
+  --color-artifact-b: var(--artifact-b);
+  --font-sans: var(--font-grotesque);
+  --font-serif: var(--font-serif);
+  --text-hero: var(--text-hero);
+  --text-section-title: var(--text-section-title);
+  --text-row-title: var(--text-row-title);
+  --text-body: var(--text-body);
+  --text-meta: var(--text-meta);
+  --leading-hero: var(--leading-hero);
+  --leading-section-title: var(--leading-section-title);
+  --leading-row-title: var(--leading-row-title);
+  --leading-body: var(--leading-body);
+  --leading-meta: var(--leading-meta);
+  --tracking-hero: var(--tracking-hero);
+  --tracking-section-title: var(--tracking-section-title);
+  --tracking-row-title: var(--tracking-row-title);
+  --tracking-body: var(--tracking-body);
+  --tracking-meta: var(--tracking-meta);
+  --font-weight-display: var(--weight-display);
+  --font-weight-body: var(--weight-body);
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-7: var(--space-7);
+  --spacing-8: var(--space-8);
+  --spacing-9: var(--space-9);
+  --spacing-10: var(--space-10);
+}
