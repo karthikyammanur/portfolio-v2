@@ -54,7 +54,11 @@ more. Both are build gates, not suggestions.
     src/components/       composed components
     src/lib/mcp/          MCP tool implementations. Read the same content/*.json the pages read.
     src/pages/api/mcp/    MCP endpoint, prerender: false
-    content/              generated JSON. Never hand-edited. Never committed dirty.
+    content/              generated JSON. COMMITTED -- it is what a clean clone builds
+                          from. Never hand-edited. Run `pnpm check:content` before
+                          committing; CI cannot detect staleness with no vault.
+    content/vault/        the allowlisted vault subset. GITIGNORED, never committed.
+                          Local only, synced by `pnpm sync:vault` (needs VAULT_PATH).
     scripts/              extract-vault, sync-vault, export-cloudinary, budget
     docs/                 design-system.md, design-addendum.md
 
@@ -118,7 +122,11 @@ Gates in CI, not aspirations. `pnpm budget` and `pnpm lh` enforce them.
 - Expose the phone number, student ID, GPA, transcript detail, or client names through any page or
   any MCP tool. The extractor allowlist enforces this and a test asserts it. Do not route around
   either.
-- Commit `content/vault/` contents beyond the allowlist
+- Commit `content/vault/`. It is the SOURCE and it is gitignored. `00 Main.md` holds the
+  phone number, the student ID, the cumulative and per-term GPAs, the transcript detail,
+  and the SB1231 withdrawal; the Manada note holds the client name. This repo is public.
+  The generated `content/*.json` is what gets committed -- built from an explicit field
+  allowlist, so none of those values has a code path into it.
 
 ## Gotchas
 
@@ -137,3 +145,11 @@ Gates in CI, not aspirations. `pnpm budget` and `pnpm lh` enforce them.
   over from it. This site has the opposite performance philosophy.
 - Client names: the Manada work is "a bank client," never named, on the site and in every MCP tool
   response.
+
+## Gate exclusions
+
+Every path excluded from lint, stylelint, or the color test. Add a line here whenever
+you add one, with the reason. An exclusion nobody can find is how gates rot.
+
+- `dist/` — build output
+- `docs/reference/mockup/` — vendored Claude Design export, reference only, never imported

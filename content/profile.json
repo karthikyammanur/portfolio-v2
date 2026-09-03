@@ -1,0 +1,32 @@
+{
+  "name": "Karthik Sai Yammanur",
+  "goes_by": "Karthik",
+  "email": "karthikyam2006@gmail.com",
+  "school": "The University of Texas at Dallas, Erik Jonsson School of Engineering and Computer Science",
+  "degree": "Bachelor of Science in Computer Engineering",
+  "expected_graduation": "May 2028 (default)",
+  "location": "Richardson, TX. On-campus apartment at UTD, where he spends most of his time.",
+  "hometown": "Sugar Land, TX (Houston metro). Family home.",
+  "links": [
+    {
+      "platform": "Personal site",
+      "url": "https://karthikyammanur.me"
+    },
+    {
+      "platform": "GitHub",
+      "url": "https://github.com/karthikyammanur"
+    },
+    {
+      "platform": "LinkedIn",
+      "url": "https://www.linkedin.com/in/karthik-yammanur/"
+    },
+    {
+      "platform": "X",
+      "url": "https://x.com/kyams26"
+    },
+    {
+      "platform": "Devpost",
+      "url": "https://devpost.com/karthikyam2006"
+    }
+  ]
+}

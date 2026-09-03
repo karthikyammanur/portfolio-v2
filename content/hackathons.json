@@ -1,0 +1,58 @@
+{
+  "hackathons": [
+    {
+      "slug": "arkos",
+      "name": "Arkos",
+      "event": "HackAI 2025",
+      "award": null,
+      "dates": "2025-04",
+      "team_size": 4,
+      "team_size_note": null
+    },
+    {
+      "slug": "autopm",
+      "name": "AutoPM",
+      "event": "HackUTD 2025, PNC track",
+      "award": "2nd place, PNC track",
+      "dates": "2025-11",
+      "team_size": null,
+      "team_size_note": null
+    },
+    {
+      "slug": "edutube",
+      "name": "EduTube",
+      "event": "HackRice 2025",
+      "award": null,
+      "dates": "2025-09",
+      "team_size": 4,
+      "team_size_note": null
+    },
+    {
+      "slug": "matcha",
+      "name": "Matcha",
+      "event": "Hacks for Hackers 2026",
+      "award": null,
+      "dates": "2026-01",
+      "team_size": 3,
+      "team_size_note": null
+    },
+    {
+      "slug": "pondr",
+      "name": "Pondr",
+      "event": "HackAI 2026 (Dallas AI Hackathon), tracks: Dallas AI + Data Science/ML",
+      "award": "1st place (350+ participants)",
+      "dates": "2026-03",
+      "team_size": null,
+      "team_size_note": null
+    },
+    {
+      "slug": "signlang-ai",
+      "name": "SignLang AI",
+      "event": "HackUTD 2024",
+      "award": null,
+      "dates": "2024-11",
+      "team_size": 2,
+      "team_size_note": null
+    }
+  ]
+}

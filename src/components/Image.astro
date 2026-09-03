@@ -1,0 +1,110 @@
+---
+/**
+ * The image component. Every image on this site goes through it.
+ *
+ * IT IS IMPOSSIBLE TO RENDER AN IMAGE WITHOUT DIMENSIONS. `width` and `height`
+ * are required props, TypeScript rejects a call that omits them, and the
+ * runtime guard below throws on a zero or negative value that slipped through
+ * an `any`. That is the entire reason this component exists.
+ *
+ * Why it matters: the site's CLS budget is 0.01, enforced in CI by `pnpm lh`.
+ * An <img> with no intrinsic dimensions has no aspect ratio until its bytes
+ * arrive, so the page reflows when they do. One such image blows the budget on
+ * its own. Passing width and height lets the browser reserve the exact box
+ * before the first byte, which makes the shift zero rather than small.
+ *
+ * Emits AVIF, then WebP, then a plain <img> as the final fallback. The browser
+ * takes the first <source> whose type it supports.
+ *
+ * NO GRAYSCALE HERE. Desaturation is a CSS filter applied by the caller, so one
+ * asset serves both the grayscale grid and the full-color hover and lightbox.
+ * See docs/design-addendum.md section 5.
+ */
+import { FORMATS, MIME_TYPES, SIZES, imageUrl, srcSet, type SizePreset } from '../lib/image.ts';
+
+interface Props {
+  /** Cloudinary public_id, e.g. "IMG_5339". */
+  readonly publicId: string;
+  /** Intrinsic width in pixels. Required. From content/gallery.json. */
+  readonly width: number;
+  /** Intrinsic height in pixels. Required. From content/gallery.json. */
+  readonly height: number;
+  /** Real alt text, or "" for a decorative image. Never omit it. */
+  readonly alt: string;
+  /** Which `sizes` preset to use. Defaults to the archive grid. */
+  readonly sizes?: SizePreset;
+  /**
+   * Above the fold? Eager-loads and raises fetch priority. Default false --
+   * only the image a visitor actually sees on arrival should set this.
+   */
+  readonly priority?: boolean;
+  /** Base64 placeholder from gallery.json, painted under the image. */
+  readonly blur?: string;
+  readonly class?: string;
+  readonly loading?: 'lazy' | 'eager';
+}
+
+const {
+  publicId,
+  width,
+  height,
+  alt,
+  sizes = 'grid',
+  priority = false,
+  blur,
+  class: className,
+  loading,
+} = Astro.props;
+
+/**
+ * The guard. TypeScript already rejects a missing width or height at build
+ * time; this catches the values that type-checking cannot see -- a JSON field
+ * that came back 0, an `any` from an untyped call site, a NaN from a parse.
+ *
+ * Throwing fails the build loudly. The alternative is a silently shipped image
+ * with no reserved box, which is the exact failure this component prevents.
+ */
+if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height <= 0) {
+  throw new Error(
+    `<Image> "${publicId}": width and height must be positive numbers, got ${width}x${height}. ` +
+      'Every image on this site declares its intrinsic dimensions -- the CLS budget is 0.01 ' +
+      'and an image without them is the most common way to blow it. Dimensions come from ' +
+      'content/gallery.json, written by `pnpm export:cloudinary`.',
+  );
+}
+
+if (alt === undefined) {
+  throw new Error(`<Image> "${publicId}": alt is required. Use alt="" for a decorative image.`);
+}
+
+const sizesAttr = SIZES[sizes];
+const fallbackWidth = Math.min(width, 1200);
+// The <img> fallback is the last resort: a browser that took neither <source>.
+const fallbackSrc = imageUrl(publicId, { width: fallbackWidth });
+const loadingAttr = loading ?? (priority ? 'eager' : 'lazy');
+---
+
+<picture>
+  {
+    FORMATS.map((format) => (
+      <source
+        type={MIME_TYPES[format]}
+        srcset={srcSet(publicId, format, width)}
+        sizes={sizesAttr}
+      />
+    ))
+  }
+  <img
+    src={fallbackSrc}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={loadingAttr}
+    decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    class={className}
+    style={blur === undefined
+      ? undefined
+      : `background-image:url("${blur}");background-size:cover;background-position:center;`}
+  />
+</picture>

@@ -19,6 +19,18 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # NO CONTENT DRIFT CHECK HERE, deliberately.
+      #
+      # content/vault/ is gitignored -- it is the private source (phone number,
+      # student ID, GPAs, transcript detail, client name) and this repo is
+      # public. So CI has the generated content/*.json and no vault to
+      # regenerate it from, and `pnpm extract` correctly no-ops here.
+      #
+      # That means CI cannot tell fresh JSON from stale JSON: it has nothing to
+      # compare against. The check only has meaning where the vault exists, so
+      # it lives in `pnpm check:content` and runs on the authoring machine
+      # before committing. Adding it here would be a step that always passes.
+
       - run: pnpm verify
 
   lighthouse:

@@ -1,0 +1,431 @@
+/**
+ * Vault schemas -- the typed contract between Obsidian markdown and the JSON
+ * that both the site pages and the MCP server read.
+ *
+ * Two rules drive every decision in this file.
+ *
+ * 1. ALLOWLIST, NOT BLOCKLIST. The vault holds a phone number, a student ID, a
+ *    GPA, and a named bank client. None may ship. The defense is not a filter
+ *    on the way out -- it is that the extractor only ever emits fields named
+ *    explicitly in an output literal. Frontmatter is never spread. These
+ *    schemas validate the input; scripts/extract-vault.ts decides the output.
+ *    A field appearing here does NOT mean it gets emitted.
+ *
+ * 2. FAIL, DON'T WARN. A missing required field, an unresolvable wikilink, a
+ *    malformed URL, or a schema violation stops the build. Content that is
+ *    wrong is worse than content that is absent, because a page renders it
+ *    either way.
+ */
+import { z } from 'zod';
+
+/**
+ * Values an author writes to mean "not filled in yet". Exact match after trim,
+ * case-sensitive -- not a substring test, not a regex. Anything else that is
+ * not a URL in a URL field is a real defect and fails the build.
+ */
+const PLACEHOLDERS: readonly string[] = ['(fill in)', '(not yet pushed, see Links)'];
+
+/** Empty, whitespace-only, and the known placeholders all collapse to null. */
+function emptyToNull(value: unknown): unknown {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  if (trimmed === '') return null;
+  if (PLACEHOLDERS.includes(trimmed)) return null;
+  return trimmed;
+}
+
+/** A string that survives emptyToNull, or null. */
+const optionalText = z.preprocess(emptyToNull, z.string().nullable().default(null));
+
+/**
+ * A URL field. Placeholders become null; anything else must parse as an
+ * absolute http(s) URL. `new URL()` accepts things like "mailto:" and
+ * "javascript:", so the protocol is checked explicitly.
+ */
+const urlField = z.preprocess(
+  emptyToNull,
+  z
+    .string()
+    .nullable()
+    .default(null)
+    .refine(
+      (value) => {
+        if (value === null) return true;
+        try {
+          const parsed = new URL(value);
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch {
+          return false;
+        }
+      },
+      { message: 'must be an absolute http(s) URL' },
+    ),
+);
+
+/**
+ * `stack:` is an inline flow array in most notes and a YAML block list in
+ * experiences/Ganglia Guardian Lab - ML Research.md. js-yaml produces a real
+ * array for both, so the union is defensive. The default matters:
+ * experiences/Community Involvement.md has no `stack` at all.
+ */
+const stringList = z
+  .union([z.array(z.string()), z.string()])
+  .nullish()
+  .transform((value): string[] => {
+    if (value === null || value === undefined) return [];
+    if (typeof value === 'string') return value.trim() === '' ? [] : [value.trim()];
+    return value.map((entry) => entry.trim()).filter((entry) => entry !== '');
+  });
+
+/** An Obsidian wikilink, e.g. "[[CelestAI]]". Resolved to a slug by the extractor. */
+const wikilink = z.preprocess(
+  emptyToNull,
+  z
+    .string()
+    .nullable()
+    .default(null)
+    .refine((value) => value === null || /^\[\[[^\]]+\]\]$/.test(value), {
+      message: 'must be a wikilink of the form [[Note Name]]',
+    }),
+);
+
+/** The note basename inside a wikilink. Null when the input is not a wikilink. */
+export function wikilinkTarget(value: string | null): string | null {
+  if (value === null) return null;
+  const match = /^\[\[([^\]]+)\]\]$/.exec(value);
+  return match?.[1]?.trim() ?? null;
+}
+
+export interface TeamSize {
+  readonly team_size: number | null;
+  readonly team_size_note: string | null;
+}
+
+/**
+ * `team_size` is a clean integer in most notes, but the vault also holds
+ * "60+" (Sukha Foundation) and "2 (partner lab; code solo, hardware build
+ * shared)" (Whack-a-Mole Arduino). Split the leading integer from the prose so
+ * the number stays sortable and the nuance is not lost.
+ *
+ * js-yaml hands back a number for a clean integer and a string otherwise, so
+ * both types have to be accepted.
+ */
+export function parseTeamSize(raw: unknown): TeamSize {
+  if (raw === null || raw === undefined) return { team_size: null, team_size_note: null };
+  if (typeof raw === 'number') return { team_size: raw, team_size_note: null };
+  if (typeof raw !== 'string') return { team_size: null, team_size_note: null };
+
+  const match = /^\s*(\d+)\s*(.*)$/.exec(raw.trim());
+  const digits = match?.[1];
+  if (digits === undefined) {
+    const fallback = raw.trim();
+    return { team_size: null, team_size_note: fallback === '' ? null : fallback };
+  }
+
+  const rest = (match?.[2] ?? '').trim();
+  // A bare trailing "+" ("60+") reads as "or more", not as the literal glyph.
+  const note = rest === '' ? null : rest === '+' ? 'or more' : rest;
+  return { team_size: Number(digits), team_size_note: note };
+}
+
+/**
+ * Slug rule, used for BOTH slug generation and wikilink resolution. Both sides
+ * must agree or a link silently misses.
+ *
+ * Slugs come from the file BASENAME, never from `name:`. Two reasons, both
+ * load-bearing:
+ *
+ *   1. Wikilinks address notes by basename. The vault has [[Whack-a-Mole
+ *      Arduino]] while that note's `name:` is "Whack-a-Mole (Arduino)", and
+ *      [[DSA in C++]] while its `name:` is "Data Structures in C++".
+ *      Basename-derived slugs make resolution one map lookup with no aliasing.
+ *   2. `name:` is editorial prose. It will get reworded, and rewording a
+ *      display string must never silently change a URL.
+ */
+export function slugify(basename: string): string {
+  return basename
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    // Before the catch-all, or "C++" collapses to "c".
+    .replace(/\+/g, '-plus')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * A row of a metrics table (the three-column Item / Value / Tag shape).
+ *
+ * `tag` is the vault's own confidence marker with the backticks and brackets
+ * stripped: "verified", "estimated", "missing", and the compound forms that
+ * actually occur, "verified, on synthetic data" and "verified, n=1".
+ * "unverified" never appears here -- those rows are dropped at extraction.
+ */
+export const MetricSchema = z
+  .object({
+    item: z.string(),
+    value: z.string(),
+    tag: z.string(),
+  })
+  .strict();
+
+/**
+ * Whether a metrics row's tag marks it unverified, and so droppable.
+ *
+ * The bare substring "unverified" is NOT the key, and this is not a nitpick:
+ * projects/ICD-10 Coding Assistant.md uses that exact word nine times as
+ * ordinary domain vocabulary -- it is an ICD-10 code validation state
+ * ("validated / unverified"). Keying on the substring would silently gut that
+ * project's content. The key is the parsed tag cell of a metrics row whose
+ * text starts with "unverified", so the compound form in Whack-a-Mole Arduino
+ * (where a parenthetical trails outside the backticks) still matches.
+ */
+export function isUnverifiedTag(tagText: string): boolean {
+  return tagText.trim().toLowerCase().startsWith('unverified');
+}
+
+export const ProjectFrontmatterSchema = z
+  .object({
+    type: z.literal('project'),
+    name: z.string().min(1),
+    tagline: z.string().min(1),
+    status: z.enum(['shipped', 'prototype', 'in-progress']),
+    context: z.enum(['hackathon', 'personal', 'coursework', 'client', 'research']),
+    event: optionalText,
+    award: optionalText,
+    dates: optionalText,
+    team_size: z.unknown().optional(),
+    stack: stringList,
+    domains: stringList,
+    repo: urlField,
+    demo_video: urlField,
+    live_url: urlField,
+    backup_url: urlField,
+    devpost: urlField,
+    featured: z.boolean().default(false),
+    resume_ready: z.boolean().default(false),
+    experience: wikilink,
+
+    // Accepted so `.strict()` does not reject the note, but NOT emitted.
+    // domain_status is registrar bookkeeping; on_live_site describes the OLD
+    // portfolio site. See the output literal in scripts/extract-vault.ts.
+    domain_status: z.unknown().optional(),
+    on_live_site: z.unknown().optional(),
+  })
+  .strict();
+
+export const ExperienceFrontmatterSchema = z
+  .object({
+    type: z.literal('experience'),
+    org: z.string().min(1),
+    role: z.string().min(1),
+    category: z.enum(['research', 'internship', 'volunteer', 'leadership']),
+    start: optionalText,
+    end: optionalText,
+    current: z.boolean().default(false),
+    location: optionalText,
+    arrangement: optionalText,
+    pi: optionalText,
+    supervisors: stringList,
+    team_size: z.unknown().optional(),
+    award: optionalText,
+    stack: stringList,
+    featured: z.boolean().default(false),
+    resume_ready: z.boolean().default(false),
+    link: urlField,
+    project: wikilink,
+
+    /**
+     * VALIDATED BUT NEVER EMITTED.
+     *
+     * experiences/Manada Technologies (Nearly Human).md carries the client
+     * name. That work is described as "a bank client" on the site and in every
+     * MCP tool response -- the client is never named. This field exists here
+     * only so the note validates; the output literal in
+     * scripts/extract-vault.ts deliberately omits it, and
+     * tests/no-private-leaks.test.ts proves the omission holds.
+     */
+    client: z.string().optional(),
+
+    // Accepted, not emitted. Both occurrences are `false`; a note with a real
+    // NDA should not be synced into content/vault/ in the first place.
+    nda: z.boolean().optional(),
+  })
+  .strict();
+
+export const HubFrontmatterSchema = z
+  .object({
+    type: z.literal('hub'),
+    name: z.string().optional(),
+    /**
+     * js-yaml coerces a full YYYY-MM-DD to a JS Date. Never emitted -- a Date
+     * serializes as an ISO timestamp, which would be both meaningless in the
+     * output and a determinism hazard.
+     */
+    updated: z.unknown().optional(),
+    count: z.number().optional(),
+  })
+  .strict();
+
+export const ProjectSchema = z
+  .object({
+    slug: z.string().min(1),
+    name: z.string().min(1),
+    tagline: z.string().min(1),
+    status: z.enum(['shipped', 'prototype', 'in-progress']),
+    context: z.enum(['hackathon', 'personal', 'coursework', 'client', 'research']),
+    event: z.string().nullable(),
+    award: z.string().nullable(),
+    dates: z.string().nullable(),
+    date_start: z.string().nullable(),
+    date_end: z.string().nullable(),
+    is_current: z.boolean(),
+    team_size: z.number().nullable(),
+    team_size_note: z.string().nullable(),
+    stack: z.array(z.string()),
+    domains: z.array(z.string()),
+    repo: z.string().nullable(),
+    demo_video: z.string().nullable(),
+    live_url: z.string().nullable(),
+    backup_url: z.string().nullable(),
+    devpost: z.string().nullable(),
+    featured: z.boolean(),
+    resume_ready: z.boolean(),
+    overview: z.string().nullable(),
+    metrics: z.array(MetricSchema),
+    experience_slug: z.string().nullable(),
+  })
+  .strict();
+
+export const ExperienceSchema = z
+  .object({
+    slug: z.string().min(1),
+    org: z.string().min(1),
+    role: z.string().min(1),
+    category: z.enum(['research', 'internship', 'volunteer', 'leadership']),
+    start: z.string().nullable(),
+    end: z.string().nullable(),
+    current: z.boolean(),
+    location: z.string().nullable(),
+    arrangement: z.string().nullable(),
+    pi: z.string().nullable(),
+    supervisors: z.array(z.string()),
+    team_size: z.number().nullable(),
+    team_size_note: z.string().nullable(),
+    award: z.string().nullable(),
+    stack: z.array(z.string()),
+    featured: z.boolean(),
+    resume_ready: z.boolean(),
+    link: z.string().nullable(),
+    project_slug: z.string().nullable(),
+    overview: z.string().nullable(),
+    metrics: z.array(MetricSchema),
+  })
+  .strict();
+
+/**
+ * Derived from projects where context is "hackathon". Never a second
+ * hand-maintained list -- a second list is a list that drifts.
+ */
+export const HackathonSchema = z
+  .object({
+    slug: z.string().min(1),
+    name: z.string().min(1),
+    event: z.string().nullable(),
+    award: z.string().nullable(),
+    dates: z.string().nullable(),
+    team_size: z.number().nullable(),
+    team_size_note: z.string().nullable(),
+  })
+  .strict();
+
+export const SkillsSchema = z
+  .object({
+    tiering_assigned: z.boolean(),
+    categories: z.array(
+      z
+        .object({
+          name: z.string().min(1),
+          slug: z.string().min(1),
+          skills: z.array(z.string()),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+export const ProfileSchema = z
+  .object({
+    name: z.string().min(1),
+    goes_by: z.string().min(1),
+    email: z.string().min(1),
+    school: z.string().min(1),
+    degree: z.string().min(1),
+    expected_graduation: z.string().min(1),
+    location: z.string().min(1),
+    hometown: z.string().min(1),
+    links: z.array(
+      z
+        .object({
+          platform: z.string().min(1),
+          url: z.string().min(1),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+/**
+ * One row of the "Currently learning" table in 03 Interests.md.
+ *
+ * `status` is copied VERBATIM, trimmed and nothing else. The vault writes
+ * "Reading stage. No kernels written yet." and the site says exactly that. The
+ * hedge is the content: smoothing it into something that sounds more
+ * accomplished would be a claim the author did not make. This is the same rule
+ * that drops [unverified] metrics rows -- the vault's confidence language is
+ * data, not prose to tidy.
+ */
+export const LearningTopicSchema = z
+  .object({
+    topic: z.string().min(1),
+    status: z.string().min(1),
+  })
+  .strict();
+
+/**
+ * The index page's "03 / CURRENT" band. Two sources, because the vault splits
+ * the material: 03 Interests.md holds the direction and the learning table,
+ * 00 Main.md's "## Current direction" holds the prose summary.
+ */
+export const DirectionSchema = z
+  .object({
+    core: z.string().min(1),
+    second_track: z.string().min(1),
+    second_track_items: z.array(z.string()),
+    currently_learning: z.array(LearningTopicSchema),
+    summary: z.string().min(1),
+  })
+  .strict();
+
+export const CountsSchema = z
+  .object({
+    projects: z.number().int().nonnegative(),
+    experiences: z.number().int().nonnegative(),
+    hackathons: z.number().int().nonnegative(),
+    awards: z.number().int().nonnegative(),
+    images: z.number().int().nonnegative(),
+  })
+  .strict();
+
+export type Metric = z.infer<typeof MetricSchema>;
+export type Project = z.infer<typeof ProjectSchema>;
+export type Experience = z.infer<typeof ExperienceSchema>;
+export type Hackathon = z.infer<typeof HackathonSchema>;
+export type Skills = z.infer<typeof SkillsSchema>;
+export type Profile = z.infer<typeof ProfileSchema>;
+export type Counts = z.infer<typeof CountsSchema>;
+export type LearningTopic = z.infer<typeof LearningTopicSchema>;
+export type Direction = z.infer<typeof DirectionSchema>;
+export type ProjectFrontmatter = z.infer<typeof ProjectFrontmatterSchema>;
+export type ExperienceFrontmatter = z.infer<typeof ExperienceFrontmatterSchema>;

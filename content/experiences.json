@@ -1,0 +1,451 @@
+{
+  "experiences": [
+    {
+      "slug": "acm-research-utd",
+      "org": "ACM Research, UT Dallas",
+      "role": "Undergraduate AI Researcher",
+      "category": "research",
+      "start": "2025-01",
+      "end": "2025-05",
+      "current": false,
+      "location": "Richardson/Dallas, TX",
+      "arrangement": "onsite",
+      "pi": null,
+      "supervisors": [],
+      "team_size": 5,
+      "team_size_note": null,
+      "award": "3rd place among 10+ research teams",
+      "stack": [
+        "Python",
+        "TensorFlow",
+        "NumPy",
+        "Matplotlib"
+      ],
+      "featured": true,
+      "resume_ready": true,
+      "link": "https://acmutd.co/",
+      "project_slug": "celestai",
+      "overview": "Generative computer vision research on synthesizing rare astronomical images to address data scarcity in astronomical imaging datasets.",
+      "metrics": [
+        {
+          "item": "Dataset",
+          "value": "Multimodal Universe Legacy Survey (HuggingFace `MultimodalUniverse/legacysurvey`), per repo README and `vae.ipynb`",
+          "tag": "verified"
+        },
+        {
+          "item": "Augmentation setup",
+          "value": "200 synthetic images added to 1,000 real images",
+          "tag": "verified"
+        },
+        {
+          "item": "Baseline detection",
+          "value": "Recall 0.57, F1 0.67, ROC-AUC 0.75",
+          "tag": "verified"
+        },
+        {
+          "item": "Best model (DCGAN)",
+          "value": "Recall 0.72, F1 0.79, ROC-AUC 0.85",
+          "tag": "verified"
+        },
+        {
+          "item": "Recall improvement",
+          "value": "+15 percentage points (0.57 → 0.72), equivalent to +26% relative",
+          "tag": "verified"
+        },
+        {
+          "item": "F1 improvement",
+          "value": "+12 percentage points (0.67 → 0.79), equivalent to +18% relative",
+          "tag": "verified"
+        },
+        {
+          "item": "Placement",
+          "value": "3rd place among 10+ research teams",
+          "tag": "verified"
+        }
+      ]
+    },
+    {
+      "slug": "cohort-science",
+      "org": "Cohort Science",
+      "role": "Software Engineering Intern",
+      "category": "internship",
+      "start": "2025-03",
+      "end": "2025-05",
+      "current": false,
+      "location": "Dallas, TX",
+      "arrangement": null,
+      "pi": null,
+      "supervisors": [],
+      "team_size": null,
+      "team_size_note": null,
+      "award": null,
+      "stack": [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Chart.js",
+        "CSS Modules"
+      ],
+      "featured": false,
+      "resume_ready": true,
+      "link": "https://cohortscience.com/",
+      "project_slug": null,
+      "overview": "Built a responsive dashboard UI for visualizing ANN-generated research data, including a reusable filtering component and rendering performance work.",
+      "metrics": [
+        {
+          "item": "Filter categories with boolean logic",
+          "value": "16+",
+          "tag": "verified"
+        },
+        {
+          "item": "Dashboard load time reduction",
+          "value": "40%",
+          "tag": "verified"
+        },
+        {
+          "item": "Filter query execution reduction",
+          "value": "65%",
+          "tag": "verified"
+        }
+      ]
+    },
+    {
+      "slug": "community-involvement",
+      "org": "Shirdi Sai Jalaram Mandir; Sai Meghna Dance School",
+      "role": "Volunteer",
+      "category": "volunteer",
+      "start": null,
+      "end": null,
+      "current": true,
+      "location": "Sugar Land / Houston, TX",
+      "arrangement": null,
+      "pi": null,
+      "supervisors": [],
+      "team_size": null,
+      "team_size_note": null,
+      "award": null,
+      "stack": [],
+      "featured": false,
+      "resume_ready": true,
+      "link": null,
+      "project_slug": null,
+      "overview": "Volunteer across two organizations in the Houston area, both rooted in the South Indian cultural community. At Shirdi Sai Jalaram Mandir in Sugar Land he spent a month on service work, and at Sai Meghna Dance School he handles the technical and photographic side of a Kuchipudi classical dance academy his mother has run for over twenty-five years.",
+      "metrics": [
+        {
+          "item": "Duration",
+          "value": "1 month",
+          "tag": "verified"
+        },
+        {
+          "item": "Meals distributed",
+          "value": "200+",
+          "tag": "verified"
+        },
+        {
+          "item": "Dates",
+          "value": "—",
+          "tag": "missing"
+        }
+      ]
+    },
+    {
+      "slug": "emergence-ai",
+      "org": "Emergence AI",
+      "role": "AI Research Intern",
+      "category": "internship",
+      "start": "2023-09",
+      "end": "2024-08",
+      "current": false,
+      "location": null,
+      "arrangement": "remote",
+      "pi": null,
+      "supervisors": [],
+      "team_size": null,
+      "team_size_note": null,
+      "award": null,
+      "stack": [
+        "Python",
+        "GPT-3.5",
+        "GPT-4"
+      ],
+      "featured": false,
+      "resume_ready": true,
+      "link": "https://www.emergence.ai/",
+      "project_slug": null,
+      "overview": "Evaluating GPT-3.5 and GPT-4 for data-analysis capability on large tabular datasets, and characterizing their failure modes.",
+      "metrics": [
+        {
+          "item": "Max test dataset size",
+          "value": "3,900 rows",
+          "tag": "verified"
+        },
+        {
+          "item": "Task categories measured",
+          "value": "Trend identification, statistical analysis, anomaly detection",
+          "tag": "verified"
+        },
+        {
+          "item": "Failure modes catalogued",
+          "value": "Hallucination, context loss, schema errors",
+          "tag": "verified"
+        },
+        {
+          "item": "Measured accuracy figures",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Number of evals run / prompts designed",
+          "value": "—",
+          "tag": "missing"
+        }
+      ]
+    },
+    {
+      "slug": "ganglia-guardian-lab-ml-research",
+      "org": "UT Dallas School of Behavioral and Brain Sciences, Ganglia Guardian Lab",
+      "role": "ML Research Intern",
+      "category": "research",
+      "start": "2026-01",
+      "end": null,
+      "current": true,
+      "location": "Richardson/Dallas, TX",
+      "arrangement": "onsite",
+      "pi": "Dr. Zirong Gu",
+      "supervisors": [],
+      "team_size": null,
+      "team_size_note": null,
+      "award": null,
+      "stack": [
+        "Python",
+        "PyTorch",
+        "Lightning Pose",
+        "CUDA",
+        "Linux",
+        "YAML"
+      ],
+      "featured": true,
+      "resume_ready": true,
+      "link": "https://labs.utdallas.edu/ganglia-guardian-lab/",
+      "project_slug": null,
+      "overview": "Supervised and semi-supervised pose-estimation training and inference on multi-view mouse video data using Lightning Pose (PyTorch), running on CUDA and Linux.",
+      "metrics": [
+        {
+          "item": "Labeled keypoint frames",
+          "value": "200+",
+          "tag": "verified"
+        },
+        {
+          "item": "Model accuracy achieved",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Videos / sessions processed",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "GPU hardware",
+          "value": "—",
+          "tag": "missing"
+        }
+      ]
+    },
+    {
+      "slug": "manada-technologies-nearly-human",
+      "org": "Manada Technologies (later renamed Nearly Human)",
+      "role": "Software Engineering Intern",
+      "category": "internship",
+      "start": "2025-09",
+      "end": "2026-03",
+      "current": false,
+      "location": "Harrisburg, PA",
+      "arrangement": null,
+      "pi": null,
+      "supervisors": [],
+      "team_size": null,
+      "team_size_note": null,
+      "award": null,
+      "stack": [
+        "Python",
+        "GPT-4o",
+        "pdfplumber",
+        "Azure OpenAI",
+        "Azure ML",
+        "MLflow"
+      ],
+      "featured": true,
+      "resume_ready": true,
+      "link": "https://nearlyhuman-gs.com/",
+      "project_slug": null,
+      "overview": "Built an end-to-end pipeline converting raw financial PDFs into bank-ready compliance spreads, with an anti-hallucination validation layer, derived-metric computation, multi-format deliverables, and deployment packaging.",
+      "metrics": [
+        {
+          "item": "Field-level accuracy",
+          "value": "100% match over 20 hand-curated ground-truth income-statement fields on one benchmark 2-page PDF (fuzzy field-name match at difflib ratio ≥ 0.8, 2% numeric tolerance)",
+          "tag": "verified"
+        },
+        {
+          "item": "Validation rate",
+          "value": "36/36 values extracted from that document validated; average confidence 1.0; zero hallucinations",
+          "tag": "verified"
+        },
+        {
+          "item": "Schema size",
+          "value": "85 fields for one statement type; 155 fields across all statement types",
+          "tag": "verified"
+        },
+        {
+          "item": "Fuzzy field mappings",
+          "value": "128",
+          "tag": "verified"
+        },
+        {
+          "item": "Test suite",
+          "value": "56 tests, 12 files",
+          "tag": "verified"
+        },
+        {
+          "item": "End-to-end latency",
+          "value": "~18.4 s on one 2-page document, derived from validation-audit JSON stage timestamps, n=1",
+          "tag": "verified, n=1"
+        },
+        {
+          "item": "Deployment",
+          "value": "MLflow pyfunc + containerized Azure ML scoring template",
+          "tag": "verified"
+        },
+        {
+          "item": "Traceability",
+          "value": "Bounding-box / region level on the source page",
+          "tag": "verified"
+        },
+        {
+          "item": "Balance sheet, cash flow, UCA accuracy",
+          "value": "98 of the 155 fields have no accuracy measurement anywhere in the repo",
+          "tag": "missing"
+        },
+        {
+          "item": "p50 / p95 latency, repeated trials, query-latency for vector search",
+          "value": "Not instrumented",
+          "tag": "missing"
+        }
+      ]
+    },
+    {
+      "slug": "sukha-foundation",
+      "org": "Sukha Foundation",
+      "role": "Co-Founder",
+      "category": "leadership",
+      "start": "2021-09",
+      "end": "2023-08",
+      "current": false,
+      "location": "Hyderabad, India",
+      "arrangement": null,
+      "pi": null,
+      "supervisors": [],
+      "team_size": 60,
+      "team_size_note": "or more",
+      "award": null,
+      "stack": [],
+      "featured": true,
+      "resume_ready": true,
+      "link": null,
+      "project_slug": null,
+      "overview": "Co-founded and led the organization, directing global-issue awareness campaigns, donation drives, and fundraising sports events.",
+      "metrics": [
+        {
+          "item": "Volunteers",
+          "value": "60+",
+          "tag": "verified"
+        },
+        {
+          "item": "Instagram reach",
+          "value": "100k+ views",
+          "tag": "verified"
+        },
+        {
+          "item": "Funds raised",
+          "value": "$1,000+ (INR)",
+          "tag": "verified"
+        },
+        {
+          "item": "Beneficiaries",
+          "value": "A local blind school, an orphanage, and the homeless",
+          "tag": "verified"
+        },
+        {
+          "item": "Environmental project",
+          "value": "8 weeks, Botanical Gardens public park",
+          "tag": "verified"
+        },
+        {
+          "item": "Press coverage",
+          "value": "Published by *Eenadu* (local newspaper)",
+          "tag": "verified"
+        },
+        {
+          "item": "Duration",
+          "value": "Sep 2021 – Aug 2023",
+          "tag": "verified"
+        },
+        {
+          "item": "Currently operating",
+          "value": "—",
+          "tag": "missing"
+        }
+      ]
+    },
+    {
+      "slug": "ut-design-research-lab",
+      "org": "UT-Design Research Lab, UT Dallas",
+      "role": "Undergraduate Student Researcher",
+      "category": "research",
+      "start": "2024-10",
+      "end": "2025-05",
+      "current": false,
+      "location": "Richardson/Dallas, TX",
+      "arrangement": "onsite",
+      "pi": null,
+      "supervisors": [
+        "Dr. Pavan Kumar",
+        "Dr. Joshua Summers"
+      ],
+      "team_size": null,
+      "team_size_note": null,
+      "award": null,
+      "stack": [
+        "Excel",
+        "MATLAB"
+      ],
+      "featured": false,
+      "resume_ready": true,
+      "link": "https://utdesign.utdallas.edu/",
+      "project_slug": null,
+      "overview": "Converting raw hand-drawn concept maps into a structured, ANN-ready dataset and extracting graph-theoretic features from them.",
+      "metrics": [
+        {
+          "item": "Concept maps processed",
+          "value": "500+",
+          "tag": "verified"
+        },
+        {
+          "item": "Graph features extracted",
+          "value": "Node count, edge density, clustering coefficients",
+          "tag": "verified"
+        },
+        {
+          "item": "Digitization method (manual, scripted, or CV-assisted)",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "ANN training results",
+          "value": "—",
+          "tag": "missing"
+        }
+      ]
+    }
+  ]
+}

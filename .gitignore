@@ -10,6 +10,23 @@ playwright-report/
 .env
 .env.*
 !.env.example
+.env.local
 node_modules
 desktop.ini
 Thumbs.db
+
+# The Obsidian vault subset. NEVER COMMITTED.
+#
+# content/vault/ is the SOURCE, and 00 Main.md carries the phone number, the
+# student ID, the cumulative and per-term GPAs, the transcript detail, and the
+# SB1231 withdrawal; the Manada note carries the client name. None of that may
+# be published, and this repository is public.
+#
+# The generated content/*.json IS committed. The extractor builds it from an
+# explicit field allowlist, so none of those values has a code path into it --
+# see scripts/extract-vault.ts and tests/no-private-leaks.test.ts. Committing
+# the output rather than the source is what lets a clean clone build without
+# publishing the vault.
+#
+# Regenerate locally with `pnpm sync:vault` (needs VAULT_PATH) then `pnpm extract`.
+content/vault/

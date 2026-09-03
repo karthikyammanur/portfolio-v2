@@ -1,0 +1,1372 @@
+{
+  "projects": [
+    {
+      "slug": "agentflow",
+      "name": "AgentFlow",
+      "tagline": "AI agent deployment platform",
+      "status": "prototype",
+      "context": "personal",
+      "event": null,
+      "award": null,
+      "dates": "2025-10",
+      "date_start": "2025-10",
+      "date_end": null,
+      "is_current": false,
+      "team_size": 1,
+      "team_size_note": null,
+      "stack": [
+        "Next.js 14",
+        "TypeScript",
+        "Tailwind CSS",
+        "Framer Motion",
+        "Lucide React",
+        "Headless UI",
+        "Recharts",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "domains": [
+        "frontend"
+      ],
+      "repo": "https://github.com/karthikyammanur/agentflow",
+      "demo_video": null,
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": false,
+      "resume_ready": false,
+      "overview": "A Next.js 14 frontend for an AI agent deployment platform. The demo ran locally. It remains listed on the live portfolio site.",
+      "metrics": [
+        {
+          "item": "Local demo functioned",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Listed on the live portfolio site",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Independently deployed",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Backend, database, or auth",
+          "value": "Not implemented per the README",
+          "tag": "verified"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "arkos",
+      "name": "Arkos",
+      "tagline": "AI-powered energy analytics and advisory platform",
+      "status": "shipped",
+      "context": "hackathon",
+      "event": "HackAI 2025",
+      "award": null,
+      "dates": "2025-04",
+      "date_start": "2025-04",
+      "date_end": null,
+      "is_current": false,
+      "team_size": 4,
+      "team_size_note": null,
+      "stack": [
+        "React 19",
+        "TypeScript",
+        "TailwindCSS 4.1",
+        "Vite",
+        "Chart.js",
+        "React Router",
+        "Axios",
+        "Lucide React",
+        "Motion",
+        "Flask",
+        "Flask-CORS",
+        "Python",
+        "TensorFlow",
+        "Keras",
+        "Gemini API",
+        "ChromaDB",
+        "PyPDF",
+        "PyMuPDF",
+        "Camelot",
+        "Tiktoken",
+        "Pandas",
+        "NumPy",
+        "scikit-learn"
+      ],
+      "domains": [
+        "ml",
+        "rag",
+        "sustainability"
+      ],
+      "repo": "https://github.com/karthikyammanur/arkos",
+      "demo_video": "https://www.youtube.com/watch?v=3TiOBKwIfVY",
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": true,
+      "resume_ready": true,
+      "overview": "An energy analytics and advisory platform for households and small businesses, pairing LSTM consumption forecasting with a RAG chatbot grounded in the user's own energy bills and reports.",
+      "metrics": [
+        {
+          "item": "LSTM architecture: multi-layer with dropout",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "RAG: 800-token overlapping chunks, hybrid retrieval",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "ChromaDB + Gemini embeddings",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Forecast accuracy (MAE / RMSE / MAPE)",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Training dataset for the LSTM",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Demonstrated cost savings",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Placement at HackAI 2025",
+          "value": "Did not place",
+          "tag": "verified"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "autopm",
+      "name": "AutoPM",
+      "tagline": "multi-agent product management copilot",
+      "status": "shipped",
+      "context": "hackathon",
+      "event": "HackUTD 2025, PNC track",
+      "award": "2nd place, PNC track",
+      "dates": "2025-11",
+      "date_start": "2025-11",
+      "date_end": null,
+      "is_current": false,
+      "team_size": null,
+      "team_size_note": null,
+      "stack": [
+        "LangGraph",
+        "LangChain",
+        "Gemini 2.0 Flash",
+        "Zod",
+        "Next.js 14",
+        "React",
+        "TypeScript",
+        "Tailwind",
+        "Node.js",
+        "MongoDB",
+        "Mongoose",
+        "Auth0",
+        "Tavily",
+        "Gmail API",
+        "Jira Cloud"
+      ],
+      "domains": [
+        "agents",
+        "llm",
+        "productivity"
+      ],
+      "repo": "https://github.com/karthikyammanur/auto-pm-hackutd-2025",
+      "demo_video": "https://www.youtube.com/watch?v=sNpusFMyFoI",
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": true,
+      "resume_ready": true,
+      "overview": "An AI product-management copilot that runs an end-to-end PM workflow inside a project \"Space\" using eight specialized LangGraph agents, producing real artifacts: user stories, RICE-prioritized backlogs, wireframes, stakeholder emails, and live Jira tickets.",
+      "metrics": [
+        {
+          "item": "Placement",
+          "value": "2nd place, HackUTD 2025 PNC track",
+          "tag": "verified"
+        },
+        {
+          "item": "Agents",
+          "value": "8 named and described",
+          "tag": "verified"
+        },
+        {
+          "item": "Zod-validated typed state across all nodes",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Live Jira ticket creation and Gmail sending",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Latency, cost, or token figures",
+          "value": "—",
+          "tag": "missing"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "celestai",
+      "name": "CelestAI",
+      "tagline": "generative models for astronomical image synthesis",
+      "status": "shipped",
+      "context": "research",
+      "event": "ACM Research @ UT Dallas, Spring 2025",
+      "award": "3rd place among 10+ research teams",
+      "dates": "2025-02 to 2025-05",
+      "date_start": "2025-02",
+      "date_end": "2025-05",
+      "is_current": false,
+      "team_size": 5,
+      "team_size_note": null,
+      "stack": [
+        "Python",
+        "TensorFlow",
+        "NumPy",
+        "Matplotlib",
+        "Google Colab"
+      ],
+      "domains": [
+        "ml",
+        "generative-models",
+        "computer-vision",
+        "astronomy"
+      ],
+      "repo": "https://github.com/karthikyammanur/acm-celestAI-vae-vqgan",
+      "demo_video": null,
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": true,
+      "resume_ready": true,
+      "overview": "A comparative study of four generative models (DCGAN, StyleGAN, VAE, VQGAN) for synthesizing rare astronomical images, measuring whether synthetic augmentation improves rare-event detection on the Galaxy10 DECals dataset.",
+      "metrics": [
+        {
+          "item": "Dataset",
+          "value": "Multimodal Universe Legacy Survey (HuggingFace), per repo README + `vae.ipynb`",
+          "tag": "verified"
+        },
+        {
+          "item": "Augmentation setup",
+          "value": "200 synthetic + 1,000 real",
+          "tag": "verified"
+        },
+        {
+          "item": "Best model",
+          "value": "DCGAN, Recall 0.72 / F1 0.79 / ROC-AUC 0.85",
+          "tag": "verified"
+        },
+        {
+          "item": "Recall gain over baseline",
+          "value": "+15 percentage points (0.57 → 0.72), +26% relative",
+          "tag": "verified"
+        },
+        {
+          "item": "F1 gain over baseline",
+          "value": "+12 percentage points (0.67 → 0.79), +18% relative",
+          "tag": "verified"
+        },
+        {
+          "item": "Placement",
+          "value": "3rd place among 10+ ACM Research teams",
+          "tag": "verified"
+        },
+        {
+          "item": "Detector used to measure Recall/F1/ROC-AUC",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Training compute and time per model",
+          "value": "—",
+          "tag": "missing"
+        }
+      ],
+      "experience_slug": "acm-research-utd"
+    },
+    {
+      "slug": "ct-scan-reconstruction",
+      "name": "CT Scan Reconstruction with Linear Algebra",
+      "tagline": "comparing direct, least-squares, and iterative ART reconstruction methods",
+      "status": "shipped",
+      "context": "coursework",
+      "event": "ENGR 2300 (Linear Algebra for Engineers) final project",
+      "award": null,
+      "dates": "2025-12",
+      "date_start": "2025-12",
+      "date_end": null,
+      "is_current": false,
+      "team_size": 1,
+      "team_size_note": null,
+      "stack": [
+        "MATLAB"
+      ],
+      "domains": [
+        "numerical-methods",
+        "linear-algebra",
+        "medical-imaging"
+      ],
+      "repo": "https://github.com/karthikyammanur/ct-scan-reconstruction-linalg",
+      "demo_video": null,
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": true,
+      "resume_ready": true,
+      "overview": "Reconstructing a 2D tissue-density image from simulated X-ray projections by solving a system of linear equations three different ways: a direct solve, normal-equations least squares, and the iterative Algebraic Reconstruction Technique (ART / Kaczmarz). Built in MATLAB.",
+      "metrics": [],
+      "experience_slug": null
+    },
+    {
+      "slug": "devcopilot",
+      "name": "DevCopilot",
+      "tagline": "edge-native AI assistant for Cloudflare Workers development",
+      "status": "shipped",
+      "context": "personal",
+      "event": null,
+      "award": null,
+      "dates": "2026-01",
+      "date_start": "2026-01",
+      "date_end": null,
+      "is_current": false,
+      "team_size": 1,
+      "team_size_note": null,
+      "stack": [
+        "Cloudflare Workers",
+        "Workers AI",
+        "Durable Objects",
+        "SQLite",
+        "KV",
+        "React 19",
+        "Vite",
+        "Tailwind CSS 4",
+        "TypeScript",
+        "Zod",
+        "Llama 3.3 70B",
+        "Wrangler"
+      ],
+      "domains": [
+        "agents",
+        "tool-calling",
+        "edge",
+        "devtools"
+      ],
+      "repo": "https://github.com/karthikyammanur/cf_ai_dev_copilot",
+      "demo_video": null,
+      "live_url": "https://cf-ai-dev-copilot.karthikyam2006.workers.dev",
+      "backup_url": null,
+      "devpost": null,
+      "featured": true,
+      "resume_ready": true,
+      "overview": "An AI development assistant for Cloudflare Workers running entirely on Cloudflare's edge infrastructure. Llama 3.3 70B via Workers AI, stateful conversation memory in Durable Objects backed by SQLite, and Zod-validated tool calling for error analysis, code review, and documentation search.",
+      "metrics": [
+        {
+          "item": "Deployed and live",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Model config",
+          "value": "Llama 3.3 70B FP8, max_tokens 2048, temperature 0.7",
+          "tag": "verified"
+        },
+        {
+          "item": "Per-session Durable Object with SQLite",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Error patterns handled",
+          "value": "12+",
+          "tag": "verified"
+        },
+        {
+          "item": "Documentation topics",
+          "value": "30+",
+          "tag": "verified"
+        },
+        {
+          "item": "Zod-validated tool schemas",
+          "value": "3 tools",
+          "tag": "verified"
+        },
+        {
+          "item": "Measured p50 / p95 latency",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Users besides the author",
+          "value": "—",
+          "tag": "missing"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "dsa-in-c-plus-plus",
+      "name": "Data Structures in C++",
+      "tagline": "four core data structures implemented from scratch in C++ with no STL containers",
+      "status": "shipped",
+      "context": "coursework",
+      "event": "CE/CS/SE 3345.004, Data Structures and Algorithms",
+      "award": null,
+      "dates": "2026-02 to 2026-05",
+      "date_start": "2026-02",
+      "date_end": "2026-05",
+      "is_current": false,
+      "team_size": 1,
+      "team_size_note": null,
+      "stack": [
+        "C++",
+        "g++",
+        "MSVC"
+      ],
+      "domains": [
+        "data-structures",
+        "systems",
+        "algorithms"
+      ],
+      "repo": null,
+      "demo_video": null,
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": false,
+      "resume_ready": true,
+      "overview": "Four core data structures built from scratch in C++ for CE/CS/SE 3345, with no STL containers used for the structures themselves. Raw pointers, manual allocation, manual deallocation. 582 lines of source across four programs.",
+      "metrics": [
+        {
+          "item": "Structures implemented from scratch",
+          "value": "4",
+          "tag": "verified"
+        },
+        {
+          "item": "Total source lines",
+          "value": "582",
+          "tag": "verified"
+        },
+        {
+          "item": "Compiles clean under `g++ -std=c++17 -Wall -Wextra`",
+          "value": "Yes, all 4, zero warnings",
+          "tag": "verified"
+        },
+        {
+          "item": "Runs correctly on the provided input scripts",
+          "value": "Yes, all 4, verified 2026-09-02",
+          "tag": "verified"
+        },
+        {
+          "item": "STL containers used for the structures themselves",
+          "value": "None (priority queue uses `std::vector` as the heap's flat backing array, which is the standard implementation)",
+          "tag": "verified"
+        },
+        {
+          "item": "Course grade",
+          "value": "CE 3345 was a B-, see [[00 Main]]",
+          "tag": "verified"
+        },
+        {
+          "item": "Benchmarks or timing measurements",
+          "value": "Never run",
+          "tag": "missing"
+        },
+        {
+          "item": "Unit tests",
+          "value": "None; correctness was checked against the provided input scripts only",
+          "tag": "missing"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "edutube",
+      "name": "EduTube",
+      "tagline": "AI lecture companion for searching, summarizing, and quizzing on lecture videos",
+      "status": "shipped",
+      "context": "hackathon",
+      "event": "HackRice 2025",
+      "award": null,
+      "dates": "2025-09",
+      "date_start": "2025-09",
+      "date_end": null,
+      "is_current": false,
+      "team_size": 4,
+      "team_size_note": null,
+      "stack": [
+        "React",
+        "Vite",
+        "TypeScript",
+        "Tailwind CSS",
+        "Fastify",
+        "Node.js",
+        "TwelveLabs",
+        "Gemini",
+        "Google Cloud Storage"
+      ],
+      "domains": [
+        "llm",
+        "video-understanding",
+        "edtech"
+      ],
+      "repo": "https://github.com/karthikyammanur/edutube-hackrice-2025",
+      "demo_video": "https://www.youtube.com/watch?v=-R1D8gmRfco",
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": true,
+      "resume_ready": true,
+      "overview": "An AI-powered lecture companion. Upload a lecture video and get semantic search over its content, auto-generated study notes, quiz questions and flashcards, and the ability to jump to exact timestamps.",
+      "metrics": [
+        {
+          "item": "TwelveLabs video indexing and semantic search",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Fastify + Node + TypeScript monorepo with shared types package",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Webhook-driven async processing status",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Live demo URL",
+          "value": "Referenced in README, URL not recorded",
+          "tag": "missing"
+        },
+        {
+          "item": "Search quality, indexing time, video length limits",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Placement at HackRice 2025",
+          "value": "Did not place",
+          "tag": "verified"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "icd-10-coding-assistant",
+      "name": "Evidence-Grounded ICD-10 Coding Assistant",
+      "tagline": "Foundry/AIP tool suggesting ICD-10 codes with verbatim evidence and validation",
+      "status": "shipped",
+      "context": "personal",
+      "event": "Palantir \"Year at Palantir\" FDSE application build",
+      "award": null,
+      "dates": "2026-06",
+      "date_start": "2026-06",
+      "date_end": null,
+      "is_current": false,
+      "team_size": 1,
+      "team_size_note": null,
+      "stack": [
+        "Palantir Foundry",
+        "Palantir AIP",
+        "Pipeline Builder",
+        "Ontology",
+        "Workshop",
+        "Claude Sonnet 4.5",
+        "Python",
+        "pandas"
+      ],
+      "domains": [
+        "llm",
+        "healthcare",
+        "data-engineering",
+        "ontology"
+      ],
+      "repo": null,
+      "demo_video": "https://youtu.be/lhZ_vO0_xyw",
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": true,
+      "resume_ready": true,
+      "overview": "An operational tool that reads unstructured clinical notes, suggests ICD-10 diagnosis codes for medical coders, and grounds every suggestion in verbatim evidence plus a validation check against an official code reference. Built on Palantir Foundry and AIP.",
+      "metrics": [
+        {
+          "item": "Code suggestions generated",
+          "value": "500 across 50 patients, roughly 10 per patient",
+          "tag": "verified"
+        },
+        {
+          "item": "Validated against reference",
+          "value": "475 (95%)",
+          "tag": "verified"
+        },
+        {
+          "item": "Unverified",
+          "value": "25 (5%)",
+          "tag": "verified"
+        },
+        {
+          "item": "Extraction richness vs a smaller model",
+          "value": "13 conditions versus 6 on one representative note, with strictly verbatim quotes",
+          "tag": "verified, n=1"
+        },
+        {
+          "item": "Clinical accuracy",
+          "value": "Not measured",
+          "tag": "missing"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "matcha",
+      "name": "Matcha",
+      "tagline": "AI hackathon teammate matching platform",
+      "status": "shipped",
+      "context": "hackathon",
+      "event": "Hacks for Hackers 2026",
+      "award": null,
+      "dates": "2026-01",
+      "date_start": "2026-01",
+      "date_end": null,
+      "is_current": false,
+      "team_size": 3,
+      "team_size_note": null,
+      "stack": [
+        "React 18.2",
+        "Vite 5.0",
+        "React Router 6.20",
+        "TailwindCSS 3.3",
+        "Auth0",
+        "Material Icons",
+        "Flask 3.0",
+        "Flask-CORS",
+        "PyMongo 4.6",
+        "Selenium 4.16",
+        "BeautifulSoup4 4.12",
+        "Gemini 2.5 Flash",
+        "Express 5.2",
+        "bcryptjs",
+        "jsonwebtoken",
+        "Nodemailer",
+        "MongoDB Atlas"
+      ],
+      "domains": [
+        "llm",
+        "web-scraping",
+        "matching"
+      ],
+      "repo": "https://github.com/karthikyammanur/matcha_hacks_for_hackers_2026",
+      "demo_video": "https://www.youtube.com/watch?v=bx2dYwqAUJI",
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": false,
+      "resume_ready": true,
+      "overview": "An AI-powered hackathon teammate matching platform. Scrapes Devpost hackathon participant data, analyzes profiles with Google Gemini, and matches users with complementary teammates.",
+      "metrics": [
+        {
+          "item": "Gemini 2.5 Flash matching",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Selenium + BeautifulSoup Devpost scraper with cookie auth",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "MongoDB Atlas participant store",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Match quality evaluation",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Participants scraped / matches made",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Placement at Hacks for Hackers 2026",
+          "value": "Did not place",
+          "tag": "verified"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "newt",
+      "name": "NEWT",
+      "tagline": "daily tech news summaries in a reel-style format",
+      "status": "shipped",
+      "context": "personal",
+      "event": null,
+      "award": null,
+      "dates": "2025-06",
+      "date_start": "2025-06",
+      "date_end": null,
+      "is_current": false,
+      "team_size": null,
+      "team_size_note": null,
+      "stack": [
+        "React",
+        "Vite",
+        "FastAPI",
+        "Python",
+        "Gemini API",
+        "ChromaDB",
+        "MongoDB",
+        "JWT"
+      ],
+      "domains": [
+        "llm",
+        "rag",
+        "news"
+      ],
+      "repo": "https://github.com/karthikyammanur/newt",
+      "demo_video": null,
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": true,
+      "resume_ready": true,
+      "overview": "A web application delivering daily tech news summaries in an engaging full-screen reel-style format, similar to YouTube Shorts or Instagram Reels. Uses AI-powered summarization so users can catch up on tech developments in a few minutes instead of browsing multiple sources.",
+      "metrics": [
+        {
+          "item": "FastAPI + React + Gemini + JWT",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Mock dev server for offline development",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "ChromaDB vector search",
+          "value": "Yes, full end-to-end RAG system",
+          "tag": "verified"
+        },
+        {
+          "item": "MongoDB",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "News sources or ingestion API",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Deployment status",
+          "value": "Setup instructions are local-only",
+          "tag": "missing"
+        },
+        {
+          "item": "Summaries generated, sources ingested",
+          "value": "—",
+          "tag": "missing"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "pocket-secretary",
+      "name": "Pocket Secretary",
+      "tagline": "AI scheduling assistant turning natural language into calendar events",
+      "status": "shipped",
+      "context": "personal",
+      "event": null,
+      "award": null,
+      "dates": "2025-02 to 2025-05",
+      "date_start": "2025-02",
+      "date_end": "2025-05",
+      "is_current": false,
+      "team_size": null,
+      "team_size_note": null,
+      "stack": [
+        "Flutter",
+        "Dart",
+        "Supabase",
+        "Google Calendar API",
+        "Gemini API",
+        "Google Auth",
+        "Figma"
+      ],
+      "domains": [
+        "mobile",
+        "llm",
+        "productivity"
+      ],
+      "repo": "https://github.com/karthikyammanur/PocketSecretary",
+      "demo_video": "https://www.youtube.com/watch?v=HN1H2H2MC2E",
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": false,
+      "resume_ready": true,
+      "overview": "An AI-powered scheduling assistant that turns everyday language into structured calendar events with Google Calendar integration. Users schedule appointments and recurring events by typing prompts like \"Doctor's appointment next Monday at 3 PM\" or \"Team meeting every Friday at 10 AM.\"",
+      "metrics": [
+        {
+          "item": "Flutter cross-platform app",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Gemini for natural-language parsing",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Google Calendar API integration",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Recurrence pattern detection",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Parsing accuracy on ambiguous inputs",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Published to an app store",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Users",
+          "value": "—",
+          "tag": "missing"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "pondr",
+      "name": "Pondr",
+      "tagline": "adaptive learning platform with ML-based knowledge decay prediction",
+      "status": "shipped",
+      "context": "hackathon",
+      "event": "HackAI 2026 (Dallas AI Hackathon), tracks: Dallas AI + Data Science/ML",
+      "award": "1st place (350+ participants)",
+      "dates": "2026-03",
+      "date_start": "2026-03",
+      "date_end": null,
+      "is_current": false,
+      "team_size": null,
+      "team_size_note": null,
+      "stack": [
+        "React 18",
+        "Vite",
+        "React Flow",
+        "Zustand",
+        "Tailwind",
+        "Framer Motion",
+        "Recharts",
+        "FastAPI",
+        "Uvicorn",
+        "MongoDB",
+        "Motor",
+        "Beanie",
+        "XGBoost",
+        "scikit-learn",
+        "NetworkX",
+        "Gemini 2.5 Flash",
+        "LangChain",
+        "LangGraph",
+        "ElevenLabs",
+        "Tavily",
+        "Firecrawl",
+        "Google Calendar API",
+        "YouTube Data API v3"
+      ],
+      "domains": [
+        "ml",
+        "edtech",
+        "agents"
+      ],
+      "repo": "https://github.com/karthikyammanur/pondr-hackai-2026",
+      "demo_video": "https://www.youtube.com/watch?v=tXF55DuBK8k",
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": true,
+      "resume_ready": true,
+      "overview": "An adaptive learning platform that models a user's knowledge as a live graph and uses an XGBoost retention model over Ebbinghaus forgetting curves to predict when each concept will decay, recommending targeted micro-reviews before knowledge fades.",
+      "metrics": [
+        {
+          "item": "Placement",
+          "value": "1st place, HackAI 2026",
+          "tag": "verified"
+        },
+        {
+          "item": "Participants",
+          "value": "350+",
+          "tag": "verified"
+        },
+        {
+          "item": "Model RMSE / MAE / lift",
+          "value": "0.0524 / 0.0410 / 67.03%",
+          "tag": "verified, on synthetic data"
+        },
+        {
+          "item": "Precision / Recall @ 0.7",
+          "value": "97.2% / 96.7%",
+          "tag": "verified, on synthetic data"
+        },
+        {
+          "item": "Training data",
+          "value": "1,000 synthetic learner records",
+          "tag": "verified"
+        },
+        {
+          "item": "Real-user validation",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "API surface",
+          "value": "~40 endpoints across 9 routers",
+          "tag": "verified"
+        },
+        {
+          "item": "Learning modes",
+          "value": "6",
+          "tag": "verified"
+        },
+        {
+          "item": "Gemini rate limit",
+          "value": "1 call per node per 6 hours",
+          "tag": "verified"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "portfolio-site",
+      "name": "Portfolio Site",
+      "tagline": "TRON-inspired personal site with an interactive 3D Möbius strip",
+      "status": "in-progress",
+      "context": "personal",
+      "event": null,
+      "award": null,
+      "dates": "2025-07 to present",
+      "date_start": "2025-07",
+      "date_end": null,
+      "is_current": true,
+      "team_size": 1,
+      "team_size_note": null,
+      "stack": [
+        "Next.js 16",
+        "React 19",
+        "TypeScript",
+        "Tailwind CSS",
+        "Three.js",
+        "react-three-fiber",
+        "react-three-drei",
+        "Framer Motion",
+        "Lucide React",
+        "Nodemailer",
+        "Cloudinary",
+        "Vercel"
+      ],
+      "domains": [
+        "full-stack",
+        "3d",
+        "design"
+      ],
+      "repo": null,
+      "demo_video": null,
+      "live_url": "https://karthikyammanur.me",
+      "backup_url": "https://karthikportfolio-gilt.vercel.app/",
+      "devpost": null,
+      "featured": true,
+      "resume_ready": true,
+      "overview": "Personal portfolio site with a TRON: ARES-inspired cyberpunk aesthetic: pure black canvas, neon red accents, glassmorphism, and an interactive 3D Möbius strip centerpiece. Built with Next.js 16 and deployed on Vercel.",
+      "metrics": [
+        {
+          "item": "Three.js Möbius strip with engraved skills and animated trail",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Next.js 16 + React 19",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Nodemailer contact form over Gmail SMTP",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Cloudinary photo archive across 8 cities",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Domain",
+          "value": "Active, re-registered 2026-08-20",
+          "tag": "verified"
+        },
+        {
+          "item": "Lighthouse / performance scores",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Traffic",
+          "value": "—",
+          "tag": "missing"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "sai-meghna-dance-school",
+      "name": "Sai Meghna Dance School",
+      "tagline": "production website for a 25+ year Kuchipudi classical dance academy",
+      "status": "shipped",
+      "context": "client",
+      "event": null,
+      "award": null,
+      "dates": "2026-04",
+      "date_start": "2026-04",
+      "date_end": null,
+      "is_current": false,
+      "team_size": 1,
+      "team_size_note": null,
+      "stack": [
+        "Next.js 15",
+        "React 19",
+        "TypeScript",
+        "Tailwind CSS 4",
+        "Framer Motion 12",
+        "Cloudinary",
+        "MongoDB Atlas",
+        "Mongoose",
+        "Resend",
+        "Gemini 2.5 Flash",
+        "Vercel"
+      ],
+      "domains": [
+        "full-stack",
+        "client-work",
+        "design-systems"
+      ],
+      "repo": null,
+      "demo_video": null,
+      "live_url": "https://saimeghna.com",
+      "backup_url": null,
+      "devpost": null,
+      "featured": true,
+      "resume_ready": true,
+      "overview": "Website for Sai Meghna Dance School, a 25+ year Kuchipudi classical dance academy based in Houston, TX, run by Karthik's mother. Dark, cinematic, and photography-forward, built to feel like a prestigious performing arts institution rather than a template.",
+      "metrics": [
+        {
+          "item": "Live in production at saimeghna.com",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Dual theme via CSS custom-property tokens and `data-tone`",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Contact form rate limit",
+          "value": "5/hour + honeypot",
+          "tag": "verified"
+        },
+        {
+          "item": "Chat rate limit",
+          "value": "30/hour, burst 5 per 10s, server-side key",
+          "tag": "verified"
+        },
+        {
+          "item": "SEO",
+          "value": "JSON-LD PerformingArtsTheater, generated sitemap and robots",
+          "tag": "verified"
+        },
+        {
+          "item": "Lighthouse scores",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Traffic, contact submissions, chatbot usage",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Build time",
+          "value": "About 2 days end to end",
+          "tag": "verified"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "signlang-ai",
+      "name": "SignLang AI",
+      "tagline": "real-time ASL alphabet translation from webcam",
+      "status": "shipped",
+      "context": "hackathon",
+      "event": "HackUTD 2024",
+      "award": null,
+      "dates": "2024-11",
+      "date_start": "2024-11",
+      "date_end": null,
+      "is_current": false,
+      "team_size": 2,
+      "team_size_note": null,
+      "stack": [
+        "Python",
+        "TensorFlow",
+        "OpenCV"
+      ],
+      "domains": [
+        "computer-vision",
+        "ml",
+        "accessibility"
+      ],
+      "repo": "https://github.com/Traman2/SignlangAI",
+      "demo_video": "https://www.youtube.com/watch?v=QW0eGGjECCA",
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": false,
+      "resume_ready": true,
+      "overview": "Real-time American Sign Language alphabet translation from a webcam feed. Built at HackUTD 2024 by Karthik and one collaborator.",
+      "metrics": [
+        {
+          "item": "Real-time ASL alphabet translation from webcam",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Built at HackUTD 2024",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Team size",
+          "value": "2",
+          "tag": "verified"
+        },
+        {
+          "item": "Model architecture",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Training dataset",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Classification accuracy",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Frame rate / inference latency",
+          "value": "—",
+          "tag": "missing"
+        },
+        {
+          "item": "Placement",
+          "value": "—",
+          "tag": "missing"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "typeshi",
+      "name": "TypeShi",
+      "tagline": "web-based typing performance application",
+      "status": "shipped",
+      "context": "coursework",
+      "event": "CS 3354.009 Software Engineering, Spring 2026, Prof. Priya Narayanasami",
+      "award": null,
+      "dates": "2026-01 to 2026-05",
+      "date_start": "2026-01",
+      "date_end": "2026-05",
+      "is_current": false,
+      "team_size": 6,
+      "team_size_note": null,
+      "stack": [
+        "React 18",
+        "TypeScript",
+        "Vite",
+        "React Router 6",
+        "Auth0",
+        "Node.js 20",
+        "Express",
+        "Zod",
+        "Prisma",
+        "PostgreSQL 16",
+        "Helmet",
+        "CORS",
+        "Vercel",
+        "Render"
+      ],
+      "domains": [
+        "full-stack",
+        "auth",
+        "databases"
+      ],
+      "repo": "https://github.com/karthikyammanur/TypeShi_S26_CS3354_Sec09_Group-09",
+      "demo_video": "https://www.youtube.com/watch?v=xt_re4CURc8",
+      "live_url": "https://s26-sec09-project-git-hub-group-09.vercel.app",
+      "backup_url": null,
+      "devpost": null,
+      "featured": false,
+      "resume_ready": true,
+      "overview": "A web-based typing performance application that helps users improve typing speed and accuracy. Built for CS 3354.009 (Software Engineering) at UT Dallas. Dark theme inspired by Monkeytype.",
+      "metrics": [
+        {
+          "item": "Source files",
+          "value": "20",
+          "tag": "verified"
+        },
+        {
+          "item": "Deployed across 3 services (Vercel, Render, Render Postgres)",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "RS256 JWT validated against Auth0 JWKS",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Composite index on `[user_id, created_at DESC]`",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Functional requirements satisfied",
+          "value": "R1–R10, all 10",
+          "tag": "verified"
+        },
+        {
+          "item": "Zod validation on request bodies and queries",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Helmet + CORS origin restrictions",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Test coverage",
+          "value": "No test suite",
+          "tag": "missing"
+        },
+        {
+          "item": "Users / tests taken",
+          "value": "—",
+          "tag": "missing"
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "whack-a-mole-arduino",
+      "name": "Whack-a-Mole (Arduino)",
+      "tagline": "embedded reaction-time game on an Arduino Uno with an I2C LCD and scaling difficulty",
+      "status": "shipped",
+      "context": "coursework",
+      "event": "UTD Electrical and Computer Engineering coursework",
+      "award": null,
+      "dates": null,
+      "date_start": null,
+      "date_end": null,
+      "is_current": false,
+      "team_size": 2,
+      "team_size_note": null,
+      "stack": [
+        "C++",
+        "Arduino",
+        "LiquidCrystal_I2C",
+        "I2C"
+      ],
+      "domains": [
+        "embedded",
+        "hardware",
+        "firmware"
+      ],
+      "repo": null,
+      "demo_video": null,
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": false,
+      "resume_ready": true,
+      "overview": "A reaction-time game running on an Arduino Uno. Three LEDs, three momentary switches, a 16x2 I2C character LCD, and a reset button. One LED lights at random, the player has a shrinking window to hit the matching switch, and a miss costs a life.",
+      "metrics": [
+        {
+          "item": "Source lines",
+          "value": "133",
+          "tag": "verified"
+        },
+        {
+          "item": "Digital I/O pins driven",
+          "value": "7 (3 LEDs, 4 buttons)",
+          "tag": "verified"
+        },
+        {
+          "item": "Peripherals over I2C",
+          "value": "1 (16x2 character LCD at 0x27)",
+          "tag": "verified"
+        },
+        {
+          "item": "Measured input latency",
+          "value": "Never measured",
+          "tag": "missing"
+        },
+        {
+          "item": "Course and semester",
+          "value": "Not recorded",
+          "tag": "missing"
+        },
+        {
+          "item": "Whether solo or a team build",
+          "value": "Not recorded",
+          "tag": "missing"
+        }
+      ],
+      "experience_slug": null
+    }
+  ]
+}

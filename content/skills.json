@@ -1,0 +1,150 @@
+{
+  "tiering_assigned": false,
+  "categories": [
+    {
+      "name": "Languages",
+      "slug": "languages",
+      "skills": [
+        "Python",
+        "C++",
+        "JavaScript",
+        "TypeScript",
+        "Java",
+        "MATLAB",
+        "Dart"
+      ]
+    },
+    {
+      "name": "Frontend",
+      "slug": "frontend",
+      "skills": [
+        "React",
+        "Next.js",
+        "Tailwind CSS",
+        "Vite",
+        "Flutter",
+        "Three.js",
+        "Framer Motion",
+        "Chart.js"
+      ]
+    },
+    {
+      "name": "Backend and APIs",
+      "slug": "backend-and-apis",
+      "skills": [
+        "FastAPI",
+        "Flask",
+        "Node.js",
+        "Express",
+        "Fastify",
+        "REST API design"
+      ]
+    },
+    {
+      "name": "Databases and storage",
+      "slug": "databases-and-storage",
+      "skills": [
+        "PostgreSQL",
+        "MongoDB",
+        "Supabase",
+        "Firebase Firestore",
+        "ChromaDB",
+        "Prisma",
+        "Beanie",
+        "Mongoose"
+      ]
+    },
+    {
+      "name": "ML, AI, and data",
+      "slug": "ml-ai-and-data",
+      "skills": [
+        "TensorFlow",
+        "Keras",
+        "PyTorch",
+        "XGBoost",
+        "scikit-learn",
+        "NumPy",
+        "Pandas",
+        "Matplotlib",
+        "LangChain",
+        "LangGraph",
+        "Gemini API",
+        "GPT-4o",
+        "Azure OpenAI",
+        "Claude",
+        "Llama",
+        "RAG pipelines",
+        "vector search",
+        "LSTM",
+        "VAE",
+        "VQGAN",
+        "DCGAN",
+        "StyleGAN",
+        "computer vision (OpenCV",
+        "Lightning Pose)",
+        "Ensemble Kalman Smoothing",
+        "pdfplumber",
+        "PyMuPDF",
+        "PyPDF",
+        "Camelot",
+        "TwelveLabs",
+        "Tiktoken"
+      ]
+    },
+    {
+      "name": "Cloud, infra, and DevOps",
+      "slug": "cloud-infra-and-devops",
+      "skills": [
+        "Azure (Azure ML)",
+        "Google Cloud",
+        "Cloudflare Workers",
+        "Durable Objects",
+        "KV",
+        "Docker",
+        "MLflow",
+        "Vercel",
+        "Render",
+        "Auth0",
+        "Git",
+        "GitHub",
+        "Linux",
+        "CUDA",
+        "CI/CD"
+      ]
+    },
+    {
+      "name": "Tools",
+      "slug": "tools",
+      "skills": [
+        "VS Code",
+        "JupyterLab",
+        "Google Colab",
+        "Jira",
+        "Figma",
+        "Selenium",
+        "BeautifulSoup",
+        "Wrangler",
+        "Zod"
+      ]
+    },
+    {
+      "name": "Methodologies",
+      "slug": "methodologies",
+      "skills": [
+        "Agile / Scrum",
+        "object-oriented design",
+        "CI/CD",
+        "test-driven development"
+      ]
+    },
+    {
+      "name": "Currently learning (as of Aug 2026)",
+      "slug": "currently-learning-as-of-aug-2026",
+      "skills": [
+        "CUDA",
+        "GPU kernel programming",
+        "inference optimization"
+      ]
+    }
+  ]
+}
