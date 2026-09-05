@@ -2,7 +2,7 @@
 import '../styles/tokens.css';
 
 interface Props {
-  title: string;
+  readonly title: string;
 }
 
 const { title } = Astro.props;
@@ -12,6 +12,20 @@ const { title } = Astro.props;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        let theme;
+        try {
+          const stored = localStorage.getItem('theme');
+          if (stored === 'light' || stored === 'dark') theme = stored;
+        } catch {
+          theme = undefined;
+        }
+        root.dataset.theme =
+          theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <!-- Archivo, self-hosted. crossorigin is mandatory even same-origin: fonts
@@ -29,3 +43,59 @@ const { title } = Astro.props;
     <slot />
   </body>
 </html>
+
+<style is:global>
+  /*
+   * The ground. Every primitive is designed against this and nothing else
+   * establishes it -- without these six declarations the whole site renders as
+   * black Helvetica on white, which is neither register.
+   *
+   * The register is stamped on <html> by the blocking inline script in <head>
+   * before this stylesheet can paint. The media-query register in tokens.css
+   * remains the safe fallback when storage is unavailable.
+   */
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-grotesque);
+    font-size: var(--text-body);
+    font-weight: var(--weight-body);
+    line-height: var(--leading-body);
+    /* Archivo is a variable font defaulting to 600. Without an explicit weight
+     * every unstyled run of text on the site renders semibold. */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /*
+   * Grain, design-system.md section 8. A fixed overlay rather than a per-band
+   * background so it does not tile differently across sections, and
+   * pointer-events: none so it never eats a click.
+   */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    background-image: var(--noise);
+    opacity: var(--noise-opacity);
+    mix-blend-mode: var(--noise-blend);
+  }
+
+  /*
+   * design-system.md section 10. The static design is complete without motion;
+   * everything animated is an enhancement, so this turns all of it off rather
+   * than trying to slow it down.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>

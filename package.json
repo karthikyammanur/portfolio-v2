@@ -19,9 +19,10 @@
     "lint": "eslint . && stylelint \"**/*.css\"",
     "typecheck": "astro check",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "budget": "node scripts/budget.ts",
     "lh": "lhci autorun",
-    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm budget"
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e && pnpm budget"
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.9",

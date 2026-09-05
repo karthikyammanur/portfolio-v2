@@ -1,7 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import Band from '../components/primitives/Band.astro';
+import Container from '../components/primitives/Container.astro';
+import Rule from '../components/primitives/Rule.astro';
+import ExposureControl from '../components/ExposureControl.astro';
 ---
 
-<Base title="scaffold">
-  <p>scaffold</p>
+<Base title="Exposure control">
+  <Band as="header" rhythm="tight">
+    <Container>
+      <ExposureControl span={{ base: [1, 5], md: [5, 9], wide: [8, -1] }} />
+    </Container>
+  </Band>
+  <Rule signature />
 </Base>

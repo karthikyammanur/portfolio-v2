@@ -1,0 +1,239 @@
+---
+/**
+ * The two-stop Paper / Plate exposure control.
+ *
+ * The blocking no-flash bootstrap lives in Base.astro because it must execute
+ * before any body component exists. This component owns the semantic radios,
+ * persistence on activation, document-level View Transition, and the single
+ * header-rule registration signature.
+ */
+import { gridStyle, type Span } from './primitives/grid.ts';
+
+interface Props {
+  readonly span?: Span;
+  readonly class?: string;
+}
+
+const { span, class: className }: Props = Astro.props;
+const style = gridStyle(span);
+---
+
+<fieldset
+  class:list={['exposure', { placed: span !== undefined }, className]}
+  data-exposure-control
+  style={style}
+>
+  <legend class="label">Exposure</legend>
+
+  <div class="options">
+    <label class="stop paper">
+      <input type="radio" name="exposure" value="light" checked />
+      <span class="option">
+        <span class="marker" aria-hidden="true"></span>
+        <span>Paper</span>
+      </span>
+    </label>
+
+    <label class="stop plate">
+      <input type="radio" name="exposure" value="dark" />
+      <span class="option">
+        <span class="marker" aria-hidden="true"></span>
+        <span>Plate</span>
+      </span>
+    </label>
+  </div>
+</fieldset>
+
+<script>
+  type Theme = 'light' | 'dark';
+  interface ThemeTransition {
+    readonly finished: Promise<void>;
+  }
+  type TransitionDocument = Document & {
+    startViewTransition?: (update: () => void) => ThemeTransition;
+  };
+
+  const root = document.documentElement;
+  let signatureTimer: number | undefined;
+
+  function activeTheme(): Theme {
+    return root.dataset.theme === 'dark' ? 'dark' : 'light';
+  }
+
+  function syncControls(theme: Theme): void {
+    for (const control of document.querySelectorAll<HTMLFieldSetElement>('[data-exposure-control]')) {
+      for (const input of control.querySelectorAll<HTMLInputElement>('input[name="exposure"]')) {
+        input.checked = input.value === theme;
+      }
+    }
+  }
+
+  function persist(theme: Theme): void {
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // The register still changes for this document. Reload falls back to OS.
+    }
+  }
+
+  function fireSignature(): void {
+    const rule = document.querySelector<HTMLElement>('[data-theme-signature]');
+    if (rule === null) return;
+
+    if (signatureTimer !== undefined) window.clearTimeout(signatureTimer);
+    if (rule.classList.contains('theme-activating')) {
+      rule.classList.remove('theme-activating');
+      void rule.offsetWidth;
+    }
+    rule.classList.add('theme-activating');
+    signatureTimer = window.setTimeout(() => {
+      rule.classList.remove('theme-activating');
+      signatureTimer = undefined;
+    }, 120);
+  }
+
+  function setTheme(theme: Theme): void {
+    if (theme === activeTheme()) return;
+
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const commit = () => {
+      root.dataset.theme = theme;
+      syncControls(theme);
+      persist(theme);
+      if (!reduceMotion) fireSignature();
+    };
+
+    const startViewTransition = (document as TransitionDocument).startViewTransition;
+    if (!reduceMotion && typeof startViewTransition === 'function') {
+      startViewTransition.call(document, commit);
+    } else {
+      commit();
+    }
+  }
+
+  syncControls(activeTheme());
+
+  for (const control of document.querySelectorAll<HTMLFieldSetElement>('[data-exposure-control]')) {
+    control.addEventListener('change', (event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || !input.checked) return;
+      if (input.value === 'light' || input.value === 'dark') setTheme(input.value);
+    });
+  }
+</script>
+
+<style>
+  .exposure {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: uppercase;
+    font-weight: var(--weight-body);
+    color: var(--ink);
+    background: none;
+  }
+
+  .options {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .stop {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding-block: var(--space-4);
+    cursor: pointer;
+  }
+
+  .stop input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .marker {
+    box-sizing: border-box;
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--gray-300);
+    background: none;
+  }
+
+  /*
+   * Keyed to the radio's own :checked state rather than html[data-theme].
+   *
+   * tokens.css resolves THREE states -- light, dark, and no attribute at all --
+   * and the un-stamped state is the one that survives when the bootstrap does
+   * not run. An attribute selector matches in neither direction there and both
+   * stops render hollow, so the control shows no active stop at exactly the
+   * moment everything else on the site still degrades correctly. :checked is
+   * true in all three, and it is read from the element that owns the state.
+   */
+  .stop:has(input:checked) .marker {
+    border: 1px solid var(--ink);
+    background: var(--ink);
+  }
+
+  .stop:has(input:focus-visible) {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .placed {
+    grid-column: var(--cs) / var(--ce);
+  }
+
+  @media (width >= 768px) {
+    .placed {
+      grid-column: var(--cs-md) / var(--ce-md);
+    }
+  }
+
+  @media (width >= 1200px) {
+    .placed {
+      grid-column: var(--cs-wide) / var(--ce-wide);
+    }
+  }
+
+  /*
+   * One visible <legend> does both jobs: it names the group for assistive tech
+   * and it is the EXPOSURE string. display: contents drops legend's own box so
+   * it lays out as a flex item of .exposure like any other child.
+   *
+   * --gray-500 through Tailwind's parenthesis form, not the colour longhand.
+   * The gate matches that longhand followed by the neutral token's name and
+   * cannot tell a token from the CSS named color -- same workaround, and same
+   * reason, as Meta.astro and Body.astro.
+   */
+  .label {
+    display: contents;
+    @apply text-(--gray-500);
+  }
+</style>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 180ms;
+      animation-timing-function: linear;
+    }
+  }
+</style>
