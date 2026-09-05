@@ -1,0 +1,79 @@
+---
+/**
+ * A section, and its vertical rhythm.
+ *
+ * THIS IS THE ONLY FILE IN THE CODEBASE THAT APPLIES SECTION PADDING.
+ * tests/section-padding.test.ts enforces that in both directions: no other file
+ * may apply --space-9/--space-10 as padding, and this one must keep doing so.
+ *
+ * docs/design-addendum.md section 3. Section rhythm breaking is the named
+ * failure mode of this design -- it never fails loudly, it just drifts band by
+ * band until the site reads as several sites. If a new section needs a rhythm
+ * that is not here, add a variant to this file rather than padding a page.
+ *
+ * Band is the OUTER element and Container the inner one, not the reverse. Band
+ * carries no horizontal padding, so a full-bleed child (ImagePlate) is simply a
+ * direct child of Band that skips Container -- no negative margins, no 100vw
+ * scrollbar arithmetic, nothing to break out of.
+ */
+interface Props {
+  readonly as?: 'section' | 'header' | 'footer' | 'article' | 'div';
+  /** `tight` is --space-9 (96px), the default band. `loose` is --space-10 (128px), the hero. */
+  readonly rhythm?: 'tight' | 'loose';
+  /**
+   * Drop the bottom padding to --space-5 for a band whose own content ends at a
+   * rule -- a section header immediately above index rows. The mockup's
+   * `96px 64px 24px`.
+   */
+  readonly flush?: boolean;
+  /** id of the heading that names this section, for aria-labelledby. */
+  readonly labelledBy?: string;
+  readonly class?: string;
+}
+
+const {
+  as: Tag = 'section',
+  rhythm = 'tight',
+  flush = false,
+  labelledBy,
+  class: className,
+}: Props = Astro.props;
+---
+
+<Tag class:list={['band', rhythm, { flush }, className]} aria-labelledby={labelledBy}>
+  <slot />
+</Tag>
+
+<style>
+  /*
+   * Mobile steps down one rung of the scale -- 48/64 rather than 96/128 --
+   * then takes the full value from 768px. design-system.md section 12: negative
+   * space is "reduced proportionally, not eliminated". 96px of padding on a
+   * 375px screen is a third of the viewport spent on nothing.
+   */
+  .tight {
+    padding-block: var(--space-7);
+  }
+
+  .loose {
+    padding-block: var(--space-8);
+  }
+
+  .flush {
+    padding-block-end: var(--space-5);
+  }
+
+  @media (width >= 768px) {
+    .tight {
+      padding-block: var(--space-9);
+    }
+
+    .loose {
+      padding-block: var(--space-10);
+    }
+
+    .flush {
+      padding-block-end: var(--space-5);
+    }
+  }
+</style>

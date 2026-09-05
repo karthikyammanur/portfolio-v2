@@ -1,0 +1,64 @@
+---
+/**
+ * Section heading. design-system.md section 3.
+ *
+ * clamp(2rem, 4vw, 3.5rem) / 700 / -0.04em / 0.95.
+ *
+ * `as` has no default. Heading level is a document-structure decision the page
+ * has to make -- one h1 per page, then h2 for each band -- and a primitive that
+ * guessed would quietly produce either two h1s or a skipped level, both of
+ * which are Lighthouse accessibility failures on a site whose budget is 100.
+ *
+ * Note that on the index the band label is `01 / SELECTED WORK` in Meta, not
+ * this. Section 3 forbids an uppercase eyebrow above a heading that says the
+ * same thing (rejection item 13), so a band gets one or the other.
+ */
+import { gridStyle, type Span } from './grid.ts';
+
+interface Props {
+  readonly as: 'h1' | 'h2' | 'h3';
+  readonly span?: Span;
+  readonly id?: string;
+  readonly class?: string;
+}
+
+const { as: Tag, span, id, class: className }: Props = Astro.props;
+const style = gridStyle(span);
+---
+
+<Tag
+  class:list={['section-title', { placed: span !== undefined }, className]}
+  style={style}
+  id={id}
+>
+  <slot />
+</Tag>
+
+<style>
+  .section-title {
+    font-size: var(--text-section-title);
+    line-height: var(--leading-section-title);
+    letter-spacing: var(--tracking-section-title);
+    font-weight: var(--weight-display);
+    color: var(--ink);
+    margin: 0;
+    /* Section 3: "Alignment is left, flush, ragged right." */
+    text-wrap: balance;
+  }
+
+  .placed {
+    grid-column: var(--cs) / var(--ce);
+  }
+
+  @media (width >= 768px) {
+    .placed {
+      grid-column: var(--cs-md) / var(--ce-md);
+    }
+  }
+
+  @media (width >= 1200px) {
+    .placed {
+      grid-column: var(--cs-wide) / var(--ce-wide);
+    }
+  }
+</style>

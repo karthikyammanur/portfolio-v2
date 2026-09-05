@@ -1,0 +1,272 @@
+---
+/**
+ * One row of an enumerated index. The workhorse of /work, /hackathons, and the
+ * index page. design-system.md section 13.4.
+ *
+ * An index, not a grid of cards. Number, title, description, stack, year, and
+ * an optional award or status line.
+ *
+ * THE LAYOUT AT THREE WIDTHS
+ *
+ * 12 columns, 1200px and up -- the mockup exactly, one grid row, baseline
+ * aligned:
+ *   01 [1,2]  title [2,6]  description [6,10]  stack+award [10,12]  year [12,-1]
+ *
+ * 8 columns, 768px and up -- two rows, outer columns still anchored:
+ *   row 1: 01 [1,2]  title [2,5]                          year [8,-1]
+ *   row 2:           description [2,6]  stack+award [6,8]
+ *
+ * 4 columns, below 768px -- two typographic tiers:
+ *   row 1: 01 [1,2]                          year [3,-1]
+ *   row 2: title [1,4]
+ *   row 3: description [1,4]
+ *   row 4: stack+award [1,5]
+ *
+ * The mobile layout is the part worth reading carefully. Title and description
+ * stop at line 4 of 4, leaving one column empty, and the number and year sit at
+ * opposite ends of row 1 with an empty column 2 between them. That asymmetry is
+ * deliberate: rejection checklist item 12 fails a build whose "mobile view is a
+ * plain single-column stack with no asymmetry", and it costs nothing.
+ *
+ * WHY IT HOLDS WITH A LONG TITLE NEXT TO A SHORT ONE
+ * At 375px the container is 343px, so one column is about 76.75px and the title
+ * spans three of them, about 254px. --text-row-title clamps to its 20px floor
+ * there. "Sai Meghna Dance School" wraps to about three lines; "Pondr" takes
+ * one. Because every row is its own grid and the title has its own grid row, an
+ * uneven wrap cannot move the number, the year, or the row below it. The award
+ * line, present or absent, only changes the height of the last grid row.
+ */
+import Meta from './Meta.astro';
+import RowTitle from './RowTitle.astro';
+import Body from './Body.astro';
+import Container from './Container.astro';
+
+interface Props {
+  /** The enumerator, e.g. "01". A string, so the caller controls zero padding. */
+  readonly index: string;
+  readonly title: string;
+  readonly description: string;
+  readonly stack: readonly string[];
+  /** Award. `null` is the real shape in content/projects.json. */
+  readonly award?: string | null;
+  /** Status, used instead of an award when that is the relevant technical note. */
+  readonly status?: string | null;
+  readonly year: string;
+  /** Makes the title a link and gives the row a full-width hit target. */
+  readonly href?: string;
+  readonly external?: boolean;
+  readonly class?: string;
+}
+
+const {
+  index,
+  title,
+  description,
+  stack,
+  award,
+  status,
+  year,
+  href,
+  external = false,
+  class: className,
+}: Props = Astro.props;
+
+// Joined at build time. U+00B7, which is in the shipped font subset.
+const stackLine = stack.join(' \u00b7 ');
+const notes = [award, status].filter(
+  (value): value is string => value !== undefined && value !== null && value !== '',
+);
+if (notes.length > 1) {
+  throw new Error('<IndexRow>: pass award or status, not both. The row has one optional note line.');
+}
+const note = notes[0];
+---
+
+<li class:list={['row', className]}>
+  <Container>
+  <Meta as="span" span={{ base: [1, 2], md: [1, 2], wide: [1, 2] }}>
+    {index}
+  </Meta>
+
+  <RowTitle
+    as="h3"
+    span={{ base: [1, 4], md: [2, 5], wide: [2, 6] }}
+  >
+    {
+      href === undefined ? (
+        title
+      ) : (
+        <a
+          class="link"
+          href={href}
+          rel={external ? 'noopener noreferrer' : undefined}
+          target={external ? '_blank' : undefined}
+        >
+          {title}
+          {external && <span class="sr-only"> (opens in a new tab)</span>}
+        </a>
+      )
+    }
+  </RowTitle>
+
+  <Body
+    measure={false}
+    span={{ base: [1, 4], md: [2, 6], wide: [6, 10] }}
+  >
+    {description}
+  </Body>
+
+  <div class="details">
+    <Meta as="span">{stackLine}</Meta>
+    {note !== undefined && <Meta as="span" tone="accent">{note}</Meta>}
+  </div>
+
+    <Meta as="span" align="end" span={{ base: [3, -1], md: [8, -1], wide: [12, -1] }}>
+      {year}
+    </Meta>
+  </Container>
+</li>
+
+<style>
+  /*
+   * This component renders its own <li> rather than asking Container to render
+   * one. A class handed across a component boundary does not carry this file's
+   * scope attribute, so `.row` would compile to a selector matching nothing and
+   * the positioning below would silently not apply.
+   *
+   * position: relative is load-bearing, not cosmetic. It is the containing
+   * block for the full-row .link::after overlay below. Without it every row's
+   * overlay resolves against the viewport, they stack at inset 0, and the last
+   * row in the list swallows the clicks for all the others -- clicking the
+   * first project navigates to the last. Verified in a browser, not assumed.
+   */
+  .row {
+    position: relative;
+    list-style: none;
+    padding-block: var(--space-5);
+  }
+
+  /*
+   * Explicit grid rows at the two narrow widths. Without them the number, year,
+   * and title share an implicit row and a three-line title pushes the year down
+   * with it.
+   */
+  /*
+   * THE CELL CLASSES CANNOT BE STYLED FROM HERE.
+   *
+   * .index, .title, .description and .year are handed to <Meta>, <RowTitle> and
+   * <Body>, so the elements carry THOSE components' scope ids. A rule written
+   * as `.title { grid-row: 1 }` in this file compiles to
+   * `.title[data-astro-cid-<IndexRow>]` and matches nothing -- the same class of
+   * silent failure that made every row link point at the last project.
+   * tests/scoped-styles.test.ts fails the build for it now.
+   *
+   * So the explicit grid rows are driven from the row itself, addressing the
+   * inner grid's children by position. The <li> is rendered here, so its scope
+   * is this component's and the selector resolves. :global is scoped to the
+   * children of one row and leaks nothing.
+   *
+   * Order is fixed by the template above:
+   *   1 number   2 title   3 description   4 details   5 year
+   */
+  .row > :global(.container) {
+    align-items: baseline;
+  }
+
+  /* 4 columns. Number and year share row 1; title, description and details
+   * each take their own. */
+  .row > :global(.container) > :global(*:nth-child(1)) {
+    grid-row: 1;
+  }
+
+  .row > :global(.container) > :global(*:nth-child(5)) {
+    grid-row: 1;
+  }
+
+  .row > :global(.container) > :global(*:nth-child(2)) {
+    grid-row: 2;
+  }
+
+  .row > :global(.container) > :global(*:nth-child(3)) {
+    grid-row: 3;
+  }
+
+  .details,
+  .row > :global(.container) > :global(*:nth-child(4)) {
+    grid-row: 4;
+    grid-column: 1 / 5;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  @media (width >= 768px) {
+    /* 8 columns, two rows. Number and year anchor the outer columns. */
+    .row > :global(.container) > :global(*:nth-child(2)) {
+      grid-row: 1;
+    }
+
+    .row > :global(.container) > :global(*:nth-child(3)) {
+      grid-row: 2;
+    }
+
+    .row > :global(.container) > :global(*:nth-child(4)) {
+      grid-row: 2;
+      grid-column: 6 / 8;
+    }
+  }
+
+  @media (width >= 1200px) {
+    /* 12 columns, one row. Everything returns to the baseline together. */
+    .row > :global(.container) > :global(*) {
+      grid-row: 1;
+    }
+
+    .row > :global(.container) > :global(*:nth-child(4)) {
+      grid-column: 10 / 12;
+    }
+  }
+
+  .link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /*
+   * The whole row is the hit target, which clears the 44px minimum without
+   * changing anything visible -- the row is already taller than that. The
+   * accessible name stays the title alone, because only the title is the link.
+   */
+  .link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .link {
+      transition: color 120ms linear;
+    }
+  }
+
+  .link:hover {
+    color: var(--accent);
+  }
+
+  .link:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

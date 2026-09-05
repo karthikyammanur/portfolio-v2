@@ -1,0 +1,129 @@
+---
+/**
+ * A full-bleed photograph with a caption beneath it. design-system.md section 7.
+ *
+ * Never rounded, never shadowed, never bordered on all four sides. An --ink
+ * rule sits above it; the caption sits below in Meta, left aligned to the
+ * image edge.
+ *
+ * MUST BE A DIRECT CHILD OF <Band>, NEVER INSIDE <Container>. The plate is
+ * genuinely edge to edge, which works because Band applies no horizontal
+ * padding -- so a full-bleed child simply is full width, with no negative
+ * margins and no 100vw scrollbar arithmetic. Inside a Container it would
+ * inherit the grid and stop at the page maximum.
+ *
+ * Wraps <Image>, so intrinsic width and height stay mandatory: the CLS budget
+ * is 0.01 and one unsized image blows it on its own.
+ */
+import Image from '../Image.astro';
+import Meta from './Meta.astro';
+import Rule from './Rule.astro';
+import Container from './Container.astro';
+
+interface Props {
+  readonly publicId: string;
+  readonly width: number;
+  readonly height: number;
+  readonly alt: string;
+  /** Section 7: a caption in .meta beneath. e.g. "Fig. 01 / Cassette deck, Dallas". */
+  readonly caption?: string;
+  /** Above the fold. Eager-loads and raises fetch priority. */
+  readonly priority?: boolean;
+  /** Base64 placeholder from content/gallery.json. */
+  readonly blur?: string;
+  /** Suppress the --ink rule above, when the caller already drew one. */
+  readonly rule?: boolean;
+}
+
+const {
+  publicId,
+  width,
+  height,
+  alt,
+  caption,
+  priority = false,
+  blur,
+  rule = true,
+}: Props = Astro.props;
+---
+
+{rule && <Rule tone="band" />}
+
+<figure class="plate">
+  <div class="frame">
+    <Image
+      publicId={publicId}
+      width={width}
+      height={height}
+      alt={alt}
+      sizes="full"
+      priority={priority}
+      blur={blur}
+      class="image"
+    />
+  </div>
+  {
+    caption !== undefined && (
+      <figcaption class="caption">
+        <Container>
+          <Meta as="span" span={{ base: [1, 5], md: [1, 6] }}>
+            {caption}
+          </Meta>
+        </Container>
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .plate {
+    margin: 0;
+  }
+
+  /*
+   * The mockup fixes the plate at 520px. That is right on a 1440px artboard and
+   * wrong on a phone, where 520px is about 1.4 screens of a single image and
+   * reads as a broken layout rather than a plate. min() keeps the intended
+   * height on desktop and yields to the viewport below it.
+   */
+  .frame {
+    position: relative;
+    height: min(520px, 60vh);
+    overflow: hidden;
+  }
+
+  .frame :global(picture),
+  .frame :global(.image) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* The register's filter. Desaturation is CSS, never baked into the
+     * Cloudinary URL, so one asset serves the grid and the lightbox. */
+    filter: var(--image-filter);
+  }
+
+  /*
+   * Section 7's grain overlay, scoped to the plate. Sits above the image and
+   * below nothing -- pointer-events: none so it never eats a click on a
+   * lightbox trigger added later.
+   */
+  .frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--noise);
+    opacity: var(--noise-opacity);
+    mix-blend-mode: var(--noise-blend);
+    pointer-events: none;
+  }
+
+  /*
+   * --space-3 above, --space-7 below, per the mockup. Deliberately NOT
+   * --space-9/10: this is a caption gap, not section rhythm, and
+   * tests/section-padding.test.ts would fail if it reached for those.
+   */
+  .caption {
+    padding-block: var(--space-3) var(--space-7);
+  }
+</style>

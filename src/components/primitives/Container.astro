@@ -1,0 +1,51 @@
+---
+/**
+ * The responsive grid. design-system.md section 4.
+ *
+ * 4 columns below 768px, 8 to 1200px, 12 above. 12px gutters throughout.
+ *
+ * NO HORIZONTAL PADDING, and no vertical padding either -- width and columns
+ * are the entire job. Vertical rhythm belongs to Band and nowhere else.
+ *
+ * On the mockup's 64px inset: docs/reference/mockup/ pads every band by 64px
+ * horizontally, but that mockup is a fixed 1440px artboard with no viewport to
+ * be responsive to, so its author faked a gutter with padding. Taken literally
+ * it eats 128px of a 375px screen. The doc's rule is what ships; the 64px
+ * optical inset appears on its own once the viewport passes about 1504px.
+ */
+interface Props {
+  /** `li` is here because an index row is a grid AND a list item -- see IndexRow. */
+  readonly as?: 'div' | 'header' | 'footer' | 'nav' | 'ul' | 'ol' | 'li' | 'article';
+  readonly class?: string;
+}
+
+const { as: Tag = 'div', class: className }: Props = Astro.props;
+---
+
+<Tag class:list={['container', className]}><slot /></Tag>
+
+<style>
+  .container {
+    /* 1440px and the 768/1200 breakpoints below are the only raw layout numbers
+     * in the primitive layer. Each appears exactly once, here. They are not
+     * spacing -- no --space-* token expresses a page maximum or a breakpoint --
+     * and tokens.css is ask-first, so they are not invented into it. */
+    width: min(100% - var(--space-6), 1440px);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-3);
+  }
+
+  @media (width >= 768px) {
+    .container {
+      grid-template-columns: repeat(8, 1fr);
+    }
+  }
+
+  @media (width >= 1200px) {
+    .container {
+      grid-template-columns: repeat(12, 1fr);
+    }
+  }
+</style>

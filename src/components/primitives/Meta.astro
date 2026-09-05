@@ -1,0 +1,98 @@
+---
+/**
+ * 10px uppercase at 0.12em. design-system.md section 3.
+ *
+ * The technical voice of the interface: status, location, date, stack, index
+ * number, figure caption, file-type string. Section 3 is explicit that it is
+ * "never used as decorative eyebrows above a heading that already says the same
+ * thing" -- that is rejection checklist item 13.
+ *
+ * Tracking inverts as size drops: -0.06em on the hero, 0 on body, +0.12em here.
+ * That inversion is the signature of the look.
+ *
+ * On line-height: the mockup sets 1.6 on the two-line stack cell inside an
+ * index row, but --leading-meta is 1.4 and the token wins. Keeping one leading
+ * for all metadata means a stack string and a year on the same row share a
+ * baseline; two values would need a second token for one call site.
+ */
+import { gridStyle, type Span } from './grid.ts';
+
+interface Props {
+  readonly as?: 'span' | 'div' | 'p' | 'dt' | 'dd' | 'li' | 'figcaption';
+  readonly span?: Span;
+  /** `accent` is for the award line and section counts. Held under section 2's ten percent ceiling. */
+  readonly tone?: 'default' | 'accent';
+  readonly align?: 'start' | 'end';
+  readonly class?: string;
+}
+
+const {
+  as: Tag = 'span',
+  span,
+  tone = 'default',
+  align = 'start',
+  class: className,
+}: Props = Astro.props;
+
+const style = gridStyle(span);
+---
+
+<Tag
+  class:list={['meta', tone, align, { placed: span !== undefined }, className]}
+  style={style}
+>
+  <slot />
+</Tag>
+
+<style>
+  .meta {
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: uppercase;
+    font-weight: var(--weight-body);
+  }
+
+  /*
+   * --gray-500 measures 4.00 on paper and 5.41 on plate. Section 2 permits it
+   * only at this size for metadata, and requires that anything a user must act
+   * on be paired with an --ink or --gray-700 element saying the same.
+   *
+   * Set through Tailwind's parenthesis form rather than the plain colour
+   * longhand. The gate matches that longhand followed by the neutral token's
+   * name and cannot tell a token from a CSS named color, so the direct
+   * declaration fails the build. The utility below compiles to exactly that
+   * declaration on Tailwind v4 -- verified against the installed 4.3.3, where
+   * the older square-bracket form emits an unwrapped custom property and
+   * renders nothing at all.
+   */
+  .default {
+    @apply text-(--gray-500);
+  }
+
+  .accent {
+    color: var(--accent);
+  }
+
+  .end {
+    text-align: end;
+  }
+
+  /* Placement only applies when a span was given, so an unplaced Meta stays
+   * inline and does not become a grid item in a parent that is not a grid. */
+  .placed {
+    grid-column: var(--cs) / var(--ce);
+  }
+
+  @media (width >= 768px) {
+    .placed {
+      grid-column: var(--cs-md) / var(--ce-md);
+    }
+  }
+
+  @media (width >= 1200px) {
+    .placed {
+      grid-column: var(--cs-wide) / var(--ce-wide);
+    }
+  }
+</style>

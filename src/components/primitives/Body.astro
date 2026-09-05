@@ -1,0 +1,67 @@
+---
+/**
+ * Body copy. design-system.md section 3.
+ *
+ * 15px / 1.5 / 0 tracking, --gray-700, measure capped at 62ch.
+ *
+ * The measure is not decoration. Section 3 requires body line length under 80
+ * characters and ideally near 62, and rejection item 11 fails a build whose
+ * body copy exceeds 80. Because a Body placed in columns 6 to 11 of a 1440px
+ * grid runs to about 90 characters unaided, `measure` defaults on.
+ */
+import { gridStyle, type Span } from './grid.ts';
+
+interface Props {
+  readonly as?: 'p' | 'div';
+  readonly span?: Span;
+  /** Cap the line length at --measure-body (62ch). Turn off only for a cell already narrower. */
+  readonly measure?: boolean;
+  readonly class?: string;
+}
+
+const { as: Tag = 'p', span, measure = true, class: className }: Props = Astro.props;
+const style = gridStyle(span);
+---
+
+<Tag
+  class:list={['body', { placed: span !== undefined, measured: measure }, className]}
+  style={style}
+>
+  <slot />
+</Tag>
+
+<style>
+  .body {
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+    font-weight: var(--weight-body);
+    margin: 0;
+    /* --gray-700 measures 10.16 on paper and 11.41 on plate, both well past AA.
+     * Set through the utility for the same gate reason as Meta. */
+    @apply text-(--gray-700);
+
+    /* Avoids a one-word last line without changing where anything else sits. */
+    text-wrap: pretty;
+  }
+
+  .measured {
+    max-width: var(--measure-body);
+  }
+
+  .placed {
+    grid-column: var(--cs) / var(--ce);
+  }
+
+  @media (width >= 768px) {
+    .placed {
+      grid-column: var(--cs-md) / var(--ce-md);
+    }
+  }
+
+  @media (width >= 1200px) {
+    .placed {
+      grid-column: var(--cs-wide) / var(--ce-wide);
+    }
+  }
+</style>

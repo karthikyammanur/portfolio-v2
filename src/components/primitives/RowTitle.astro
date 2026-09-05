@@ -1,0 +1,53 @@
+---
+/**
+ * Project title, index row. design-system.md section 3.
+ *
+ * clamp(1.25rem, 2vw, 2rem) / 700 / -0.03em / 1.05.
+ *
+ * At 375px the clamp sits on its 20px floor -- 2vw is 7.5px there, well under
+ * the minimum -- which is what lets a 23-character title wrap to three lines
+ * inside three of four columns without overflowing. See IndexRow.
+ */
+import { gridStyle, type Span } from './grid.ts';
+
+interface Props {
+  readonly as?: 'h2' | 'h3' | 'h4' | 'span' | 'div';
+  readonly span?: Span;
+  readonly id?: string;
+  readonly class?: string;
+}
+
+const { as: Tag = 'h3', span, id, class: className }: Props = Astro.props;
+const style = gridStyle(span);
+---
+
+<Tag class:list={['row-title', { placed: span !== undefined }, className]} style={style} id={id}>
+  <slot />
+</Tag>
+
+<style>
+  .row-title {
+    font-size: var(--text-row-title);
+    line-height: var(--leading-row-title);
+    letter-spacing: var(--tracking-row-title);
+    font-weight: var(--weight-display);
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .placed {
+    grid-column: var(--cs) / var(--ce);
+  }
+
+  @media (width >= 768px) {
+    .placed {
+      grid-column: var(--cs-md) / var(--ce-md);
+    }
+  }
+
+  @media (width >= 1200px) {
+    .placed {
+      grid-column: var(--cs-wide) / var(--ce-wide);
+    }
+  }
+</style>

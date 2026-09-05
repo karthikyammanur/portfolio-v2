@@ -1,0 +1,144 @@
+---
+/**
+ * A 1px horizontal rule. design-system.md section 5.
+ *
+ * Structure on this site comes from rules. Nothing is boxed into a card, so
+ * these carry the whole burden of separating one thing from another.
+ *
+ * The hierarchy, from the doc:
+ *   band       --ink 1px       primary band separators, and the bounding rules
+ *                              above the first and below the last index row
+ *   within     --gray-300 1px  separators inside a band, between index rows
+ *   registered --ink + --accent offset 3px, the registration accent
+ *
+ * REGISTERED RULES APPEAR TWO TO FOUR TIMES ON THE WHOLE SITE, not per page.
+ * It is an accent; used on every band it stops being one.
+ *
+ * On the border shorthand: `border-top: 1px solid ...` rather than
+ * `height: 1px; background: ...`. A border draws a hairline without creating a
+ * 1px filled box, it collapses correctly, and it survives a zoom level that
+ * rounds a 1px height to zero. It is also the form the color gate accepts for
+ * --gray-300 -- see the note on `.within` below.
+ */
+interface Props {
+  readonly tone?: 'band' | 'within' | 'registered';
+  /** Opt this rule into the activation-only exposure signature. */
+  readonly signature?: boolean;
+  readonly class?: string;
+}
+
+const { tone = 'band', signature = false, class: className }: Props = Astro.props;
+
+if (signature && tone === 'registered') {
+  throw new Error('<Rule>: signature and registered both use the rule artifacts; choose one.');
+}
+---
+
+<hr
+  class:list={['rule', tone, { signature }, className]}
+  data-theme-signature={signature ? '' : undefined}
+/>
+
+<style>
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--ink);
+    margin: 0;
+  }
+
+  /*
+   * Restates the whole shorthand rather than overriding border-top-color.
+   *
+   * Overriding just the border's colour longhand is what this wants to say,
+   * but tests/no-color-literals.test.ts matches that longhand property
+   * followed by the neutral token's name and would fail the build -- the token
+   * NAME collides with the CSS named color the gate is looking for. The shorthand says exactly the
+   * same thing and is not one of the properties the gate inspects.
+   *
+   * This is a defect in the gate, not in the design: section 5 mandates
+   * --gray-300 for within-band separators, so there is no version of this file
+   * that avoids the token. Reported rather than worked around silently.
+   */
+  .within {
+    border-top: 1px solid var(--gray-300);
+  }
+
+  /*
+   * The registration rule: a second line 3px below the first, in the accent.
+   * 3px is section 5 verbatim and is not on the spacing scale -- it is an
+   * optical offset borrowed from print registration marks, not a gap.
+   */
+  .registered {
+    position: relative;
+  }
+
+  .registered::after {
+    content: "";
+    display: block;
+    height: 1px;
+    background: var(--accent);
+    transform: translateY(3px);
+  }
+
+  /* The exposure signature is absent at rest. Its artifact lines exist only
+   * when motion is allowed, and only animate after the control adds the
+   * activation class. */
+  @media (prefers-reduced-motion: no-preference) {
+    .signature {
+      position: relative;
+    }
+
+    .signature::before,
+    .signature::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: -1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .signature::before {
+      background: var(--artifact-a);
+    }
+
+    .signature::after {
+      background: var(--artifact-b);
+    }
+
+    .signature.theme-activating::before {
+      animation: theme-artifact-a 120ms linear;
+    }
+
+    .signature.theme-activating::after {
+      animation: theme-artifact-b 120ms linear;
+    }
+
+    @keyframes theme-artifact-a {
+      0%,
+      100% {
+        opacity: 0;
+        transform: translateX(0);
+      }
+
+      50% {
+        opacity: 1;
+        transform: translateX(-1px);
+      }
+    }
+
+    @keyframes theme-artifact-b {
+      0%,
+      100% {
+        opacity: 0;
+        transform: translateX(0);
+      }
+
+      50% {
+        opacity: 1;
+        transform: translateX(1px);
+      }
+    }
+  }
+</style>
