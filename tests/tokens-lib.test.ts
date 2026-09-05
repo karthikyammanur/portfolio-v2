@@ -116,20 +116,13 @@ describe('the contrast math reproduces the published ratios', () => {
   const published: readonly { role: string; token: string; paper: string; plate: string }[] = [
     { role: 'Body copy on ground', token: 'gray-700', paper: '10.16', plate: '11.41' },
     { role: 'Headings on ground', token: 'ink', paper: '18.18', plate: '16.08' },
-    { role: 'Metadata on ground', token: 'gray-500', paper: '4.00', plate: '5.41' },
+    { role: 'Metadata on ground', token: 'gray-500', paper: '4.76', plate: '5.41' },
     { role: 'Accent on ground', token: 'accent', paper: '4.56', plate: '6.99' },
     /*
-     * NOTE: docs/design-addendum.md section 1 prints 1.70 / 1.70 for this row.
-     * The Paper figure is wrong -- it is the Plate value duplicated into the
-     * Paper column. --gray-300 on --paper measures 1.77, confirmed against an
-     * independent implementation of the WCAG 2.1 formula. Every other number in
-     * that table reproduces exactly, which is what makes this one a typo rather
-     * than a different rounding convention.
-     *
-     * The conclusion the docs draw from the row is untouched: the rule color
-     * fails as text in both registers, correctly and intentionally. Only the
-     * digit is corrected. Raised in the Phase 1 report; the doc should be fixed
-     * to 1.77 rather than this assertion loosened to match it.
+     * 1.77 on Paper, not the 1.70 the addendum printed before Phase 1 review --
+     * that was the Plate value duplicated into the Paper column. The doc now
+     * agrees. The conclusion is unchanged either way: the rule color fails as
+     * text in both registers, correctly and intentionally.
      */
     { role: 'Rule color on ground', token: 'gray-300', paper: '1.77', plate: '1.70' },
   ];
@@ -166,18 +159,23 @@ describe('the contrast math reproduces the published ratios', () => {
 });
 
 describe('the AA verdicts the styleguide will print', () => {
-  it('fails --gray-500 on Paper as normal text, and says so', () => {
+  it('passes --gray-500 on Paper as normal text', () => {
     /*
-     * 4.00 against a 4.5 threshold. This is deliberate and documented:
-     * design-system.md section 2 permits --gray-500 only for 10-12px uppercase
-     * metadata, and requires meaningful metadata to be paired with a darker
-     * element carrying the same meaning. The styleguide reports the failure
-     * rather than excusing it -- a styleguide that only prints passes is a
-     * brochure.
+     * THIS ASSERTION IS THE REASON THE METADATA TOKEN WAS DARKENED.
+     *
+     * The original value measured 4.00 and failed. The colophon publishes
+     * this site's real Lighthouse accessibility score, so suppressing the axe
+     * rule to reach 100 would have made a published number a lie. The token was
+     * darkened instead. If this ever goes red again, the fix is a darker token
+     * -- never an exception in the axe run.
+     *
+     * Asserted at normal-text strictness (4.5) on purpose, even though Meta
+     * renders at 10px. Leaning on the large-text allowance is how the 4.00 got
+     * justified for as long as it did.
      */
     const ratio = contrast(token('gray-500').paper.rgb, token('paper').paper.rgb);
-    expect(aaVerdict(ratio)).toBe('fail');
-    expect(aaVerdict(ratio, true)).toBe('pass');
+    expect(formatRatio(ratio)).toBe('4.76');
+    expect(aaVerdict(ratio)).toBe('pass');
   });
 
   it('fails --gray-300 as text in both registers', () => {
@@ -191,7 +189,7 @@ describe('the AA verdicts the styleguide will print', () => {
   });
 
   it('passes body copy, headings, and both accents', () => {
-    for (const name of ['gray-700', 'ink', 'accent']) {
+    for (const name of ['gray-500', 'gray-700', 'ink', 'accent']) {
       for (const register of ['paper', 'plate'] as const) {
         const ratio = contrast(token(name)[register].rgb, token('paper')[register].rgb);
         expect(aaVerdict(ratio), `--${name} on ${register}`).toBe('pass');

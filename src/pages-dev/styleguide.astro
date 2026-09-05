@@ -119,7 +119,7 @@ const bySlug = (slug: string) => projects.find((p) => p.slug === slug);
 
 const indexCases = [
   {
-    note: '23-char title, longest stack in the content (280 chars, 23 items), award line',
+    note: '5-char title, longest stack in the content (280 chars, 23 items), award line',
     project: bySlug('pondr'),
     href: true,
   },
@@ -495,14 +495,13 @@ const gridCells = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2,
   <Rule tone="band" />
 
   {/*
-    A PLAIN <ol>, NOT <Container as="ol">.
-    IndexRow renders its own <Container> inside each <li>, so wrapping the list
-    in a second one nests grid inside grid: the inner container inherits a
-    single collapsed column of the outer twelve and every row renders as a
-    ~13px wide stack of vertical text. It looks like an IndexRow bug and is not
-    one. The list is a list; the row owns its own grid.
+    <Container as="ol"> wrapping rows that each render their own Container.
+    This is the exact nesting that used to collapse every row to ~13px, and it
+    is the shape Phase 2 needs on /work and /hackathons -- so it is rendered
+    here deliberately, as the live proof that Container now handles it.
+    tests/container-nesting.test.ts asserts the CSS that makes it work.
   */}
-  <ol class="index-list">
+  <Container as="ol" class="index-list">
     {
       indexCases.map((entry, i) => (
         <Fragment>
@@ -527,7 +526,7 @@ const gridCells = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2,
         </Fragment>
       ))
     }
-  </ol>
+  </Container>
 
   <Rule tone="band" />
 

@@ -22,7 +22,7 @@ interface Props {
 const { as: Tag = 'div', class: className }: Props = Astro.props;
 ---
 
-<Tag class:list={['container', className]}><slot /></Tag>
+<Tag class:list={['container', className]} data-container><slot /></Tag>
 
 <style>
   .container {
@@ -47,5 +47,57 @@ const { as: Tag = 'div', class: className }: Props = Astro.props;
     .container {
       grid-template-columns: repeat(12, 1fr);
     }
+  }
+
+  /*
+   * NESTED CONTAINERS. A container inside a container spans the full width of
+   * its parent rather than inheriting one column of it.
+   *
+   * Without this, nesting silently produces garbage instead of failing: the
+   * inner container becomes a grid item in the outer grid, lands in column 1 of
+   * 12, and re-divides that ~110px sliver into twelve more columns. Every row
+   * inside renders about 13px wide as a vertical stack of single characters.
+   * Nothing errors, nothing logs, and it looks like a bug in whatever component
+   * is inside.
+   *
+   * The shape that hits this is the one Phase 2 needs on /work and
+   * /hackathons: a list of IndexRow, where the <ol> wants to be a container and
+   * each row already renders its own. Rather than forbid that, make it correct
+   * -- the caller's intent (a full-width list of full-width rows) is exactly
+   * what these two declarations produce.
+   *
+   * `width: 100%` also drops the outer `min(100% - --space-6, 1440px)` inset,
+   * which would otherwise be applied a second time and inset the inner list
+   * from a parent that is already inset.
+   *
+   * :global is required. Astro scopes each component's styles to its own
+   * elements, and the two containers here are separate instances of this
+   * component, so an unscoped descendant selector never matches. The data
+   * attribute rather than .container keeps the selector from matching a
+   * caller's own class of the same name.
+   */
+  :global([data-container]) .container {
+    width: 100%;
+    grid-column: 1 / -1;
+  }
+
+  /*
+   * The other half, and the one that actually bit. A container used as a LIST
+   * (<Container as="ol">) has element children that are not meant to be
+   * columns: each <li> is a full-width row that renders its own grid inside.
+   *
+   * Left alone, those <li> elements become grid items and get auto-placed one
+   * per column, so four rows sit side by side at a twelfth of the width each --
+   * measured at 178px of 1440px, with the outer track list collapsing to
+   * "132px 178px 132px 178px ...". Every row's own grid then re-divides that
+   * 178px, which is the vertical-stack-of-single-characters bug.
+   *
+   * Any direct child of a list-shaped container spans the full row. This is
+   * always what a list wants: the container supplies the page measure, the row
+   * supplies the columns.
+   */
+  :global(ol.container) > :global(*),
+  :global(ul.container) > :global(*) {
+    grid-column: 1 / -1;
   }
 </style>

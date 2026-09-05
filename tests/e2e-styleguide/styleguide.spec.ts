@@ -92,55 +92,6 @@ test.describe('captures', () => {
   }
 });
 
-/**
- * THE ONE KNOWN, DOCUMENTED CONTRAST EXCEPTION -- and why it is narrowed rather
- * than switched off.
- *
- * --gray-500 on --paper measures 4.00 against AA's 4.5 for normal text. That is
- * not a styleguide defect: Meta uses --gray-500 across the whole site, so axe
- * flags every metadata string on any page that renders one. The design system
- * already knows -- section 2 permits --gray-500 only for 10-12px uppercase
- * metadata, and requires any metadata carrying meaning to be paired with a
- * darker element saying the same thing. The Plate register measures 5.41 and
- * passes outright, which is why this filter only ever matches in Paper.
- *
- * It is raised in the Phase 1 report as a real question for review, NOT quietly
- * excused here. What this predicate does is keep the gate useful in the
- * meantime: disabling `color-contrast` wholesale would also hide the next
- * contrast regression anybody introduces, which is the actual cost of a blanket
- * suppression. So the exception is pinned to exactly one rule, on elements the
- * DOM confirms are Meta primitives at metadata size, and anything else -- a new
- * element, a larger size, a different rule, any violation at all in Plate --
- * still fails.
- *
- * If the review decides 4.00 must be fixed, this predicate is what gets deleted,
- * and its deletion is the test that the fix worked.
- */
-async function metadataContrastNodes(page: Page, selectors: readonly string[]): Promise<Set<string>> {
-  /*
-   * Resolve each flagged selector to its element and ask the DOM what it is,
-   * rather than pattern-matching the selector string. Astro's scoped-class
-   * suffixes mean the same Meta element can surface as `.meta.default`, as
-   * `.placed:nth-child(1)`, or as a bare `span` depending on where it sits, so
-   * a string test silently under-matches -- it let twelve genuine Meta elements
-   * through on the first attempt. The element itself is unambiguous.
-   */
-  const matches = await page.evaluate((list: readonly string[]) => {
-    const out: string[] = [];
-    for (const selector of list) {
-      const element = document.querySelector(selector);
-      if (element === null) continue;
-      const size = Number.parseFloat(getComputedStyle(element).fontSize);
-      // Meta's own class, at the metadata size the exception is scoped to.
-      if (element.classList.contains('meta') && element.classList.contains('default') && size <= 12) {
-        out.push(selector);
-      }
-    }
-    return out;
-  }, selectors);
-  return new Set(matches);
-}
-
 test.describe('accessibility', () => {
   for (const register of ['light', 'dark'] as const) {
     test(`has no axe violations in the ${REGISTER_LABEL[register]} register`, async ({ page }) => {
@@ -151,26 +102,23 @@ test.describe('accessibility', () => {
         .analyze();
 
       /*
-       * Report the rule and the offending selector, not just a count. An axe
-       * failure that says "expected 3 to be 0" costs a debugging session that
-       * the message below costs nothing.
+       * EVERY violation, with no exceptions and no filtering.
+       *
+       * There is deliberately no allowance for the metadata contrast that used
+       * to fail here. --gray-500 was darkened to pass AA instead, because the
+       * colophon publishes this site's real Lighthouse accessibility score and
+       * a suppressed rule would make that number a lie. If a contrast
+       * violation ever appears again, the token changes -- not this file.
+       *
+       * The message reports the rule and the offending selector rather than a
+       * count: an axe failure reading "expected 3 to be 0" costs a debugging
+       * session that this costs nothing.
        */
-      const contrastSelectors = results.violations
-        .filter((violation) => violation.id === 'color-contrast')
-        .flatMap((violation) => violation.nodes.map((node) => node.target.join(' ')));
-      const excused = await metadataContrastNodes(page, contrastSelectors);
-
-      const summary = results.violations.flatMap((violation) => {
-        const nodes =
-          violation.id === 'color-contrast'
-            ? violation.nodes.filter((node) => !excused.has(node.target.join(' ')))
-            : violation.nodes;
-        if (nodes.length === 0) return [];
-        return [
+      const summary = results.violations.map(
+        (violation) =>
           `${violation.id} (${violation.impact ?? 'unknown'}): ${violation.help}\n` +
-            nodes.map((node) => `      ${node.target.join(' ')}`).join('\n'),
-        ];
-      });
+          violation.nodes.map((node) => `      ${node.target.join(' ')}`).join('\n'),
+      );
 
       expect(summary, summary.join('\n\n')).toEqual([]);
     });
@@ -318,6 +266,52 @@ test.describe('interaction states the page cannot draw', () => {
       expect(state.beforeAnimation).toBe('none');
       expect(state.afterAnimation).toBe('none');
     }
+  });
+
+  test('renders a nested Container at full width, not collapsed to one column', async ({
+    page,
+  }) => {
+    /*
+     * The browser half of tests/container-nesting.test.ts.
+     *
+     * The styleguide's index list is <Container as="ol"> wrapping IndexRows
+     * that each render their own Container -- the exact nesting that used to
+     * collapse every row to roughly 13px, and the shape Phase 2 needs on /work
+     * and /hackathons. Measuring it here is what proves the CSS rule actually
+     * lands in a real page rather than just existing in the source.
+     *
+     * Asserted as a fraction of the outer container rather than in pixels, so
+     * this means the same thing at all three captured widths.
+     */
+    await openStyleguide(page, 'light');
+
+    const measured = await page.evaluate(() => {
+      const list = document.querySelector('ol.index-list');
+      const row = document.querySelector('.row');
+      const rowGrid = row?.querySelector('[data-container]');
+      const width = (element: Element | null | undefined) =>
+        element === null || element === undefined
+          ? 0
+          : Math.round(element.getBoundingClientRect().width);
+      return { list: width(list), row: width(row), rowGrid: width(rowGrid) };
+    });
+
+    /*
+     * Each row is measured against THE LIST, not against the viewport or a
+     * grandparent -- the list is what supplies the page measure, and it is
+     * already inset by the container width rule, so comparing to anything
+     * further out just re-measures that inset.
+     *
+     * The bug produced rows auto-placed one per column: at 1440 the list was
+     * 1280 and each row 178, a ratio of 0.14. Correct is 1.0 exactly. The
+     * threshold is 0.99 rather than an equality so a sub-pixel rounding
+     * difference at some viewport cannot make this flaky.
+     */
+    expect(measured.list).toBeGreaterThan(0);
+    expect(measured.row / measured.list).toBeGreaterThan(0.99);
+    expect(measured.rowGrid / measured.list).toBeGreaterThan(0.99);
+    // Guards against everything collapsing together at some tiny width.
+    expect(measured.row).toBeGreaterThan(300);
   });
 
   test('gives every disabled control a real disabled semantic', async ({ page }) => {

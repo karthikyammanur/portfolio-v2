@@ -14,6 +14,17 @@ an Obsidian vault. A public MCP server exposes the same content to agents.
 - Mail: Resend, from a server endpoint
 - Deploy: Vercel
 
+## Node version
+
+`.node-version` pins Node 24; `package.json` requires `>=24`. This machine's default is 22.x, and
+on 22 the failure is confusing rather than clear: `astro check` reports "Node.js v22.11.0 is not
+supported by Astro" from somewhere deep in a run that had already started.
+
+fnm switches automatically on `cd` via the shell hook in the PowerShell profile
+(`fnm env --use-on-cd`). A fresh shell in this directory is on 24 with no manual command. If a run
+ever reports a 22.x version, that hook is missing from the shell you are in -- add it rather than
+running `fnm use` by hand, because the manual step is exactly what gets forgotten.
+
 ## Commands
 
     pnpm dev              dev server
@@ -129,6 +140,12 @@ Gates in CI, not aspirations. `pnpm budget` and `pnpm lh` enforce them.
 - Write a color literal outside `src/styles/tokens.css`
 - Set section padding outside `Band`
 - Weaken, skip, or delete a test to get a green run
+- Suppress an axe rule. No axe rule is ever suppressed on this site, scoped or otherwise. If a
+  contrast violation appears, THE TOKEN CHANGES. The colophon publishes the site's real Lighthouse
+  accessibility score, so a suppressed rule turns a published number into a lie -- on a site whose
+  premise is that every number on it is traceable to something measured. A lower honest score
+  beats a suppressed one. `--gray-500` was darkened from `#777775` to `#6b6b69` for exactly this
+  reason; see docs/design-addendum.md section 1.
 - Render any content tagged `[unverified]` in the source vault
 - Expose the phone number, student ID, GPA, transcript detail, or client names through any page or
   any MCP tool. The extractor allowlist enforces this and a test asserts it. Do not route around
@@ -164,9 +181,3 @@ you add one, with the reason. An exclusion nobody can find is how gates rot.
 
 - `dist/` — build output
 - `docs/reference/mockup/` — vendored Claude Design export, reference only, never imported
-- axe `color-contrast` on `Meta` elements at <=12px, Paper register only, in
-  `tests/e2e-styleguide/styleguide.spec.ts` — `--gray-500` on `--paper` measures 4.00 against
-  AA's 4.5. Site-wide (Meta uses it everywhere), documented in design-system.md section 2, and
-  passing outright in Plate at 5.41. Narrowed to that one rule on elements the DOM confirms are
-  Meta at metadata size, so any NEW contrast regression still fails. RAISED FOR REVIEW, not
-  settled: if the 4.00 is fixed, delete the predicate and its deletion proves the fix.

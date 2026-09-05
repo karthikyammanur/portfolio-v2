@@ -81,7 +81,25 @@
   --white: #fafafa;
   --gray-100: #e5e5e3;
   --gray-300: #b8b8b6;
-  --gray-500: #777775;
+
+  /* Metadata. Darkened from the original #777775, which measures 4.00 on
+   * --paper and fails AA for normal text.
+   *
+   * The original works around that by restricting the color to 10-12px
+   * uppercase metadata. That is not enough here: the colophon publishes the
+   * site's real Lighthouse accessibility score, so suppressing the axe rule to
+   * reach 100 would make a published number a lie on a site whose premise is
+   * that every number on it is traceable to something measured. A lower honest
+   * score would be better than a suppressed one -- but darkening the token
+   * costs nothing and needs neither.
+   *
+   * #6b6b69 measures 4.76. The ramp still separates cleanly (metadata 4.76,
+   * body 10.16, ink 18.18) and it still reads as metadata, not body copy.
+   * design-addendum.md section 1 carries the full rationale.
+   *
+   * NO AXE RULE IS EVER SUPPRESSED ON THIS SITE. If a contrast violation
+   * appears, the token changes. */
+  --gray-500: #6b6b69;
   --gray-700: #3a3a39;
 
   /* The original doc calls this --black. It is --ink here because in the

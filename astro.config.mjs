@@ -51,6 +51,25 @@ export default defineConfig({
   output: 'static',
   adapter: vercel(),
   integrations: [styleguideRoute()],
+
+  /*
+   * The dev toolbar is off because it contaminates the styleguide captures.
+   *
+   * The styleguide exists ONLY in dev -- that is the whole point of the route
+   * exclusion -- so every reference screenshot is necessarily taken against a
+   * dev server, and Astro's floating toolbar renders over the page in each one.
+   * It landed squarely on the hero specimen in the Phase 1 captures, in the
+   * same position in both registers, and read as a browser extension.
+   *
+   * These six images are the visual reference the rest of the build gets
+   * compared against, so nothing that is not the page may appear in them. The
+   * toolbar is a convenience; a trustworthy reference is not.
+   *
+   * It lives in the shadow DOM, so it is invisible to elementsFromPoint and to
+   * any DOM assertion -- there is no way to catch this in a test. It has to be
+   * off at the source.
+   */
+  devToolbar: { enabled: false },
   vite: {
     plugins: [tailwindcss()],
   },

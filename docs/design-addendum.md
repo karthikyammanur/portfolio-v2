@@ -36,17 +36,17 @@ Every token in the original keeps its name and its role. Only its value changes.
 :root,
 :root[data-theme="light"] {
   /* PAPER */
-  --paper:      #f2f2f0;
-  --white:      #fafafa;
-  --gray-100:   #e5e5e3;
-  --gray-300:   #b8b8b6;
-  --gray-500:   #777775;
-  --gray-700:   #3a3a39;
-  --ink:        #050505;
+  --paper: #f2f2f0;
+  --white: #fafafa;
+  --gray-100: #e5e5e3;
+  --gray-300: #b8b8b6;
+  --gray-500: #6b6b69; /* darkened from #777775, see contrast note below */
+  --gray-700: #3a3a39;
+  --ink: #050505;
 
-  --accent:     #315cff;   /* cobalt */
-  --artifact-a: #35a8ff;   /* cyan, misregistration only */
-  --artifact-b: #ff4b45;   /* red, misregistration only */
+  --accent: #315cff; /* cobalt */
+  --artifact-a: #35a8ff; /* cyan, misregistration only */
+  --artifact-b: #ff4b45; /* red, misregistration only */
 
   --noise-opacity: 0.04;
   --image-filter: grayscale(1) contrast(1.25) brightness(1.08);
@@ -54,15 +54,15 @@ Every token in the original keeps its name and its role. Only its value changes.
 
 :root[data-theme="dark"] {
   /* PLATE */
-  --paper:      #0b0a09;   /* warm near-black. Never #000. */
-  --white:      #131211;
-  --gray-100:   #1c1a18;
-  --gray-300:   #3b3835;
-  --gray-500:   #8a8580;
-  --gray-700:   #c9c4bd;
-  --ink:        #ece7e0;   /* bone */
+  --paper: #0b0a09; /* warm near-black. Never #000. */
+  --white: #131211;
+  --gray-100: #1c1a18;
+  --gray-300: #3b3835;
+  --gray-500: #8a8580;
+  --gray-700: #c9c4bd;
+  --ink: #ece7e0; /* bone */
 
-  --accent:     #ff6a4d;   /* ember */
+  --accent: #ff6a4d; /* ember */
   --artifact-a: #35a8ff;
   --artifact-b: #ff4b45;
 
@@ -71,7 +71,9 @@ Every token in the original keeps its name and its role. Only its value changes.
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { /* repeat the PLATE block verbatim */ }
+  :root:not([data-theme="light"]) {
+    /* repeat the PLATE block verbatim */
+  }
 }
 ```
 
@@ -85,11 +87,11 @@ This is not taste. The original requires (section 2) that `--accent-blue` pass A
 text, because it is the link color inside body copy. Measured contrast against the Plate
 background `#0b0a09`:
 
-| Color | Ratio on `#0b0a09` | Verdict |
-|---|---|---|
-| `#315cff` cobalt, unchanged | **3.87** | Fails AA for body text |
-| `#6b8cff` cobalt, lifted | 6.42 | Passes, but reads as a different brand |
-| `#ff6a4d` ember | **6.99** | Passes |
+| Color                       | Ratio on `#0b0a09` | Verdict                                |
+| --------------------------- | ------------------ | -------------------------------------- |
+| `#315cff` cobalt, unchanged | **3.87**           | Fails AA for body text                 |
+| `#6b8cff` cobalt, lifted    | 6.42               | Passes, but reads as a different brand |
+| `#ff6a4d` ember             | **6.99**           | Passes                                 |
 
 Cobalt cannot survive the move to a dark stock without being lightened into a color that no
 longer reads as the same accent. Ember passes cleanly, and it is the register the darkroom
@@ -99,20 +101,36 @@ the same ten percent ceiling.
 
 ### Verified contrast, both registers
 
-| Role | Paper | Plate |
-|---|---|---|
-| Body copy on ground (`--gray-700`) | 10.16 | 11.41 |
-| Headings on ground (`--ink`) | 18.18 | 16.08 |
-| Metadata on ground (`--gray-500`) | 4.00 | 5.41 |
-| Accent on ground | 4.56 | 6.99 |
-| Rule color on ground (`--gray-300`) | 1.70 | 1.70 |
+| Role                                | Paper | Plate |
+| ----------------------------------- | ----- | ----- |
+| Body copy on ground (`--gray-700`)  | 10.16 | 11.41 |
+| Headings on ground (`--ink`)        | 18.18 | 16.08 |
+| Metadata on ground (`--gray-500`)   | 4.76  | 5.41  |
+| Accent on ground                    | 4.56  | 6.99  |
+| Rule color on ground (`--gray-300`) | 1.77  | 1.70  |
 
 The rule color fails as text in both registers, which is correct and intentional. The original
 already forbids using `--gray-300` as a text color. That prohibition now has a number behind it.
 
-Metadata is the weak link in Paper at 4.00. The original already restricts it to 10px to 12px
-uppercase and requires meaningful metadata to be paired with a darker element carrying the same
-meaning. Keep that restriction. It is stricter in the register that needs it.
+### Metadata was darkened, and why
+
+The original specifies `--gray-500: #777775`, which measures **4.00** on paper and fails AA for
+normal text. The original acknowledges this and works around it by restricting the color to 10px
+to 12px uppercase metadata and requiring meaningful strings to be paired with a darker element.
+
+That workaround is not enough here, for a reason specific to this build: the colophon page
+publishes the site's real Lighthouse accessibility score. Suppressing an axe rule to reach 100
+would make the number on the page a lie, and a site whose stated premise is that every number on
+it is traceable cannot ship a suppressed score.
+
+So the token is darkened to `#6b6b69`, which measures **4.76** and passes. The ramp still separates
+cleanly (metadata 4.76, body 10.16, ink 18.18) and the color still reads as metadata rather than as
+body copy.
+
+The plate register needs no change; `#8a8580` already measures 5.41.
+
+**No axe rule is suppressed anywhere on this site.** If a contrast violation appears, the token
+changes.
 
 ### What changes and what does not
 
@@ -172,16 +190,16 @@ does not list it.
 The original's section 13 describes the index page. It remains correct and unchanged as the
 specification for `/`. The following extends it to a multi-page site.
 
-| Route | Name | Contents |
-|---|---|---|
-| `/` | Index | Header band, hero, statement, selected work (five rows), one full-bleed image plate, current status. Exactly as section 13. |
-| `/work` | Work | Enumerated index of all sixteen projects. Rows only. No cards. Optional filter by context. |
-| `/work/[slug]` | Record | One project. Metadata block, body, stack string, results table, links, images. Sixteen static pages. |
-| `/experience` | Experience | Eight roles reverse-chronological, plus the two research entries, plus the skills inventory as a dense metadata band at the foot. |
-| `/hackathons` | Hackathons | Every hackathon with event, date, placement, team size, and the project produced. Genuinely enumerated, so numbering is legitimate. |
-| `/archive` | Archive | The photo archive, organised by location. |
-| `/contact` | Contact | Email form, links, and the agent connection block. |
-| `/colophon` | Colophon | The instrument panel, technical colophon, verification legend. |
+| Route          | Name       | Contents                                                                                                                            |
+| -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | Index      | Header band, hero, statement, selected work (five rows), one full-bleed image plate, current status. Exactly as section 13.         |
+| `/work`        | Work       | Enumerated index of all sixteen projects. Rows only. No cards. Optional filter by context.                                          |
+| `/work/[slug]` | Record     | One project. Metadata block, body, stack string, results table, links, images. Sixteen static pages.                                |
+| `/experience`  | Experience | Eight roles reverse-chronological, plus the two research entries, plus the skills inventory as a dense metadata band at the foot.   |
+| `/hackathons`  | Hackathons | Every hackathon with event, date, placement, team size, and the project produced. Genuinely enumerated, so numbering is legitimate. |
+| `/archive`     | Archive    | The photo archive, organised by location.                                                                                           |
+| `/contact`     | Contact    | Email form, links, and the agent connection block.                                                                                  |
+| `/colophon`    | Colophon   | The instrument panel, technical colophon, verification legend.                                                                      |
 
 **Navigation.** The header band carries `WORK / EXPERIENCE / HACKATHONS / ARCHIVE / CONTACT` in
 `.meta`, right-aligned in columns 8 to 12, with the exposure control beneath. `COLOPHON` appears
