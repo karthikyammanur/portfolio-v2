@@ -1,0 +1,816 @@
+---
+/**
+ * THE STYLEGUIDE. A development instrument, not a page of this site.
+ *
+ * It exists to be reviewed, not visited. Every primitive, every type size,
+ * every interaction state, every token, on one page -- so that the primitive
+ * set can be walked against the 26-item rejection checklist BEFORE eight pages
+ * inherit it.
+ *
+ * NOT IN src/pages/. The route is injected by the `styleguide-dev-only`
+ * integration in astro.config.mjs, and only when the command is `dev`. On build
+ * no route is registered, so nothing is emitted. See that file for why an
+ * import.meta.env.DEV guard would not have worked.
+ *
+ * THREE RULES THIS PAGE FOLLOWS, EACH LEARNED FROM A GATE:
+ *
+ * 1. Every value shown is READ, never transcribed. The hex column and the
+ *    contrast column come from src/lib/tokens.ts, which parses tokens.css at
+ *    build time. A hand-copied palette is wrong the first time someone edits
+ *    tokens.css; a derived one cannot drift.
+ *
+ * 2. This page never restates a primitive's CSS. Where a state cannot be shown
+ *    statically (hover, active) the page DOCUMENTS the contract in words and
+ *    the harness in tests/e2e-styleguide/ drives the real thing and asserts the
+ *    computed values. A styleguide that forks the CSS it documents can drift
+ *    from the component and lie -- which is the exact silent failure
+ *    tests/scoped-styles.test.ts exists to catch.
+ *
+ * 3. Wrapper elements are rendered HERE, not passed as a class to a primitive.
+ *    A class handed to <Container> lands in that component's scope, not this
+ *    one, and the style silently does not apply. scoped-styles.test.ts only
+ *    scans src/components/primitives/, so nothing catches that mistake in a
+ *    page. Follow IndexRow's precedent: one <Container> per row.
+ *
+ * ONE REGISTER AT A TIME. Registers are defined on :root and :root[data-theme],
+ * so a Plate subtree inside a Paper document would need a third scope in
+ * tokens.css -- a change to the one file that owns color, to add a construct no
+ * production page uses. The register axis lives in the capture matrix instead:
+ * `pnpm shots` takes three widths x two registers. The contrast table below
+ * prints BOTH registers regardless of which one is on screen.
+ */
+import Base from '../layouts/Base.astro';
+import Band from '../components/primitives/Band.astro';
+import Container from '../components/primitives/Container.astro';
+import Rule from '../components/primitives/Rule.astro';
+import SectionTitle from '../components/primitives/SectionTitle.astro';
+import RowTitle from '../components/primitives/RowTitle.astro';
+import Body from '../components/primitives/Body.astro';
+import Meta from '../components/primitives/Meta.astro';
+import Control from '../components/primitives/Control.astro';
+import ImagePlate from '../components/primitives/ImagePlate.astro';
+import IndexRow from '../components/primitives/IndexRow.astro';
+import ExposureControl from '../components/ExposureControl.astro';
+import {
+  aaVerdict,
+  contrast,
+  formatRatio,
+  readColorTokens,
+  readSpacingTokens,
+  readTypeTokens,
+  type ColorToken,
+  type Register,
+} from '../lib/tokens.ts';
+import projectData from '../../content/projects.json';
+import galleryData from '../../content/gallery.json';
+
+const colorTokens = readColorTokens();
+const spacingTokens = readSpacingTokens();
+const typeTokens = readTypeTokens();
+
+function typeToken(name: string): string {
+  return typeTokens.find((t) => t.name === name)?.value ?? '--';
+}
+
+const ground = (register: Register) =>
+  colorTokens.find((t) => t.name === 'paper')?.[register].rgb ?? ([0, 0, 0] as const);
+
+/**
+ * A token's ratio against its own register's ground, plus the AA verdict at
+ * normal text size. Reported for both registers on every row, so the table is
+ * complete no matter which register is on screen.
+ */
+function row(token: ColorToken) {
+  const paperRatio = contrast(token.paper.rgb, ground('paper'));
+  const plateRatio = contrast(token.plate.rgb, ground('plate'));
+  return {
+    token,
+    paper: { ratio: formatRatio(paperRatio), verdict: aaVerdict(paperRatio) },
+    plate: { ratio: formatRatio(plateRatio), verdict: aaVerdict(plateRatio) },
+  };
+}
+
+const contrastRows = colorTokens.map(row);
+
+/**
+ * The type scale, largest to smallest, in the order design-system.md section 3
+ * lists it. `primitive` names the component that renders each step -- or says
+ * that none does, which is the most useful cell in the table.
+ */
+const typeScale = [
+  { step: 'hero', primitive: null, sample: 'Karthik Yammanur' },
+  { step: 'section-title', primitive: 'SectionTitle', sample: 'Selected work' },
+  { step: 'row-title', primitive: 'RowTitle', sample: 'Pondr' },
+  { step: 'body', primitive: 'Body', sample: 'Pack my box with five dozen liquor jugs.' },
+  { step: 'meta', primitive: 'Meta', sample: 'Shipped / 2026-03 / Dallas' },
+] as const;
+
+/**
+ * IndexRow's hard cases, from real content. No placeholder text: rejection
+ * checklist item 15.
+ *
+ * The brief asked for a 24-character title and a 6-character one. The content
+ * has neither exactly -- the nearest real values are 23 and 4, so those are
+ * what appear here. Inventing a project to hit an exact character count would
+ * be placeholder text wearing a costume.
+ */
+const projects = projectData.projects;
+const bySlug = (slug: string) => projects.find((p) => p.slug === slug);
+
+const indexCases = [
+  {
+    note: '23-char title, longest stack in the content (280 chars, 23 items), award line',
+    project: bySlug('pondr'),
+    href: true,
+  },
+  {
+    note: '42-char title, single-item stack, status line instead of an award',
+    project: bySlug('ct-scan-reconstruction'),
+    href: false,
+  },
+  {
+    note: '4-char title, the shortest in the content',
+    project: projects.find((p) => p.name.length === 4),
+    href: false,
+  },
+  {
+    note: '23-char title, no award and no status -- the plainest row the layout has to hold',
+    project: bySlug('sai-meghna-dance-school') ?? projects.find((p) => p.name.length === 23),
+    href: false,
+  },
+].filter((c): c is { note: string; project: NonNullable<typeof c.project>; href: boolean } =>
+  c.project !== undefined,
+);
+
+/*
+ * `dates` is nullable in the extracted schema -- one record in the current
+ * content has no date. None of the four rows above is that record, but the type
+ * is the contract, and IndexRow requires a year. Falling back to a word rather
+ * than an empty string keeps the year column from collapsing, which is the
+ * layout case that would otherwise go unnoticed until it shipped.
+ */
+
+const plateImage = galleryData.images[0];
+
+/** Twelve cells, to show the 4 / 8 / 12 collapse across the three widths. */
+const gridCells = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+---
+
+<Base title="Styleguide">
+  {/*
+    The marker tests/styleguide-excluded.test.ts greps dist/ for. If this string
+    ever appears in a build artifact, the exclusion has failed and the test says
+    so by name.
+
+    It is a data attribute on a rendered element rather than a <meta>: Base.astro
+    exposes a single unnamed slot inside <body> and no head slot, so a
+    slot="head" meta is silently dropped -- which would leave the content half of
+    that gate asserting the absence of a string that never existed. A gate that
+    cannot fail is worse than no gate.
+  */}
+  <div data-x-styleguide="dev-only" hidden></div>
+
+  <Band as="header" rhythm="loose">
+    <Container>
+      <Meta span={{ base: [1, 5], md: [1, 5], wide: [1, 7] }}>
+        Development instrument / not part of the site / absent from dist
+      </Meta>
+      <ExposureControl span={{ base: [1, 5], md: [5, 9], wide: [8, -1] }} />
+    </Container>
+  </Band>
+
+  <Rule signature />
+
+  <Band flush>
+    <Container>
+      <SectionTitle as="h1" id="top" span={{ base: [1, 5], md: [1, 7], wide: [1, 8] }}>
+        Styleguide
+      </SectionTitle>
+      <Body span={{ base: [1, 5], md: [1, 6], wide: [2, 8] }}>
+        Every primitive, every step of the type scale, every token, and every interaction state
+        the components define. It exists to be reviewed against the rejection checklist before the
+        rest of the site inherits these parts. The hex values and contrast ratios below are read
+        out of the token stylesheet when this page is built, not copied into it, so they cannot
+        disagree with what the site actually renders.
+      </Body>
+    </Container>
+  </Band>
+
+  <Rule />
+
+  {/* ---- TYPE ------------------------------------------------------------ */}
+  <Band labelledBy="type">
+    <Container>
+      <SectionTitle as="h2" id="type" span={{ base: [1, 5], md: [1, 6], wide: [1, 7] }}>
+        Type scale
+      </SectionTitle>
+    </Container>
+
+    {
+      typeScale.map(({ step, primitive, sample }) => (
+        <div class="specimen">
+          <Container>
+            <div class="label" data-cell>
+              <Meta as="div">{`--text-${step}`}</Meta>
+              <Meta as="div">{typeToken(`text-${step}`)}</Meta>
+              <Meta as="div">
+                {`leading ${typeToken(`leading-${step}`)} / tracking ${typeToken(`tracking-${step}`)}`}
+              </Meta>
+              <Meta as="div" tone={primitive === null ? 'accent' : 'default'}>
+                {primitive === null ? 'no primitive renders this token' : `<${primitive}>`}
+              </Meta>
+            </div>
+
+            <div class="sample" data-cell>
+              {step === 'hero' && <p class="hero-specimen">{sample}</p>}
+              {step === 'section-title' && <SectionTitle as="h3">{sample}</SectionTitle>}
+              {step === 'row-title' && <RowTitle as="h3">{sample}</RowTitle>}
+              {step === 'body' && <Body>{sample}</Body>}
+              {step === 'meta' && <Meta as="div">{sample}</Meta>}
+            </div>
+          </Container>
+        </div>
+      ))
+    }
+
+    <Container>
+      <Body span={{ base: [1, 5], md: [1, 6], wide: [2, 8] }}>
+        Tracking inverts as size drops and leading tightens as size rises. The body specimen is a
+        pangram, chosen so every letter of the alphabet is visible at its real size; it is a
+        specimen, not placeholder copy.
+      </Body>
+    </Container>
+  </Band>
+
+  <Rule />
+
+  {/* ---- COLOR ----------------------------------------------------------- */}
+  <Band labelledBy="color">
+    <Container>
+      <SectionTitle as="h2" id="color" span={{ base: [1, 5], md: [1, 6], wide: [1, 7] }}>
+        Tokens and contrast
+      </SectionTitle>
+      <Body span={{ base: [1, 5], md: [1, 6], wide: [2, 8] }}>
+        Ratios are measured against each register's own ground. Both registers are listed on every
+        row, so the table stays complete whichever one is on screen. A verdict of fail is not
+        automatically a defect: the rule color is not a text color, and the metadata grey is
+        permitted only at ten to twelve pixels of uppercase paired with a darker element carrying
+        the same meaning.
+      </Body>
+    </Container>
+
+    <div class="table-head">
+      <Container>
+        <Meta as="div" span={{ base: [2, 5], md: [2, 4], wide: [2, 4] }}>Token</Meta>
+        <Meta as="div" span={{ base: [1, 5], md: [4, 6], wide: [4, 7] }}>Value</Meta>
+        <Meta as="div" align="end" span={{ base: [1, 5], md: [6, -1], wide: [7, -1] }}>
+          Contrast on ground / AA
+        </Meta>
+      </Container>
+    </div>
+
+    {
+      contrastRows.map(({ token, paper, plate }) => (
+        <div class="swatch-row">
+          <Rule tone="within" />
+          <Container>
+            <div class="chip-cell" data-cell>
+              {/*
+                The indirection below is load-bearing. Naming a neutral token
+                directly in a background declaration trips
+                tests/no-color-literals.test.ts: its named-color rule cannot
+                tell a token whose name happens to contain a CSS colour keyword
+                from the keyword itself. Setting a local --swatch inline and
+                reading it in the scoped block is clean, and it is also the only
+                form that works for a data-driven list. Rule.astro and Meta.astro
+                work around the same defect.
+              */}
+              <span class="swatch" style={`--swatch: var(${token.custom})`} aria-hidden="true" />
+            </div>
+
+            <div class="name-cell" data-cell>
+              <Meta as="div">{token.custom}</Meta>
+              <Meta as="div" tone={token.registerDependent ? 'default' : 'accent'}>
+                {token.registerDependent ? 'shifts by register' : 'same in both'}
+              </Meta>
+            </div>
+
+            <div class="value-cell" data-cell>
+              <Meta as="div">{`paper ${token.paper.hex}`}</Meta>
+              <Meta as="div">{`plate ${token.plate.hex}`}</Meta>
+            </div>
+
+            <div class="ratio-cell" data-cell>
+              <Meta as="div" align="end">{`paper ${paper.ratio} ${paper.verdict}`}</Meta>
+              <Meta as="div" align="end">{`plate ${plate.ratio} ${plate.verdict}`}</Meta>
+            </div>
+          </Container>
+        </div>
+      ))
+    }
+  </Band>
+
+  <Rule />
+
+  {/* ---- RULES ----------------------------------------------------------- */}
+  <Band labelledBy="rules">
+    <Container>
+      <SectionTitle as="h2" id="rules" span={{ base: [1, 5], md: [1, 6], wide: [1, 7] }}>
+        Rules
+      </SectionTitle>
+    </Container>
+
+    <div class="rule-case">
+      <Container>
+        <Meta as="div" span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}>
+          tone band / one pixel ink / primary band separator
+        </Meta>
+      </Container>
+      <Rule tone="band" />
+    </div>
+
+    <div class="rule-case">
+      <Container>
+        <Meta as="div" span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}>
+          tone within / one pixel rule color / separator inside a band
+        </Meta>
+      </Container>
+      <Rule tone="within" />
+    </div>
+
+    <div class="rule-case">
+      <Container>
+        <Meta as="div" span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}>
+          tone registered / accent line offset three pixels / two to four per page
+        </Meta>
+      </Container>
+      <Rule tone="registered" />
+    </div>
+
+    <div class="rule-case">
+      <Container>
+        <Meta as="div" span={{ base: [1, 5], md: [1, 6], wide: [1, 7] }}>
+          signature / at rest below / artifacts at zero opacity until the register changes
+        </Meta>
+      </Container>
+      <Rule signature />
+    </div>
+
+    <Container>
+      <Body span={{ base: [1, 5], md: [1, 6], wide: [2, 8] }}>
+        The signature and registered variants both use the rule's pseudo-elements, so the component
+        throws if asked for both at once. That combination is deliberately not rendered here; a
+        specimen of a build failure is a build failure.
+      </Body>
+    </Container>
+  </Band>
+
+  <Rule />
+
+  {/* ---- GRID ------------------------------------------------------------ */}
+  <Band labelledBy="grid">
+    <Container>
+      <SectionTitle as="h2" id="grid" span={{ base: [1, 5], md: [1, 6], wide: [1, 7] }}>
+        Grid
+      </SectionTitle>
+      <Body span={{ base: [1, 5], md: [1, 6], wide: [2, 8] }}>
+        Four columns, eight from the tablet breakpoint, twelve from the wide one. This is the one
+        section whose value is that it differs between the three captured widths.
+      </Body>
+    </Container>
+
+    <div class="grid-demo">
+      <Container>
+        {
+          gridCells.map((cell, i) => (
+            <div class="grid-cell" data-cell style={`--cs: ${i + 1}; --ce: ${i + 2}`}>
+              <Meta as="div">{cell}</Meta>
+            </div>
+          ))
+        }
+      </Container>
+    </div>
+  </Band>
+
+  <Rule />
+
+  {/* ---- CONTROLS -------------------------------------------------------- */}
+  <Band labelledBy="controls">
+    <Container>
+      <SectionTitle as="h2" id="controls" span={{ base: [1, 5], md: [1, 6], wide: [1, 7] }}>
+        Controls
+      </SectionTitle>
+      <Body span={{ base: [1, 5], md: [1, 6], wide: [2, 8] }}>
+        Every control below is at rest. Hover and active cannot be shown in a static page, and this
+        page will not restate the component's own CSS to fake them -- a copy can drift from the
+        component and then lie. The states are asserted for real by the screenshot harness, which
+        hovers and tabs to each control and reads the computed values back. The contract: on hover
+        the label and its border take the accent; on keyboard focus a one-pixel accent outline sits
+        two pixels off the element.
+      </Body>
+    </Container>
+
+    {
+      [
+        { label: 'glyph none / link', props: { href: '#top' } },
+        { label: 'glyph bracket / link', props: { href: '#top', glyph: 'bracket' as const } },
+        { label: 'glyph arrow / link', props: { href: '#top', glyph: 'arrow' as const } },
+        { label: 'bordered / link', props: { href: '#top', bordered: true } },
+        {
+          label: 'bordered / bracket / link',
+          props: { href: '#top', glyph: 'bracket' as const, bordered: true },
+        },
+        { label: 'button / type submit', props: { type: 'submit' as const } },
+        { label: 'button / bordered', props: { type: 'button' as const, bordered: true } },
+        {
+          label: 'external / implies the arrow glyph',
+          props: { href: 'https://github.com/karthikyammanur', external: true },
+        },
+        { label: 'disabled / button', props: { type: 'button' as const, disabled: true } },
+        {
+          label: 'disabled / bordered button',
+          props: { type: 'button' as const, bordered: true, disabled: true },
+        },
+      ].map(({ label, props }) => (
+        <div class="control-case">
+          <Container>
+            <div class="control-label" data-cell>
+              <Meta as="div">{label}</Meta>
+            </div>
+            <div class="control-slot" data-cell>
+              <Control {...props}>Read the colophon</Control>
+            </div>
+          </Container>
+        </div>
+      ))
+    }
+  </Band>
+
+  <Rule />
+
+  {/* ---- SPACING --------------------------------------------------------- */}
+  <Band labelledBy="spacing">
+    <Container>
+      <SectionTitle as="h2" id="spacing" span={{ base: [1, 5], md: [1, 6], wide: [1, 7] }}>
+        Spacing
+      </SectionTitle>
+      <Body span={{ base: [1, 5], md: [1, 6], wide: [2, 8] }}>
+        Not a doubling scale. Every gap, padding, and margin in the codebase resolves to one of
+        these ten steps.
+      </Body>
+    </Container>
+
+    {
+      spacingTokens.map((step) => (
+        <div class="spacing-case">
+          <Container>
+            <div class="spacing-label" data-cell>
+              <Meta as="div">{`${step.custom} / ${step.value}`}</Meta>
+            </div>
+            <div class="spacing-track" data-cell>
+              <span class="spacing-bar" style={`--bar: var(${step.custom})`} aria-hidden="true" />
+            </div>
+          </Container>
+        </div>
+      ))
+    }
+  </Band>
+
+  <Rule />
+
+  {/* ---- INDEX ROWS ------------------------------------------------------ */}
+  <Band labelledBy="index" flush>
+    <Container>
+      <SectionTitle as="h2" id="index" span={{ base: [1, 5], md: [1, 6], wide: [1, 7] }}>
+        Index rows
+      </SectionTitle>
+      <Body span={{ base: [1, 5], md: [1, 6], wide: [2, 8] }}>
+        The hard cases, using real project records rather than invented ones: the longest stack
+        string in the content, the longest and shortest titles, a row with an award, a row carrying
+        a status instead, and a row with neither.
+      </Body>
+    </Container>
+  </Band>
+
+  <Rule tone="band" />
+
+  {/*
+    A PLAIN <ol>, NOT <Container as="ol">.
+    IndexRow renders its own <Container> inside each <li>, so wrapping the list
+    in a second one nests grid inside grid: the inner container inherits a
+    single collapsed column of the outer twelve and every row renders as a
+    ~13px wide stack of vertical text. It looks like an IndexRow bug and is not
+    one. The list is a list; the row owns its own grid.
+  */}
+  <ol class="index-list">
+    {
+      indexCases.map((entry, i) => (
+        <Fragment>
+          <li class="case-note">
+            <Container>
+              <Meta as="div" tone="accent" span={{ base: [1, 5], md: [2, -1], wide: [2, -1] }}>
+                {entry.note}
+              </Meta>
+            </Container>
+          </li>
+          <IndexRow
+            index={String(i + 1).padStart(2, '0')}
+            title={entry.project.name}
+            description={entry.project.tagline}
+            stack={entry.project.stack}
+            award={entry.project.award}
+            status={entry.project.award === null ? entry.project.status : null}
+            year={entry.project.dates ?? 'undated'}
+            href={entry.href ? entry.project.repo ?? undefined : undefined}
+            external={entry.href}
+          />
+        </Fragment>
+      ))
+    }
+  </ol>
+
+  <Rule tone="band" />
+
+  {/* ---- IMAGE PLATE ----------------------------------------------------- */}
+  <Band labelledBy="plate">
+    <Container>
+      <SectionTitle as="h2" id="plate" span={{ base: [1, 5], md: [1, 6], wide: [1, 7] }}>
+        Image plate
+      </SectionTitle>
+      <Body span={{ base: [1, 5], md: [1, 6], wide: [2, 8] }}>
+        A real archive photograph, desaturated by the register's image filter and carrying the
+        grain overlay. The plate draws its own rule above unless the caller has already drawn one.
+      </Body>
+    </Container>
+  </Band>
+
+  {
+    plateImage !== undefined && (
+      <Band>
+        <ImagePlate
+          publicId={plateImage.public_id}
+          width={plateImage.width}
+          height={plateImage.height}
+          blur={plateImage.blur}
+          alt={`Archive photograph, ${plateImage.location}`}
+          caption={`Fig. 01 / ${plateImage.location} / with caption and its own rule`}
+        />
+        <ImagePlate
+          publicId={plateImage.public_id}
+          width={plateImage.width}
+          height={plateImage.height}
+          blur={plateImage.blur}
+          alt=""
+          rule={false}
+        />
+        <Container>
+          <Meta as="div" span={{ base: [1, 5], md: [1, 6], wide: [1, 7] }}>
+            Fig. 02 / rule suppressed / no caption / empty alt, decorative
+          </Meta>
+        </Container>
+      </Band>
+    )
+  }
+
+  <Rule />
+
+  <Band as="footer">
+    <Container>
+      <Meta as="div" span={{ base: [1, 5], md: [1, 5], wide: [1, 6] }}>
+        {`${colorTokens.length} color tokens / ${spacingTokens.length} spacing steps / ${typeScale.length} type steps`}
+      </Meta>
+      <Meta as="div" align="end" span={{ base: [1, 5], md: [5, -1], wide: [6, -1] }}>
+        Development only / never built into dist
+      </Meta>
+    </Container>
+  </Band>
+</Base>
+
+<style>
+  /*
+   * Page-local styles only. Nothing here restates a primitive's own CSS, and no
+   * class defined here is ever passed INTO a primitive -- a class handed to an
+   * imported component lands in that component's scope, not this one, and
+   * silently does nothing.
+   *
+   * No section padding here either: --space-9 and --space-10 belong to
+   * Band.astro alone, and tests/section-padding.test.ts scans this file.
+   */
+
+  /* Every row in this page is a label cell beside a specimen cell. The cells
+   * are rendered here rather than passed to <Container> as classes, so the
+   * scoping is real. */
+  [data-cell] {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .specimen,
+  .swatch-row,
+  .control-case,
+  .spacing-case,
+  .rule-case,
+  .grid-demo,
+  .table-head {
+    padding-block: var(--space-4);
+  }
+
+  .specimen .label,
+  .control-label,
+  .spacing-label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  @media (width >= 768px) {
+    .specimen .label,
+    .control-label,
+    .spacing-label {
+      grid-column: 1 / 3;
+    }
+
+    .specimen .sample,
+    .control-slot,
+    .spacing-track {
+      grid-column: 3 / -1;
+    }
+
+    .chip-cell {
+      grid-column: 1 / 2;
+    }
+
+    .name-cell {
+      grid-column: 2 / 4;
+    }
+
+    .value-cell {
+      grid-column: 4 / 6;
+    }
+
+    .ratio-cell {
+      grid-column: 6 / -1;
+    }
+  }
+
+  @media (width >= 1200px) {
+    .value-cell {
+      grid-column: 4 / 7;
+    }
+
+    .ratio-cell {
+      grid-column: 7 / -1;
+    }
+  }
+
+  /*
+   * THE HERO SPECIMEN, AND WHY IT IS NOT A PRIMITIVE.
+   *
+   * --text-hero, --leading-hero, and --tracking-hero are defined in tokens.css
+   * and NO primitive consumes them. That is a real gap in the primitive set,
+   * and it is reported as one.
+   *
+   * It is styled here rather than by adding a Hero primitive on purpose: a
+   * component whose only consumer is the page documenting it inverts the
+   * dependency -- the site would gain a part in order to satisfy its own
+   * documentation. Leaving it page-local keeps the gap visible. The caption
+   * beside it says so in as many words. When a real page needs hero type, that
+   * is when the primitive gets written, against a real requirement.
+   */
+  .hero-specimen {
+    margin: 0;
+    font-size: var(--text-hero);
+    line-height: var(--leading-hero);
+    letter-spacing: var(--tracking-hero);
+    font-weight: var(--weight-display);
+    color: var(--ink);
+    /*
+     * NOT text-wrap: balance. At the hero size a balanced two-line break makes
+     * the specimen narrower than the type actually is, which understates the
+     * thing being specimened. One word per line, breaking naturally, shows the
+     * real measure.
+     *
+     * The 0.85 leading means the line box is SHORTER than the glyphs, so
+     * consecutive rows overlap unless the cell reserves its own space. That is
+     * a property of the token, not a layout bug -- but on a page that stacks
+     * specimens it has to be contained.
+     */
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * The hero row is the one specimen whose leading is under 1 (0.85), which
+   * means its line boxes are SHORTER than the glyphs they contain. Two wrapped
+   * lines therefore overflow the row and collide with the specimen beneath --
+   * visible in the first capture as "Yammanur" sitting on top of "Selected
+   * work".
+   *
+   * A grid cell does not clip, so the fix is to give the row its own block
+   * formatting context and enough room for the overflow. min-height keyed to
+   * the token means this stays correct as the clamp resolves differently at
+   * each captured width, rather than being tuned to one of them.
+   */
+  .specimen:has(.hero-specimen) {
+    display: flow-root;
+  }
+
+  .specimen:has(.hero-specimen) .sample {
+    min-height: calc(var(--text-hero) * 2 * var(--leading-hero));
+    padding-block-end: var(--space-5);
+  }
+
+  /*
+   * Swatch chips. The background reads a local custom property that the markup
+   * sets inline; naming a neutral token directly in this declaration trips the
+   * color-literal gate, which cannot distinguish a token from the CSS keyword
+   * its name contains.
+   *
+   * The ink border is not decoration: without it the two lightest chips are
+   * invisible against the ground they are being compared to, which is the
+   * single most common defect in a colour swatch table.
+   */
+  .swatch {
+    display: block;
+    width: var(--space-6);
+    height: var(--space-6);
+    background: var(--swatch);
+    border: 1px solid var(--ink);
+  }
+
+  .chip-cell {
+    padding-block-start: var(--space-1);
+  }
+
+  .name-cell,
+  .value-cell,
+  .ratio-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .grid-cell {
+    grid-column: var(--cs) / var(--ce);
+    padding-block: var(--space-2);
+    border-top: 1px solid var(--gray-300);
+  }
+
+  /* Cells past the fourth do not exist below the tablet breakpoint, and past
+   * the eighth below the wide one. Hiding them is the honest demonstration:
+   * the grid really does have four columns there. */
+  .grid-cell:nth-child(n + 5) {
+    display: none;
+  }
+
+  @media (width >= 768px) {
+    .grid-cell:nth-child(n + 5) {
+      display: block;
+    }
+
+    .grid-cell:nth-child(n + 9) {
+      display: none;
+    }
+  }
+
+  @media (width >= 1200px) {
+    .grid-cell:nth-child(n + 9) {
+      display: block;
+    }
+  }
+
+  /*
+   * The measure bars are --ink, not --accent.
+   *
+   * Ten bars up to 128px wide in the accent is a lot of saturated area for one
+   * band, and section 2 holds the accent under a ten percent ceiling across the
+   * page. It also misreads the accent's job: here the bar is a measurement, not
+   * a state or a link. A thin ink bar measures exactly the same distance and
+   * reads as a ruler rather than as ten highlighted things.
+   */
+  .spacing-bar {
+    display: block;
+    width: var(--bar);
+    height: var(--space-2);
+    background: var(--ink);
+  }
+
+  .spacing-track {
+    display: flex;
+    align-items: center;
+  }
+
+  .index-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .case-note {
+    padding-block-start: var(--space-5);
+  }
+
+  .control-slot {
+    display: flex;
+    align-items: center;
+  }
+</style>

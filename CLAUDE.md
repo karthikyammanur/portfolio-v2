@@ -25,9 +25,13 @@ an Obsidian vault. A public MCP server exposes the same content to agents.
     pnpm build            astro build (runs extract first)
     pnpm budget           fail if any page or the site total exceeds the JS budget
     pnpm lh               lighthouse CI against the built site
-    pnpm shots            playwright screenshots, 375/768/1440 x paper/plate
+    pnpm shots            styleguide screenshots + axe, 375/768/1440 x paper/plate.
+                          Runs against `pnpm dev`, NOT preview: /styleguide is dev-only
+                          and absent from dist/ by design. Separate playwright config.
 
-`pnpm verify` runs lint, typecheck, test, build, budget. That is the gate. Every task ends with it.
+`pnpm verify` runs lint, typecheck, test, build, test:e2e, budget. That is the gate. Every task
+ends with it. `pnpm shots` is deliberately NOT in it: both playwright configs bind port 4321, so
+running the two suites concurrently collides.
 
 ## Design authority
 
@@ -47,11 +51,18 @@ more. Both are build gates, not suggestions.
 ## Architecture
 
     src/pages/            8 routes, ~23 static pages
+    src/pages-dev/        NOT ROUTED. Dev-only pages, injected by the styleguide-dev-only
+                          integration in astro.config.mjs when command === 'dev'. Nothing
+                          here is ever emitted into dist/. Holds styleguide.astro.
     src/layouts/
     src/styles/tokens.css the ONLY file permitted to contain a color
     src/components/primitives/   Container, Rule, Meta, SectionTitle, RowTitle, Body, Control,
                                  ImagePlate, IndexRow, Band
     src/components/       composed components
+    src/lib/tokens.ts     Parses src/styles/tokens.css at BUILD time into typed tokens with
+                          hex values and WCAG contrast ratios. Exists so the styleguide can
+                          print the palette without a hex literal (banned outside tokens.css)
+                          and without client JS. Derived, so it cannot drift from the source.
     src/lib/mcp/          MCP tool implementations. Read the same content/*.json the pages read.
     src/pages/api/mcp/    MCP endpoint, prerender: false
     content/              generated JSON. COMMITTED -- it is what a clean clone builds
@@ -153,3 +164,9 @@ you add one, with the reason. An exclusion nobody can find is how gates rot.
 
 - `dist/` — build output
 - `docs/reference/mockup/` — vendored Claude Design export, reference only, never imported
+- axe `color-contrast` on `Meta` elements at <=12px, Paper register only, in
+  `tests/e2e-styleguide/styleguide.spec.ts` — `--gray-500` on `--paper` measures 4.00 against
+  AA's 4.5. Site-wide (Meta uses it everywhere), documented in design-system.md section 2, and
+  passing outright in Plate at 5.41. Narrowed to that one rule on elements the DOM confirms are
+  Meta at metadata size, so any NEW contrast regression still fails. RAISED FOR REVIEW, not
+  settled: if the 4.00 is fixed, delete the predicate and its deletion proves the fix.

@@ -20,6 +20,7 @@
     "typecheck": "astro check",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "shots": "playwright test --config playwright.styleguide.config.ts",
     "budget": "node scripts/budget.ts",
     "lh": "lhci autorun",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e && pnpm budget"
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^10.0.1",
     "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.62.1",
