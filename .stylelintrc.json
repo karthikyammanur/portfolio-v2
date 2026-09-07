@@ -47,7 +47,7 @@
     "dist/**",
     ".astro/**",
     ".vercel/**",
-    "tests/__fixtures__/**",
+    "tests/fixtures/**",
     "docs/reference/mockup/**"
   ]
 }

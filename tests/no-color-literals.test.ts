@@ -12,7 +12,8 @@ import { join, resolve, relative, sep } from 'node:path';
 
 const ROOT = resolve(process.cwd());
 const EXEMPT = join('src', 'styles', 'tokens.css');
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.astro', '.vercel', 'coverage']);
+const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.astro', '.vercel', 'coverage',
+  '.lighthouseci', 'test-results', 'playwright-report']);
 
 /**
  * Claude Design handoff. Vendored reference output, never shipped. Skipped by
@@ -96,7 +97,7 @@ function sourceFiles(dir: string): string[] {
  */
 function isSelfOrFixture(rel: string): boolean {
   const parts = rel.split(sep);
-  return rel === join('tests', 'no-color-literals.test.ts') || parts.includes('__fixtures__');
+  return rel === join('tests', 'no-color-literals.test.ts') || parts.includes('fixtures');
 }
 
 describe('no color literals outside src/styles/tokens.css', () => {

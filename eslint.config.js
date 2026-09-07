@@ -11,7 +11,7 @@ export default defineConfig(
       '.astro/**',
       '.vercel/**',
       'content/**',
-      'tests/__fixtures__/**',
+      'tests/fixtures/**',
       'playwright-report/**',
       'test-results/**',
       // Claude Design handoff. Vendored output, not project source.

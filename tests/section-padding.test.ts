@@ -27,7 +27,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 
 const ROOT = resolve(process.cwd());
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.astro', '.vercel', 'coverage']);
+const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.astro', '.vercel', 'coverage',
+  '.lighthouseci', 'test-results', 'playwright-report']);
 const EXTENSIONS = ['.astro', '.css', '.ts', '.tsx', '.mts', '.cts', '.js', '.mjs'];
 
 /** The one file permitted to apply section padding. */
