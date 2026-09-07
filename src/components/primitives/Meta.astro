@@ -18,11 +18,12 @@
 import { gridStyle, type Span } from './grid.ts';
 
 interface Props {
-  readonly as?: 'span' | 'div' | 'p' | 'dt' | 'dd' | 'li' | 'figcaption';
+  readonly as?: 'span' | 'div' | 'p' | 'dt' | 'dd' | 'li' | 'figcaption' | 'h2';
   readonly span?: Span;
   /** `accent` is for the award line and section counts. Held under section 2's ten percent ceiling. */
   readonly tone?: 'default' | 'accent';
   readonly align?: 'start' | 'end';
+  readonly id?: string;
   readonly class?: string;
 }
 
@@ -31,6 +32,7 @@ const {
   span,
   tone = 'default',
   align = 'start',
+  id,
   class: className,
 }: Props = Astro.props;
 
@@ -40,6 +42,7 @@ const style = gridStyle(span);
 <Tag
   class:list={['meta', tone, align, { placed: span !== undefined }, className]}
   style={style}
+  id={id}
 >
   <slot />
 </Tag>

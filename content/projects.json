@@ -42,6 +42,7 @@
       "featured": false,
       "resume_ready": false,
       "overview": "A Next.js 14 frontend for an AI agent deployment platform. The demo ran locally. It remains listed on the live portfolio site.",
+      "body_sections": [],
       "metrics": [
         {
           "item": "Local demo functioned",
@@ -52,11 +53,6 @@
           "item": "Listed on the live portfolio site",
           "value": "Yes",
           "tag": "verified"
-        },
-        {
-          "item": "Independently deployed",
-          "value": "Not recorded",
-          "tag": "missing"
         },
         {
           "item": "Backend, database, or auth",
@@ -125,6 +121,96 @@
       "featured": true,
       "resume_ready": true,
       "overview": "An energy analytics and advisory platform for households and small businesses, pairing LSTM consumption forecasting with a RAG chatbot grounded in the user's own energy bills and reports.",
+      "body_sections": [
+        {
+          "heading": "Problem",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Energy inefficiency disproportionately affects low-income households and small businesses that lack access to sophisticated energy management tools. Rising energy costs and environmental concerns increase the need for an accessible, AI-powered alternative."
+            }
+          ]
+        },
+        {
+          "heading": "Features",
+          "blocks": [
+            {
+              "kind": "subheading",
+              "text": "Smart energy forecasting"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "LSTM neural networks for consumption prediction",
+                "Pattern recognition for usage trends and anomalies",
+                "Multi-horizon forecasting, daily through monthly"
+              ]
+            },
+            {
+              "kind": "subheading",
+              "text": "Intelligent document analysis"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "RAG-powered chatbot that reads energy bills and reports",
+                "PDF processing with automatic data extraction",
+                "Contextual insights based on the user's specific usage patterns"
+              ]
+            },
+            {
+              "kind": "subheading",
+              "text": "Interactive analytics dashboard"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Real-time visualizations via Chart.js",
+                "Cost breakdown analysis with recommendations",
+                "Comparative analytics to track improvement over time"
+              ]
+            },
+            {
+              "kind": "subheading",
+              "text": "Cost optimization engine"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Personalized recommendations from usage patterns",
+                "Peak-hour analysis to minimize high-cost consumption",
+                "Savings calculator"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Key algorithms and models",
+          "blocks": [
+            {
+              "kind": "subheading",
+              "text": "LSTM energy forecasting"
+            },
+            {
+              "kind": "subheading",
+              "text": "RAG document analysis"
+            }
+          ]
+        },
+        {
+          "heading": "My contribution",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "LSTM model development and implementation."
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "LSTM architecture: multi-layer with dropout",
@@ -140,21 +226,6 @@
           "item": "ChromaDB + Gemini embeddings",
           "value": "Yes",
           "tag": "verified"
-        },
-        {
-          "item": "Forecast accuracy (MAE / RMSE / MAPE)",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Training dataset for the LSTM",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Demonstrated cost savings",
-          "value": "Not recorded",
-          "tag": "missing"
         },
         {
           "item": "Placement at HackAI 2025",
@@ -215,6 +286,87 @@
       "featured": true,
       "resume_ready": true,
       "overview": "An AI product-management copilot that runs an end-to-end PM workflow inside a project \"Space\" using eight specialized LangGraph agents, producing real artifacts: user stories, RICE-prioritized backlogs, wireframes, stakeholder emails, and live Jira tickets.",
+      "body_sections": [
+        {
+          "heading": "Problem",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Product managers juggle ideation, user stories, prioritization, OKR alignment, wireframes, emails, and Jira under time pressure. AutoPM offloads the mechanical portions to specialized agents."
+            }
+          ]
+        },
+        {
+          "heading": "The agents",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "All eight agents run on the Gemini API."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Additional surfaces: a context-aware AI assistant with access to project history, and a market research panel showing competitors, activity signals, and trends. The research panel deliberately avoids black-box sentiment scores and extracts themes and pain points instead."
+            }
+          ]
+        },
+        {
+          "heading": "My contribution",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Recorded 2026-09-04 from my first-person account. Read the provenance note below before judging this against the repo's commit history; git log does not tell this story."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Shipped in the demoed build:"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Gmail agent. Drafting stakeholder updates and sending through the Gmail API with delivery tracking, including the OAuth flow. [verified]",
+                "Orchestration agent. The routing layer coordinating the specialized agents and passing state between them. [verified]",
+                "The UI. Next.js 14 / React / TypeScript frontend. [verified]"
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Built and working, on a branch that was never merged:"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Slack agent and Confluence agent, both fully functional. Not merged into main because the demo build already had enough working agents by then, so the integration was never prioritized. [verified] as built; do not describe these as shipped in the final product."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Architecture",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Every LangGraph node emits Zod-validated structured output, so one agent's result is directly consumable by the next without a translation layer."
+            }
+          ]
+        },
+        {
+          "heading": "Engineering challenges",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Cross-agent state: keeping each agent's output immediately usable by the next.",
+                "Typed graph design: enforcing schema guarantees across LangGraph nodes.",
+                "PDF chunking quality: reliable OKR extraction for the alignment step.",
+                "API ergonomics: OAuth flows, rate limits, retries, and batching."
+              ]
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Placement",
@@ -240,11 +392,6 @@
           "item": "Live Jira ticket creation and Gmail sending",
           "value": "Yes",
           "tag": "verified"
-        },
-        {
-          "item": "Latency, cost, or token figures",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ],
       "experience_slug": null
@@ -290,6 +437,97 @@
       "featured": true,
       "resume_ready": true,
       "overview": "A comparative study of four generative models (DCGAN, StyleGAN, VAE, VQGAN) for synthesizing rare astronomical images, measuring whether synthetic augmentation improves rare-event detection on the Galaxy10 DECals dataset.",
+      "body_sections": [
+        {
+          "heading": "Problem",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Astronomy's rarest phenomena, including gravitational lensing, kilonovae, and fast radio bursts, occur infrequently, which severely limits observational data and hampers analysis. CelestAI tests whether generative models can produce synthetic yet realistic astronomical images to close that gap."
+            }
+          ]
+        },
+        {
+          "heading": "Dataset",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Galaxy10 DECals, an enhanced version of the original Galaxy10. 17,736 colored galaxy images at 256x256 pixels in g, r, z bands, sourced from the DESI Legacy Imaging Surveys and labeled by Galaxy Zoo volunteers."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ten morphological classes: Disturbed, Merging, Round Smooth, In-between Round Smooth, Cigar Shaped Smooth, Barred Spiral, Unbarred Tight Spiral, Unbarred Loose Spiral, Edge-on without Bulge, Edge-on with Bulge. Class counts range from 334 to 2,645 images."
+            }
+          ]
+        },
+        {
+          "heading": "Evaluation method",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Generated synthetic images with each model, added 200 synthetic images to 1,000 real images, and assessed rare-event detection performance using Recall, F1 Score, and ROC-AUC."
+            }
+          ]
+        },
+        {
+          "heading": "Results",
+          "blocks": [
+            {
+              "kind": "subheading",
+              "text": "Qualitative comparison"
+            },
+            {
+              "kind": "subheading",
+              "text": "Analysis"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Quality vs. efficiency: VQGAN provided the best trade-off between detection performance and computational cost, achieving solid Recall and F1 gains at relatively low compute.",
+                "Metric comparison: DCGAN achieved the highest anomaly detection performance. StyleGAN also showed robust metrics with elevated Recall and ROC-AUC, likely attributable to transfer learning from pre-trained weights.",
+                "Detection improvement: DCGAN led with Recall 0.72 against a 0.57 baseline, a gain of 15 percentage points (26% relative)."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "My contribution",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Built the convolutional VAE (models/vae.ipynb) and the VQGAN with adversarial loss and vector quantization (models/vqgan.ipynb) end to end."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Contributed to the DCGAN and StyleGAN models on architecture design and data extraction, but did not build those two models."
+            }
+          ]
+        },
+        {
+          "heading": "Conclusion (from the poster)",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "CelestAI demonstrates the effectiveness of generative models in synthesizing high-quality astronomical images to address the scarcity of rare astronomical phenomena. Among the four evaluated models, DCGAN emerged as the optimal choice, offering the best balance between image quality and computational efficiency."
+            }
+          ]
+        },
+        {
+          "heading": "References cited on the poster",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "E. E. O. Ishida et al., \"Active anomaly detection for time-domain discoveries,\" Astronomy & Astrophysics, vol. 650, p. A195, Jun. 2021.",
+                "A. Kunwar et al., \"Ocular Disease Classification Using CNN with DCGAN,\" in Advances in Computer Science and Ubiquitous Computing, Springer, 2024.",
+                "R. Gupta, D. Muthukrishna, M. Lochner, \"A Classifier-Based Approach to Multi-Class Anomaly Detection for Astronomical Transients,\" arXiv [astro-ph.IM], 2024."
+              ]
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Dataset",
@@ -320,16 +558,6 @@
           "item": "Placement",
           "value": "3rd place among 10+ ACM Research teams",
           "tag": "verified"
-        },
-        {
-          "item": "Detector used to measure Recall/F1/ROC-AUC",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Training compute and time per model",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ],
       "experience_slug": "acm-research-utd"
@@ -368,7 +596,166 @@
       "featured": true,
       "resume_ready": true,
       "overview": "Reconstructing a 2D tissue-density image from simulated X-ray projections by solving a system of linear equations three different ways: a direct solve, normal-equations least squares, and the iterative Algebraic Reconstruction Technique (ART / Kaczmarz). Built in MATLAB.",
-      "metrics": [],
+      "body_sections": [
+        {
+          "heading": "The problem",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A CT scanner measures total X-ray absorption along many ray paths through the body and must recover the density at every pixel. X-ray attenuation follows the Beer-Lambert law:"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Discretize the image into pixels and each ray becomes one linear equation. The path length of ray i through pixel j is the coefficient a_ij, the measured absorption for ray i is b_i, and the unknown pixel densities are x_j:"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Image reconstruction is solving Ax = b for x."
+            }
+          ]
+        },
+        {
+          "heading": "Simulation setup",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Phantom: 4x4, a bright 2x2 \"bone\" block on a darker \"tissue\" background",
+                "Projection angles: 4 (0°, 45°, 90°, 135°)",
+                "Noise: 5% Gaussian added to measurements to mimic a real detector"
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "The forward model builds A, computes b = A*x_true + noise, then recovers x_true from b alone."
+            },
+            {
+              "kind": "subheading",
+              "text": "How the projections build the matrix"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Each projection angle contributes a set of rays, and each ray becomes one row of A."
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "At 0°, horizontal rays sum the pixels in each row: x₁ + x₂ + x₃ + x₄ = b₁",
+                "At 90°, vertical rays sum each column",
+                "At 45° and 135°, diagonal rays have path length √2 through each pixel rather than 1"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Methods",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "The ART update, applied for every ray on every iteration:"
+            },
+            {
+              "kind": "paragraph",
+              "text": "with relaxation λ = 0.1, starting from a zero image, for 50 iterations."
+            }
+          ]
+        },
+        {
+          "heading": "Results",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Direct and Least Squares scatter density into the wrong pixels and lose the block entirely. ART is the only method that reproduces a recognizable bright center on a dark background. Least Squares is roughly 20 times worse than ART."
+            },
+            {
+              "kind": "paragraph",
+              "text": "ART starts above 0.4 RMSE, drops below both reference methods within the first handful of iterations, and flattens out near 0.08 by iteration 50."
+            }
+          ]
+        },
+        {
+          "heading": "Why ART wins: the system is rank-deficient",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "The four angles produce only 13 rays, but there are 16 unknown pixels. A is 13x16: the system is underdetermined, and its rank is only 12. Consequences per method:"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Least squares solves the normal equations (AᵀA)x = Aᵀb. Because A is rank-deficient, AᵀA is singular (condition number ~10¹⁷). Solving a singular system amplifies the measurement noise instead of averaging it out, which is why least squares gives the worst RMSE rather than the best. The code prints this condition number directly.",
+                "Direct solve (A\\b) on an underdetermined system returns a basic solution with at most rank(A) = 12 nonzero entries. Bounded but non-physical, so it captures only part of the image.",
+                "ART does not form AᵀA at all. It projects the current estimate onto each ray constraint in turn, which converges to the minimum-norm solution of the underdetermined system. For this phantom that solution is very close to the true image."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "When the system is rank-deficient, the iterative projection method is the robust choice while the normal-equations approach is actively harmful. This is also why real CT scanners, which solve enormous and often ill-conditioned systems, rely on iterative reconstruction rather than direct inversion."
+            }
+          ]
+        },
+        {
+          "heading": "Sparsity of A",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Most of A is empty, because each ray touches only a few pixels. Horizontal and vertical rays contribute 1.0; diagonal rays contribute √2. This is realistic: in a clinical scanner each ray crosses only 10 to 20 of thousands of pixels. With 13 rows of mostly-zero entries, A cannot pin down all 16 unknowns, which is the underdetermined condition driving every result above."
+            }
+          ]
+        },
+        {
+          "heading": "Limitations",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": true,
+              "items": [
+                "The system is underdetermined (13 equations, 16 unknowns). To make least squares behave as theory predicts, A needs to be genuinely overdetermined and well-conditioned: more projection angles (for example 30°, 60°, 120°, 150°) and a full bundle of parallel rays per angle instead of single diagonal rays, so that rank(A) ≥ 16 with margin.",
+                "The ray model is simplified. Each ray is treated as passing through whole pixels with unit or √2 weights rather than computing the true intersection length through each pixel. A proper forward projector (such as Siddon's algorithm) would make A reflect real scanner geometry.",
+                "Fixed relaxation and iteration count. ART uses a constant λ = 0.1 and 50 iterations. Adapting the relaxation parameter or adding a residual-based stopping criterion would be more principled."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Concepts demonstrated",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Systems of linear equations (Ax = b), rank and underdetermined systems, singular matrices and conditioning, sparse matrices, least squares via the normal equations, the Kaczmarz iterative method, matrix-vector operations."
+            }
+          ]
+        },
+        {
+          "heading": "Attribution",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Final project for ENGR 2300 (Linear Algebra for Engineers). The application, the MATLAB implementation, and the analysis are my own."
+            }
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "item": "Direct",
+          "value": "RMSE: 0.8082. Behavior: Returns a sparse basic solution. Bounded, but misses most of the structure.",
+          "tag": "verified"
+        },
+        {
+          "item": "Least Squares",
+          "value": "RMSE: 1.6673. Behavior: Worst result. Numerically unstable on this system.",
+          "tag": "verified"
+        },
+        {
+          "item": "ART",
+          "value": "RMSE: 0.0821. Behavior: Best result. Recovers the bone block clearly.",
+          "tag": "verified"
+        }
+      ],
       "experience_slug": null
     },
     {
@@ -419,6 +806,67 @@
       "featured": true,
       "resume_ready": true,
       "overview": "An AI development assistant for Cloudflare Workers running entirely on Cloudflare's edge infrastructure. Llama 3.3 70B via Workers AI, stateful conversation memory in Durable Objects backed by SQLite, and Zod-validated tool calling for error analysis, code review, and documentation search.",
+      "body_sections": [
+        {
+          "heading": "Architecture",
+          "blocks": [
+            {
+              "kind": "subheading",
+              "text": "Components"
+            }
+          ]
+        },
+        {
+          "heading": "Technical details",
+          "blocks": [
+            {
+              "kind": "subheading",
+              "text": "Model integration"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Uses @cf/meta/llama-3.3-70b-instruct-fp8-fast via Workers AI:"
+            },
+            {
+              "kind": "paragraph",
+              "text": "The model runs on Cloudflare's GPU infrastructure with FP8 quantization."
+            },
+            {
+              "kind": "subheading",
+              "text": "Durable Object state management"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Each user session gets a dedicated Durable Object instance with SQLite storage:"
+            },
+            {
+              "kind": "subheading",
+              "text": "Tool calling architecture"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Tools are defined with Zod schemas for type-safe validation:"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Documentation search is pattern matching plus KV-cached lookup across 30+ topics, not vector retrieval."
+            }
+          ]
+        },
+        {
+          "heading": "Project structure",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Bindings (auto-bound via wrangler.toml): AI (Workers AI), CACHE (KV namespace), COPILOT_AGENT (Durable Object)."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Requires Node.js 22.12+ (or 20.x), a Cloudflare account with a Workers paid plan for AI access, and Wrangler CLI 4.x+."
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Deployed and live",
@@ -449,16 +897,6 @@
           "item": "Zod-validated tool schemas",
           "value": "3 tools",
           "tag": "verified"
-        },
-        {
-          "item": "Measured p50 / p95 latency",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Users besides the author",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ],
       "experience_slug": null
@@ -499,6 +937,66 @@
       "featured": false,
       "resume_ready": true,
       "overview": "Four core data structures built from scratch in C++ for CE/CS/SE 3345, with no STL containers used for the structures themselves. Raw pointers, manual allocation, manual deallocation. 582 lines of source across four programs.",
+      "body_sections": [
+        {
+          "heading": "What it does",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Each program reads a plain-text command script from input.txt, executes the commands against the structure, prints query results to the console, and writes structure dumps to a named output file."
+            }
+          ]
+        },
+        {
+          "heading": "Technical details",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Dynamic array. Backed by a raw int*. Capacity starts at 10 and doubles on overflow: allocate a new buffer, copy elements across, delete[] the old one. findKth is O(1), find is a linear scan, insert and remove shift the tail so both are O(n). Destructor frees the backing array."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Linked stack. Singly linked list with a sentinel header node, so push and pop never special-case the empty list, they splice at head->next unconditionally. All three operations O(1). pop and top on empty print \"Stack is empty\" and return -1 rather than dereferencing null. Destructor walks the chain and frees every node."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Binary search tree. Unbalanced, recursive insert and delete. Deletion handles all three cases; the two-child case replaces the node's value with its in-order successor (minimum of the right subtree) and then deletes that successor from the right subtree. printTree is an in-order traversal, so the output file is sorted by construction. findMin walks the left spine, O(h)."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Priority queue. Min-heap over a flat std::vector<HeapNode> using standard implicit-tree index arithmetic: parent = (i-1)/2, children at 2i+1 and 2i+2. Lower priority value means higher importance. insert percolates up, deleteMin moves the last element to the root and percolates down, both O(log n). increasePriorityValue(obj, dp) adds dp to the object's priority value and percolates down, demoting it; the name refers to the numeric value rising, not the item becoming more important. Object lookup is a linear scan of the heap array, O(n); a hash map from object to index would make it O(1) at the cost of maintaining that map through every swap."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Correction logged 2026-09-02: an earlier version of this note and of the repo README described increasePriorityValue as lowering a key and percolating up. That was wrong, and was caught by reading the source line by line. Do not restate the old version."
+            }
+          ]
+        },
+        {
+          "heading": "My contribution",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Sole author. All four are individual coursework assignments."
+            }
+          ]
+        },
+        {
+          "heading": "Limitations",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "No automated tests. Correctness was verified against the provided input scripts, not a test suite.",
+                "No performance benchmarking. The complexity claims are from reading the code, not from measurement.",
+                "The BST is unbalanced, so worst-case operations degrade to O(n) on sorted input. No AVL or red-black balancing was part of the assignment.",
+                "Priority queue object lookup is O(n)."
+              ]
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Structures implemented from scratch",
@@ -529,16 +1027,6 @@
           "item": "Course grade",
           "value": "CE 3345 was a B-, see [[00 Main]]",
           "tag": "verified"
-        },
-        {
-          "item": "Benchmarks or timing measurements",
-          "value": "Never run",
-          "tag": "missing"
-        },
-        {
-          "item": "Unit tests",
-          "value": "None; correctness was checked against the provided input scripts only",
-          "tag": "missing"
         }
       ],
       "experience_slug": null
@@ -588,6 +1076,58 @@
       "featured": true,
       "resume_ready": true,
       "overview": "An AI-powered lecture companion. Upload a lecture video and get semantic search over its content, auto-generated study notes, quiz questions and flashcards, and the ability to jump to exact timestamps.",
+      "body_sections": [
+        {
+          "heading": "What it does",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Semantic search through video content",
+                "Auto-generated study notes",
+                "Quiz questions and flashcards",
+                "Jump to exact timestamps",
+                "Real-time processing status updates"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Architecture",
+          "blocks": [
+            {
+              "kind": "subheading",
+              "text": "Monorepo structure"
+            }
+          ]
+        },
+        {
+          "heading": "Pipeline",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": true,
+              "items": [
+                "Upload lecture video, stored in Google Cloud Storage",
+                "TwelveLabs indexes video content",
+                "Search with natural language queries",
+                "Gemini generates notes and quizzes",
+                "Real-time updates on processing status, driven by webhook"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "My contribution",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "(not yet recorded)"
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "TwelveLabs video indexing and semantic search",
@@ -603,16 +1143,6 @@
           "item": "Webhook-driven async processing status",
           "value": "Yes",
           "tag": "verified"
-        },
-        {
-          "item": "Live demo URL",
-          "value": "Referenced in README, URL not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Search quality, indexing time, video length limits",
-          "value": "Not recorded",
-          "tag": "missing"
         },
         {
           "item": "Placement at HackRice 2025",
@@ -666,6 +1196,231 @@
       "featured": true,
       "resume_ready": true,
       "overview": "An operational tool that reads unstructured clinical notes, suggests ICD-10 diagnosis codes for medical coders, and grounds every suggestion in verbatim evidence plus a validation check against an official code reference. Built on Palantir Foundry and AIP.",
+      "body_sections": [
+        {
+          "heading": "Problem",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Hospitals bill insurance using ICD-10 diagnosis codes, a standardized system with roughly 70,000 codes. A human medical coder reads long unstructured clinical notes and hand-assigns codes. The work is slow and detail-heavy, and miscoding carries real consequences: under-coding loses revenue, over-coding or incorrect coding triggers claim denials and compliance audits."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Fully automating this with an LLM is dangerous, because a model can confidently produce a code that does not exist or that is not supported by the note."
+            }
+          ]
+        },
+        {
+          "heading": "User and operational decision",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "User: a medical coder or Clinical Documentation Integrity (CDI) specialist.",
+                "Decision informed: approve, correct, or escalate the ICD-10 codes for a chart before it goes to billing.",
+                "Effect: the coder shifts from reading an entire chart and coding from scratch to reviewing evidence-backed suggestions and approving them, while retaining full control of the final decision."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "This is a tool that informs a decision, not an analytics dashboard."
+            }
+          ]
+        },
+        {
+          "heading": "What it does",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "For a selected patient:"
+            },
+            {
+              "kind": "list",
+              "ordered": true,
+              "items": [
+                "Reads the clinical note",
+                "Suggests ICD-10 codes, one per identified diagnosis or codeable finding",
+                "Shows the verbatim sentence from the note justifying each suggestion",
+                "Marks each code validated (green) or unverified (amber) against an official ICD-10 reference",
+                "Lets the coder approve each suggestion, writing that decision back into the data model"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Architecture",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Two Foundry datasets feed a Pipeline Builder pipeline; the output feeds an ontology of two linked object types; a Workshop application is the coder's surface."
+            }
+          ]
+        },
+        {
+          "heading": "Pipeline, stage by stage",
+          "blocks": [
+            {
+              "kind": "subheading",
+              "text": "Stage 0: Data preparation (local, pre-upload)"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Two source files from the challenge's public data extract:"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "PMC_Patients_clean.csv: 167,000+ patient notes (patient_id, patient_uid, patient_note, age, gender)",
+                "icd_10_codes.csv: about 2 GB, containing embedded_description (a stringified vector embedding), icd_10_code, and description"
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Local reduction in pandas:"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Reduced files: patients_sample_50.csv at ~151 KB, icd10_reference.csv at ~6 MB. The 2 GB original was never uploaded."
+            },
+            {
+              "kind": "subheading",
+              "text": "Stage 1: Extraction"
+            },
+            {
+              "kind": "paragraph",
+              "text": "A Pipeline Builder pipeline (icd_extraction) runs a Use LLM node over each patient_note. Model: Claude Sonnet 4.5 (anthropic-claude-4-5-sonnet). The node writes raw model output to a string column, llm_output."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Extraction prompt:"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Design intent: the verbatim-quote requirement forces grounding and makes fabricated findings hard; \"only code what is documented\" is the accuracy guardrail; structured JSON makes the downstream parse and ontology mapping mechanical."
+            },
+            {
+              "kind": "subheading",
+              "text": "Stage 2: Parse and explode"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Raw llm_output is stripped of markdown code fences, parsed as a JSON array of structs (condition, icd10_code, evidence_quote, confidence), then exploded so there is one row per suggestion, carrying patient_id, patient_uid, and patient_note on every row, with a generated unique suggestion_id."
+            },
+            {
+              "kind": "paragraph",
+              "text": "A checkpoint dataset (patients_with_llm_output) preserves the raw per-patient LLM output, so re-running downstream logic never re-invokes the expensive LLM step."
+            },
+            {
+              "kind": "subheading",
+              "text": "Stage 3: Validation join"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Each suggested code is checked against icd10_reference:"
+            },
+            {
+              "kind": "list",
+              "ordered": true,
+              "items": [
+                "A normalized key norm_code is computed on both sides: uppercase the code, remove all . characters. This handles the dotted vs undotted gap (E11.9 versus E119).",
+                "Suggestions are LEFT JOINed to the reference on norm_code.",
+                "validation_status is validated when a reference match exists, otherwise unverified.",
+                "For validated rows, the reference description is pulled in as canonical_description."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Output dataset validated_suggestions columns: suggestion_id, patient_id, patient_uid, condition, icd10_code, canonical_description, evidence_quote, confidence, validation_status."
+            },
+            {
+              "kind": "paragraph",
+              "text": "An \"unverified\" result means the code was not found in the reference subset used. Because the reference is a subset of full ICD-10-CM, most unverified codes are real codes simply absent from the reference rather than hallucinated ones. The tool surfaces this uncertainty for human review rather than hiding it."
+            },
+            {
+              "kind": "subheading",
+              "text": "Stage 4: Ontology"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Two object types, with a link and an action:"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Patient: primary key patient_id, title patient_uid, backed by patients_sample_50. Properties: patient_id, patient_uid, age, gender, patient_note. Read-only.",
+                "CodeSuggestion: primary key suggestion_id, title condition, backed by validated_suggestions. Properties: suggestion_id, patient_id, condition, icd10_code, canonical_description, evidence_quote, confidence, validation_status, and a boolean approved defaulting to false. Edits enabled so the action can write back.",
+                "Link: one-to-many, Patient to CodeSuggestions, joined on patient_id.",
+                "Action: \"Approve suggestion\", parameter code_suggestion, sets approved = true. The write persists in the writeback layer, so rebuilding validated_suggestions does not reset prior approvals."
+              ]
+            },
+            {
+              "kind": "subheading",
+              "text": "Stage 5: Workshop application"
+            },
+            {
+              "kind": "paragraph",
+              "text": "A Workshop module (\"Coding Assistant\"):"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Left panel: Object List of all Patients, titled by patient_uid. Selection writes to a selectedPatient variable.",
+                "Right panel, top: Markdown widget bound to the selected patient's patient_note, via an Object-property variable off the active patient.",
+                "Right panel, bottom: Object Table whose object set is the selected patient's linked CodeSuggestions, produced by a \"Get linked objects\" traversal along the Patient to CodeSuggestions link. Columns: icd10_code, condition, canonical_description, evidence_quote, validation_status, confidence, approved. Conditional formatting shows validation_status green for validated and amber for unverified.",
+                "Approve button: action button wired to the \"Approve suggestion\" action, with its code_suggestion parameter bound to the currently selected suggestion."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Engineering details and gotchas",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Dotted vs undotted codes: ICD-10 codes appear both as J96.01 and J9601. The join normalizes both sides (uppercase, strip dots) so the validation match does not silently miss.",
+                "Model identifier resolution: selecting Claude Sonnet 4.5 required the exact internal identifier anthropic-claude-4-5-sonnet; several plausible names (claude-sonnet-4-5, claude-3-7-sonnet, claude-5-sonnet) were rejected first.",
+                "Markdown fences in LLM output: Sonnet wraps JSON in code fences. Stripped deterministically in the parse step rather than prompt-wrestled.",
+                "Writeback index provisioning on a branch: a newly created, edits-enabled object type on a branch has its read index ready before its writeback index finishes provisioning, so a headless \"approve\" call can fail initially. Opening the object type in the UI, or clicking Approve inside the Workshop app in a real user session, bootstraps the writeback index."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Known limitations",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Prototype scale: 50 sampled notes, not volume-tested.",
+                "Uncalibrated confidence: the confidence field is present but not yet meaningful.",
+                "Partial reference: the reference is a subset of full ICD-10-CM, so some \"unverified\" codes are real but missing rather than wrong.",
+                "No clinical validation: suggestions are traceable and checkable, but code correctness has not been verified by a certified coder. Output is a suggestion for human review, not authoritative coding."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Data and attribution",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Patient notes: the PMC-Patients dataset. Zhao, Z., Jin, Q., Chen, F., Peng, T., and Yu, S. (2022), \"A Large-scale Dataset of Patient Summaries and Relations for Benchmarking Retrieval-based Clinical Decision Support Systems,\" arXiv:2202.13876. Source repository: https://github.com/pmc-patients/pmc-patients. Derived from open-access case reports (CC BY-NC-SA).",
+                "Codes: ICD-10-CM.",
+                "Patient data is not included in the project repository."
+              ]
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Code suggestions generated",
@@ -686,11 +1441,6 @@
           "item": "Extraction richness vs a smaller model",
           "value": "13 conditions versus 6 on one representative note, with strictly verbatim quotes",
           "tag": "verified, n=1"
-        },
-        {
-          "item": "Clinical accuracy",
-          "value": "Not measured",
-          "tag": "missing"
         }
       ],
       "experience_slug": null
@@ -748,6 +1498,86 @@
       "featured": false,
       "resume_ready": true,
       "overview": "An AI-powered hackathon teammate matching platform. Scrapes Devpost hackathon participant data, analyzes profiles with Google Gemini, and matches users with complementary teammates.",
+      "body_sections": [
+        {
+          "heading": "Problem",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Solo hackers struggle to find teammates with complementary skills",
+                "Teams waste hackathon time searching for missing roles",
+                "Ideas never ship because of incomplete teams"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Features",
+          "blocks": [
+            {
+              "kind": "subheading",
+              "text": "AI-powered matching"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Gemini 2.5 Flash analyzes skills, interests, and hackathon goals. Returns personalized teammate suggestions with match scores and reasoning."
+            },
+            {
+              "kind": "subheading",
+              "text": "Devpost scraping"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Selenium and BeautifulSoup pull participant profiles from a hackathon's Devpost page, authenticated via session cookies (jwt, remember_user_token, _devpost, aws-waf-token, _ga)."
+            },
+            {
+              "kind": "subheading",
+              "text": "Authentication"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Auth0 OAuth integration, JWT session management, email-based password recovery."
+            },
+            {
+              "kind": "subheading",
+              "text": "Profile and workflow"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Two-step profile setup (basic info, then skills/interests/goals with tag-based input), hackathon survey system with dynamic validation, brewing page with real-time matching progress animation, results page with compatibility scores and export, team dashboard, messaging, and an ideas board with upvoting."
+            }
+          ]
+        },
+        {
+          "heading": "Architecture",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Three services."
+            }
+          ]
+        },
+        {
+          "heading": "Technical details",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Known constraint: the Gemini free tier allows 20 requests/day on gemini-2.5-flash. The README documents switching to gemini-1.5-flash (app.py:493) as a workaround for rate limits."
+            }
+          ]
+        },
+        {
+          "heading": "My contribution",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "(not yet recorded)"
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Gemini 2.5 Flash matching",
@@ -763,16 +1593,6 @@
           "item": "MongoDB Atlas participant store",
           "value": "Yes",
           "tag": "verified"
-        },
-        {
-          "item": "Match quality evaluation",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Participants scraped / matches made",
-          "value": "Not recorded",
-          "tag": "missing"
         },
         {
           "item": "Placement at Hacks for Hackers 2026",
@@ -826,6 +1646,35 @@
       "featured": true,
       "resume_ready": true,
       "overview": "A web application delivering daily tech news summaries in an engaging full-screen reel-style format, similar to YouTube Shorts or Instagram Reels. Uses AI-powered summarization so users can catch up on tech developments in a few minutes instead of browsing multiple sources.",
+      "body_sections": [
+        {
+          "heading": "Retrieval pipeline",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "NEWT runs a full end-to-end RAG system. Articles are embedded and stored in ChromaDB; retrieval over that vector store grounds both the daily summaries and the AI chat assistant. MongoDB backs user data, reading statistics, streaks, and the social graph."
+            }
+          ]
+        },
+        {
+          "heading": "Architecture",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "The mock server provides test data without requiring external APIs during development."
+            }
+          ]
+        },
+        {
+          "heading": "API",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Requires Node.js v18+ and Python 3.12+. Frontend on :5173, backend API on :8000. A GEMINI_API_KEY is required in backend/.env."
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "FastAPI + React + Gemini + JWT",
@@ -846,21 +1695,6 @@
           "item": "MongoDB",
           "value": "Yes",
           "tag": "verified"
-        },
-        {
-          "item": "News sources or ingestion API",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Deployment status",
-          "value": "Setup instructions are local-only",
-          "tag": "missing"
-        },
-        {
-          "item": "Summaries generated, sources ingested",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ],
       "experience_slug": null
@@ -908,6 +1742,24 @@
       "featured": false,
       "resume_ready": true,
       "overview": "An AI-powered scheduling assistant that turns everyday language into structured calendar events with Google Calendar integration. Users schedule appointments and recurring events by typing prompts like \"Doctor's appointment next Monday at 3 PM\" or \"Team meeting every Friday at 10 AM.\"",
+      "body_sections": [
+        {
+          "heading": "What it does",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Natural language event creation. NLP parses typed prompts into structured events.",
+                "Recurrence detection. The AI detects recurring patterns and automates the scheduling.",
+                "Reminder optimization based on user preferences.",
+                "Collaborative scheduling. Multiple users contribute to shared calendars for team coordination, family and friend planning, and project management.",
+                "Real-time updates via Supabase."
+              ]
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Flutter cross-platform app",
@@ -928,21 +1780,6 @@
           "item": "Recurrence pattern detection",
           "value": "Yes",
           "tag": "verified"
-        },
-        {
-          "item": "Parsing accuracy on ambiguous inputs",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Published to an app store",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Users",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ],
       "experience_slug": null
@@ -1006,6 +1843,190 @@
       "featured": true,
       "resume_ready": true,
       "overview": "An adaptive learning platform that models a user's knowledge as a live graph and uses an XGBoost retention model over Ebbinghaus forgetting curves to predict when each concept will decay, recommending targeted micro-reviews before knowledge fades.",
+      "body_sections": [
+        {
+          "heading": "Problem",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Spaced repetition tools schedule reviews on fixed intervals that ignore individual learning behavior. Pondr personalizes the forgetting curve per user per concept from behavioral signals."
+            }
+          ]
+        },
+        {
+          "heading": "What it does",
+          "blocks": [
+            {
+              "kind": "subheading",
+              "text": "Knowledge graph canvas"
+            },
+            {
+              "kind": "paragraph",
+              "text": "A React Flow canvas where each concept is a node with a color-coded state:"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Nodes are draggable and positions persist across sessions. A timeline scrubber replays learning history."
+            },
+            {
+              "kind": "subheading",
+              "text": "Hub-based learning"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Searching a topic creates a Hub with its own knowledge subgraph, generated by Gemini plus live web research. Prior learning history and past hubs set per-concept difficulty (easy/intermediate/hard), with beginner concepts positioned left and advanced right."
+            },
+            {
+              "kind": "subheading",
+              "text": "Learning modes"
+            },
+            {
+              "kind": "subheading",
+              "text": "Voice input"
+            },
+            {
+              "kind": "paragraph",
+              "text": "ElevenLabs STT (POST /api/speech/transcribe) on onboarding and canvas search. Text-to-speech via POST /api/speech/tts."
+            },
+            {
+              "kind": "subheading",
+              "text": "Google Calendar integration"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Full OAuth 2.0 read/write. Gemini generates weekly study schedules from hubs, availability, and decay state, pushed as [Pondr] Study: <concept> events. Falls back to default free slots (8–10am, 2–4pm, 7–9pm) when unconnected."
+            },
+            {
+              "kind": "subheading",
+              "text": "Web search and scraping"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Tavily for real-time search when generating hub graphs. Firecrawl for resource extraction."
+            },
+            {
+              "kind": "subheading",
+              "text": "Gamification"
+            },
+            {
+              "kind": "paragraph",
+              "text": "XP awards (video snippet +40, quick quiz +80, Feynman +120, Socratic round +150, full Socratic 3+ rounds +450, daily login +25, streak bonus +10 × streak_days). Six level tiers: Novice (0–1,000), Explorer (1,001–3,000), Pathfinder (3,001–8,000), Scholar (8,001–18,000), Master (18,001–35,000), Sage (35,001+). Eight achievements across Common, Rare, Epic, and Legendary rarities."
+            }
+          ]
+        },
+        {
+          "heading": "Architecture",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Data flow: register/login issues a JWT → onboarding saves prior learning history → topic search creates a Hub and generates its graph via Gemini plus web research → node interactions log learning events and award XP → the decay engine scores each node via XGBoost and updates node state → Gemini recommendations surface targeted YouTube clips and practice scenarios → Gemini generates a study schedule, optionally synced to Google Calendar."
+            }
+          ]
+        },
+        {
+          "heading": "ML model",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Predicts retention R(t) for each user-concept pair: the probability the concept is still remembered at time t, range 0.0 to 1.0. Personalizes the Ebbinghaus stability parameter S from 10 behavioral features."
+            },
+            {
+              "kind": "subheading",
+              "text": "Feature importances"
+            },
+            {
+              "kind": "subheading",
+              "text": "Performance"
+            },
+            {
+              "kind": "subheading",
+              "text": "Training data"
+            },
+            {
+              "kind": "paragraph",
+              "text": "1,000 synthetic learner records generated with realistic behavioral distributions by backend/ml/generate_dataset.py. Trained by backend/ml/train_model.py, serialized to backend/ml/decay_model.joblib."
+            },
+            {
+              "kind": "subheading",
+              "text": "Edge cases"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "days_since_review = 0 → return retention 1.0, skip model",
+                "last_reviewed null → set days_since_review = 99, return retention 0.0",
+                "review_count = 0 → skip model, return state red",
+                "All predictions clipped to [0.0, 1.0]",
+                "Model file missing → log warning, return 0.5 default"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "API",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Nine routers. All endpoints except Auth and Health require Authorization: Bearer <token>."
+            }
+          ]
+        },
+        {
+          "heading": "Database models",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "MongoDB with Beanie ODM (async Pydantic documents)."
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "User: auth, profile (goal, background, prior_history, learner_type, has_onboarded), Google OAuth fields (google_id, access/refresh tokens, token expiry, calendar_connected), gamification (xp, level, level_title, streak_days, last_active_date, daily_xp, daily_xp_goal, achievements, skill_points)",
+                "Hub: user_id, topic, title, created_at, last_accessed_at",
+                "ConceptNode: user_id, hub_id, concept, domain, complexity_tier, dependency_depth, state, mode, mastery_score, stability_s, retention_rt, last_reviewed, review_count, canvas_x, canvas_y, difficulty_label",
+                "LearningEvent: every interaction: view, rewatch, practice, feynman, snapshot, quiz",
+                "Recommendation: Gemini recommendation for a node, with YouTube video ID and exact timestamp window",
+                "KnowledgeEdge: directed edge between ConceptNodes, type prerequisite or related, scoped to a hub",
+                "StudyPlan: weekly schedule with embedded StudySession objects and optional Google Calendar event IDs",
+                "Achievement: unlock conditions and XP rewards",
+                "GeminiRateLimit: per user per node, max 1 call per node per 6 hours"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Auth flow",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Google OAuth exchanges the auth code for Google tokens, links by google_id or email, stores the refresh token for Calendar access, and returns a Pondr JWT."
+            }
+          ]
+        },
+        {
+          "heading": "My contribution",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Built directly:"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "The YouTube agent: the snippet pipeline that searches YouTube, extracts transcripts, and uses Gemini to locate the most relevant timestamp window for a user's specific knowledge gap.",
+                "The XGBoost decay model. Contributed to the implementation rather than owning 100% of it."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Across the project: Worked as an all-rounder and the team's debugger. Fixed a large amount of code across teammates' machines, particularly resolving severe merge conflicts that were blocking integration."
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Placement",
@@ -1031,11 +2052,6 @@
           "item": "Training data",
           "value": "1,000 synthetic learner records",
           "tag": "verified"
-        },
-        {
-          "item": "Real-user validation",
-          "value": "Not recorded",
-          "tag": "missing"
         },
         {
           "item": "API surface",
@@ -1102,6 +2118,53 @@
       "featured": true,
       "resume_ready": true,
       "overview": "Personal portfolio site with a TRON: ARES-inspired cyberpunk aesthetic: pure black canvas, neon red accents, glassmorphism, and an interactive 3D Möbius strip centerpiece. Built with Next.js 16 and deployed on Vercel.",
+      "body_sections": [
+        {
+          "heading": "Features",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Interactive 3D Möbius strip with an animated TRON-bike trail, with skills engraved into the strip and orbiting",
+                "Custom cursor, scanline overlay, and HUD corner decorations",
+                "Responsive layout across desktop, tablet, and mobile",
+                "Single-page app with anchor sections: Hero, Experience, Projects, Contact",
+                "HUD-style experience display (src/components/HUDExperience.tsx)",
+                "Contact form wired to Nodemailer over Gmail SMTP"
+              ]
+            },
+            {
+              "kind": "subheading",
+              "text": "Hidden /classified page"
+            },
+            {
+              "kind": "paragraph",
+              "text": "A personal photo archive:"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Terminal boot sequence animation on first visit",
+                "Location-organized masonry photo grid, 8 cities across Texas, Boston, San Diego, and Vegas",
+                "Folder tree sidebar on desktop, collapsible selector on mobile",
+                "Lightbox with keyboard navigation (arrow keys, Escape)",
+                "Cloudinary-hosted images"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "History",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "The site and GitHub profile went through multiple aesthetic overhauls, moving from a matrix green theme to the current TRON red."
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Three.js Möbius strip with engraved skills and animated trail",
@@ -1127,16 +2190,6 @@
           "item": "Domain",
           "value": "Active, re-registered 2026-08-20",
           "tag": "verified"
-        },
-        {
-          "item": "Lighthouse / performance scores",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Traffic",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ],
       "experience_slug": null
@@ -1187,7 +2240,82 @@
       "devpost": null,
       "featured": true,
       "resume_ready": true,
-      "overview": "Website for Sai Meghna Dance School, a 25+ year Kuchipudi classical dance academy based in Houston, TX, run by Karthik's mother. Dark, cinematic, and photography-forward, built to feel like a prestigious performing arts institution rather than a template.",
+      "overview": "Website for Sai Meghna Dance School, a 25+ year Kuchipudi classical dance academy based in Houston, TX, run by my mother. Dark, cinematic, and photography-forward, built to feel like a prestigious performing arts institution rather than a template.",
+      "body_sections": [
+        {
+          "heading": "Architecture",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A single Next.js project using the App Router. Pages are Server Components by default; 'use client' is added only where interactivity is required."
+            },
+            {
+              "kind": "subheading",
+              "text": "Rendering model"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Server Components handle data-free, static sections. Client Components ('use client') are scoped to things that need the browser: the sticky/blurring Navigation, the ChatButton/ChatModal pair, the contact form, in-view scroll animations (Framer Motion), and the theme toggle."
+            }
+          ]
+        },
+        {
+          "heading": "Design system",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Full spec in docs/DESIGN-SYSTEM.md."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Palette, \"Temple Maroon\": deep maroon background, warm sandalwood-ivory text, turmeric gold accent for CTAs and highlights used sparingly, kumkum red secondary reserved for the saree-border ornament. Never pure white, never system blue or purple."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Two site-wide themes: Dusk (maroon, dark, default) and Diya (cream, light), toggled from the footer and applied via a data-tone attribute on <html>, persisted to localStorage. All colors are CSS custom-property tokens (--bg-primary, --text-primary, --accent) consumed through Tailwind (bg-bg-primary, text-text-primary), so every component recolors automatically. Components never hardcode a theme-specific hex value."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ornaments: cultural motifs (jaali lattice, kolam dividers, torana frame, mandala watermark, saree border) are hand-built SVG/CSS components in components/ornaments/, not clip-art. Token-driven and Framer Motion draw-in ready."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Motion: graceful, slow reveals only. No spring or bounce easing, no parallax, no AOS."
+            }
+          ]
+        },
+        {
+          "heading": "Media",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "All photography and video is hosted on Cloudinary and referenced by public ID from lib/cloudinary.ts, which builds delivery URLs with automatic format and quality (f_auto, q_auto) and responsive transforms. /public holds only the favicon and static SVGs. No photos or video live in the repo."
+            }
+          ]
+        },
+        {
+          "heading": "Data and integrations",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Contact form (app/api/contact/route.ts): validates input server-side, writes a Contact document to MongoDB Atlas via a cached Mongoose connection (lib/db.ts), and emails a formatted notification via Resend. IP-based rate limiting at 5 requests/hour plus a honeypot field."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Chatbot (app/api/chat/route.ts): proxies to Gemini 2.5 Flash server-side; the API key is never exposed to the client. Grounded on static school info in lib/school-knowledge.ts. Rate-limited per IP at 30/hour, burst-limited to 5 per 10 seconds, with input length caps and retry/backoff on transient Gemini errors."
+            }
+          ]
+        },
+        {
+          "heading": "SEO",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "app/layout.tsx sets full metadata (Open Graph, Twitter cards, canonical URLs) plus JSON-LD PerformingArtsTheater structured data. app/sitemap.ts and app/robots.ts generate the sitemap and robots rules."
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Live in production at saimeghna.com",
@@ -1213,16 +2341,6 @@
           "item": "SEO",
           "value": "JSON-LD PerformingArtsTheater, generated sitemap and robots",
           "tag": "verified"
-        },
-        {
-          "item": "Lighthouse scores",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Traffic, contact submissions, chatbot usage",
-          "value": "Not recorded",
-          "tag": "missing"
         },
         {
           "item": "Build time",
@@ -1269,7 +2387,18 @@
       "devpost": null,
       "featured": false,
       "resume_ready": false,
-      "overview": "Real-time American Sign Language alphabet translation from a webcam feed. Built at HackUTD 2024 by Karthik and one collaborator.",
+      "overview": "Real-time American Sign Language alphabet translation from a webcam feed. Built at HackUTD 2024 by me and one collaborator.",
+      "body_sections": [
+        {
+          "heading": "What it does",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Reads a live webcam feed and translates ASL alphabet hand signs into text in real time, running in the browser."
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Real-time ASL alphabet translation from webcam",
@@ -1297,24 +2426,9 @@
           "tag": "verified"
         },
         {
-          "item": "Classification accuracy",
-          "value": "Never measured",
-          "tag": "missing"
-        },
-        {
           "item": "Contribution split",
           "value": "50/50",
           "tag": "verified"
-        },
-        {
-          "item": "Frame rate / inference latency",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Placement",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ],
       "experience_slug": null
@@ -1369,6 +2483,146 @@
       "featured": false,
       "resume_ready": true,
       "overview": "A web-based typing performance application that helps users improve typing speed and accuracy. Built for CS 3354.009 (Software Engineering) at UT Dallas. Dark theme inspired by Monkeytype.",
+      "body_sections": [
+        {
+          "heading": "Features",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Timed typing tests with configurable durations (15, 30, 60, 120 seconds)",
+                "Real-time visual feedback: correct characters highlight green, incorrect highlight red",
+                "WPM and accuracy calculation",
+                "Guest access, tests without an account or login",
+                "User authentication via Auth0 (email/password or Google OAuth)",
+                "Automatic result saving for authenticated users",
+                "Profile dashboard: average WPM, best WPM, total tests taken, average accuracy",
+                "Paginated test history with the ability to delete individual results",
+                "Account management: editable username, password reset via Auth0"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Architecture",
+          "blocks": [
+            {
+              "kind": "subheading",
+              "text": "Request flow"
+            },
+            {
+              "kind": "list",
+              "ordered": true,
+              "items": [
+                "User visits the Vercel URL, browser loads the React SPA",
+                "Frontend fetches random words from /api/words (no auth required)",
+                "User types; all keystroke logic runs locally in the browser with zero network calls",
+                "Timer ends; WPM and accuracy calculated client-side",
+                "If authenticated, frontend POSTs results to /api/tests with JWT in the Authorization header",
+                "Backend middleware validates the JWT against Auth0's public keys (JWKS)",
+                "Prisma inserts the test result into PostgreSQL",
+                "Profile page fetches stats and history via two parallel GET requests"
+              ]
+            },
+            {
+              "kind": "subheading",
+              "text": "Authentication flow"
+            },
+            {
+              "kind": "list",
+              "ordered": true,
+              "items": [
+                "User clicks login; browser redirects to Auth0's Universal Login page",
+                "User enters credentials on Auth0's domain; the app never sees the password",
+                "Auth0 validates and issues a signed JWT (RS256)",
+                "Browser redirects back to TypeShi with the token",
+                "Frontend stores the token in memory, not localStorage",
+                "Every authenticated API call includes the token as Authorization: Bearer <token>",
+                "Backend validates the signature using Auth0's cached public keys"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Project structure",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "20 source files total."
+            }
+          ]
+        },
+        {
+          "heading": "Database schema",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "users id (UUID, PK), auth0_id (unique, links to Auth0 account), email (unique), username (unique), created_at, updated_at"
+            },
+            {
+              "kind": "paragraph",
+              "text": "typing_tests id (UUID, PK), user_id (FK to users, cascade delete), wpm and accuracy (Decimal), duration (seconds), total_chars, correct_chars (Integer), created_at. Indexed on [user_id, created_at DESC] for fast history queries."
+            },
+            {
+              "kind": "paragraph",
+              "text": "word_bank id (auto-increment), word (unique), ~200 common English words seeded on setup."
+            }
+          ]
+        },
+        {
+          "heading": "Scoring logic",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Words Per Minute:"
+            },
+            {
+              "kind": "paragraph",
+              "text": "The standard \"5 characters = 1 word\" convention normalizes for varying word lengths. Only correctly typed characters count toward WPM (net WPM, not gross)."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Accuracy:"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rounded to one decimal place. Defaults to 0 if no characters were typed."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Edge cases:"
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Typing through all available text before the timer ends ends the test early; WPM uses actual elapsed time",
+                "Backspace resets a character's status to \"pending\" and adjusts both correct and total counts",
+                "Zero characters typed results in 0 WPM and 0% accuracy, with no division by zero"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Requirements coverage",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Satisfies all functional requirements R1–R10 from the project requirements document:"
+            }
+          ]
+        },
+        {
+          "heading": "My contribution",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Full-stack architecture, system integration, and deployment."
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Source files",
@@ -1404,16 +2658,6 @@
           "item": "Helmet + CORS origin restrictions",
           "value": "Yes",
           "tag": "verified"
-        },
-        {
-          "item": "Test coverage",
-          "value": "No test suite",
-          "tag": "missing"
-        },
-        {
-          "item": "Users / tests taken",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ],
       "experience_slug": null
@@ -1457,6 +2701,71 @@
       "featured": false,
       "resume_ready": true,
       "overview": "A reaction-time game running on an Arduino Uno. Three LEDs, three momentary switches, a 16x2 I2C character LCD, and a reset button. One LED lights at random, the player has a shrinking window to hit the matching switch, and a miss costs a life.",
+      "body_sections": [
+        {
+          "heading": "What it does",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "Starts with 3 lives. Each round lights one of three LEDs at random.",
+                "Hitting the matching switch inside the window scores: red 10, yellow 20, green 30. The payout is tiered, so reaching for the far switch is worth more.",
+                "Missing the window costs a life. At zero lives the LCD shows GAME OVER, and the reset button restarts at score 0 with 3 lives.",
+                "The LCD shows running score and lives on two lines. Each successful hit is also logged over serial at 9600 baud."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Architecture",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "LEDs sit behind current-limiting resistors. Switches are read active high, so each needs a pull-down to ground."
+            }
+          ]
+        },
+        {
+          "heading": "Technical details",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Responsive polling instead of a blocking wait. The obvious implementation is delay(2000) and then read the switch once, which registers a hit only at the end of the window and feels broken. Instead the round loops 2000 times with a 1 ms delay(), polling the switch every pass and breaking immediately on a hit, so a press registers within about a millisecond. The remaining window time is discarded on a hit, which is intended."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Parallel constant arrays. LEDS[3] and BUTTON_STATE[3] are indexed by the same random number, so one random(0, 3) picks both the LED to light and the switch to watch. That is what keeps the round logic to a single branch instead of three."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Difficulty ramp. The window starts at 2000 ms. Crossing a score threshold (every 150 points) sets the window to LED_ON_TIME_MSEC / 2, i.e. 1000 ms."
+            },
+            {
+              "kind": "paragraph",
+              "text": "LCD formatting. sprintf into a fixed 16-char buffer with trailing spaces (\"Score: %d \") so that a score dropping in digit count does not leave stale characters on the display."
+            }
+          ]
+        },
+        {
+          "heading": "My contribution",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Partner lab. All of the code (133 lines) is my. Hardware build (wiring, breadboard, LCD, switches) was split roughly 50/50 with the partner. Recorded 2026-09-02."
+            }
+          ]
+        },
+        {
+          "heading": "Limitations",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "See Engineering details above."
+            }
+          ]
+        }
+      ],
       "metrics": [
         {
           "item": "Source lines",
@@ -1472,21 +2781,6 @@
           "item": "Peripherals over I2C",
           "value": "1 (16x2 character LCD at 0x27)",
           "tag": "verified"
-        },
-        {
-          "item": "Measured input latency",
-          "value": "Never measured",
-          "tag": "missing"
-        },
-        {
-          "item": "Course and semester",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Whether solo or a team build",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ],
       "experience_slug": null

@@ -90,8 +90,8 @@ describe('the styleguide is absent from the production build', () => {
 
   /*
    * The shell fixtures are the same mechanism as the styleguide: src/pages-dev/
-   * is outside the file router, and astro.shell.config.mjs injects /work and its
-   * siblings only for the shell build. This assertion used to live in
+   * is outside the file router, and astro.shell.config.mjs injects the routes
+   * that do not yet have production pages only for the shell build. This assertion used to live in
    * tests/e2e-shell/shell.spec.ts, which reads .astro/shell-dist and has no
    * business reading dist/ -- it passed there only because `pnpm verify` happens
    * to build first. It belongs in the gate that already owns dist/.
@@ -110,12 +110,15 @@ describe('the styleguide is absent from the production build', () => {
       return;
     }
 
+    const leaked = walk(DIST).filter((file) => file.endsWith('.html'))
+      .filter((file) => readFileSync(file, 'utf8').includes('data-shell-fixture'))
+      .map((file) => relative(DIST, file).split(sep).join('/'));
     expect(
-      readdirSync(DIST),
-      'A shell fixture route was emitted into dist/. src/pages-dev/shell.astro is a ' +
+      leaked,
+      'A shell fixture marker was emitted into dist/. src/pages-dev/shell.astro is a ' +
         'development instrument: it must be built only by astro.shell.config.mjs, never ' +
         'into the production output.',
-    ).not.toContain('work');
+    ).toEqual([]);
   });
   it('emits no styleguide route into dist/', () => {
     if (!existsSync(DIST)) {

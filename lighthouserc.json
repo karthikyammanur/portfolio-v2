@@ -2,6 +2,10 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
+      "url": [
+        "http://localhost/work/",
+        "http://localhost/work/icd-10-coding-assistant/"
+      ],
       "numberOfRuns": 3,
       "settings": {
         "formFactor": "mobile",

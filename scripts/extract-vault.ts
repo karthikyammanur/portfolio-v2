@@ -12,10 +12,10 @@
  *    keeps the phone number, the student ID, the GPA, and the client name out
  *    of the JSON -- not a filter on the way out.
  *
- * 2. UNVERIFIED CONTENT IS DROPPED HERE, at the source, not at render time.
+ * 2. UNPUBLISHABLE METRICS ARE DROPPED HERE, at the source, not at render time.
  *    The vault tags every metrics row [verified], [estimated], [unverified], or
- *    [missing]. An [unverified] row never reaches the JSON, so it can never
- *    reach a page or an MCP response even by accident.
+ *    [missing]. [Unverified] and [missing] rows never reach the JSON, so they
+ *    cannot reach a page or an MCP response even by accident.
  *
  * 3. DETERMINISM. Two runs produce byte-identical files. See "Determinism" below.
  *
@@ -40,11 +40,14 @@ import {
   parseTeamSize,
   slugify,
   wikilinkTarget,
+  isMissingTag,
   isUnverifiedTag,
   type Project,
   type Experience,
   type Hackathon,
   type Metric,
+  type ProjectBodyBlock,
+  type ProjectBodySection,
 } from './schema.ts';
 
 const ROOT = resolve(process.cwd());
@@ -232,8 +235,8 @@ function isSeparatorRow(cells: readonly string[]): boolean {
  * tests/metrics-reachable.test.ts holds this invariant: every note with a
  * metrics table emits at least one metric.
  *
- * [unverified] rows are dropped HERE. See isUnverifiedTag in schema.ts for why
- * the backticked tag, and not the bare word, is the key.
+ * [unverified] and [missing] rows are dropped HERE. See the tag predicates in
+ * schema.ts for why the backticked tag, and not a bare domain word, is the key.
  */
 function extractMetrics(body: string): Metric[] {
   const lines = body.split(/\r?\n/);
@@ -274,13 +277,228 @@ function extractMetrics(body: string): Metric[] {
     const tagMatch = /`\[([^\]]+)\]`/.exec(rawTag);
     const tagText = tagMatch?.[1] ?? rawTag.replace(/[`[\]]/g, '').trim();
 
-    if (isUnverifiedTag(tagText)) continue;
+    if (isUnverifiedTag(tagText) || isMissingTag(tagText)) continue;
     if (item === '' && value === '') continue;
 
     metrics.push({ item, value, tag: tagText.trim() });
   }
 
   return metrics;
+}
+
+/**
+ * Sections that are source-workspace material rather than public case-study
+ * prose. Exact headings are intentional: the safe default for a newly authored
+ * section is to publish it, while paragraph-level guards below still remove
+ * private annotations and unresolved claims.
+ */
+const INTERNAL_PROJECT_SECTIONS = new Set([
+  'Build methodology',
+  'Commands',
+  'Deployment',
+  'Domain status',
+  'Engineering details',
+  'Environment variables',
+  'Future work',
+  'License',
+  'Links',
+  'Listed projects',
+  'Not implemented',
+  'Overview',
+  'Planned features',
+  'Planned rebuild',
+  'Provenance of the commit history',
+  'Recorded discrepancies',
+  'Repository contents',
+  'Results and metrics',
+  'Setup notes',
+  'Team',
+  'Tech stack',
+]);
+
+/** Markdown emphasis and links become plain editorial text in generated JSON. */
+function plainProjectText(raw: string): string {
+  return raw
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\[\[([^\]]+)\]\]/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*|__/g, '')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/\s+—\s+/g, ': ')
+    .replace(/—/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Convert the safe, grammatical author references in the vault to first
+ * person. Anything else naming the author, using third-person pronouns, or
+ * carrying an internal confidence tag is rejected rather than rewritten.
+ */
+function publicProjectText(raw: string): string | null {
+  const text = plainProjectText(raw)
+    .replace(/\bKarthik Sai Yammanur's\b/gi, 'my')
+    .replace(/\bKarthik Yammanur's\b/gi, 'my')
+    .replace(/\bKarthik's\b/gi, 'my')
+    .replace(/\bby Karthik Sai Yammanur\b/gi, 'by me')
+    .replace(/\bby Karthik Yammanur\b/gi, 'by me')
+    .replace(/\bby Karthik\b/gi, 'by me');
+
+  if (text === '') return null;
+  if (/\[(?:missing|unverified)\]/i.test(raw)) return null;
+  if (/\bKarthik\b/i.test(text) || /\b(?:he|him|his)\b/i.test(text)) return null;
+  if (/\b(?:DO NOT USE|Unresolved|Metadata resolved)\b/i.test(text)) return null;
+  return text;
+}
+
+/**
+ * Public case-study prose as structured blocks. Tables and code are omitted:
+ * results have their own typed table, and setup/code listings are not prose.
+ * Blockquotes are private annotations throughout this vault and are never read.
+ */
+function extractProjectBody(body: string): ProjectBodySection[] {
+  const sections: ProjectBodySection[] = [];
+  let sectionHeading: string | null = null;
+  let blocks: ProjectBodyBlock[] = [];
+  let paragraph: string[] = [];
+  let listItems: string[] = [];
+  let listOrdered = false;
+  let inCode = false;
+  let inTable = false;
+
+  const flushParagraph = (): void => {
+    if (paragraph.length === 0) return;
+    const text = publicProjectText(paragraph.join(' '));
+    if (text !== null) blocks.push({ kind: 'paragraph', text });
+    paragraph = [];
+  };
+  const flushList = (): void => {
+    if (listItems.length > 0) blocks.push({ kind: 'list', ordered: listOrdered, items: listItems });
+    listItems = [];
+  };
+  const flushSection = (): void => {
+    flushParagraph();
+    flushList();
+    if (sectionHeading !== null && blocks.length > 0) {
+      sections.push({ heading: sectionHeading, blocks });
+    }
+    blocks = [];
+  };
+
+  for (const line of body.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('```')) {
+      flushParagraph();
+      flushList();
+      inCode = !inCode;
+      continue;
+    }
+    if (inCode) continue;
+
+    const levelTwo = /^## ([^#].*)$/.exec(trimmed)?.[1]?.trim();
+    if (levelTwo !== undefined) {
+      flushSection();
+      const heading = plainProjectText(levelTwo);
+      sectionHeading = INTERNAL_PROJECT_SECTIONS.has(heading) ? null : heading;
+      inTable = false;
+      continue;
+    }
+    if (sectionHeading === null) continue;
+
+    if (trimmed.startsWith('|')) {
+      flushParagraph();
+      flushList();
+      inTable = true;
+      continue;
+    }
+    if (inTable && trimmed === '') {
+      inTable = false;
+      continue;
+    }
+    if (inTable) continue;
+    if (trimmed.startsWith('>')) continue;
+
+    const subheading = /^### ([^#].*)$/.exec(trimmed)?.[1]?.trim();
+    if (subheading !== undefined) {
+      flushParagraph();
+      flushList();
+      const text = publicProjectText(subheading);
+      if (text !== null) blocks.push({ kind: 'subheading', text });
+      continue;
+    }
+
+    const unordered = /^[-*]\s+(.+)$/.exec(trimmed)?.[1];
+    const ordered = /^\d+[.)]\s+(.+)$/.exec(trimmed)?.[1];
+    if (unordered !== undefined || ordered !== undefined) {
+      flushParagraph();
+      const isOrdered = ordered !== undefined;
+      if (listItems.length > 0 && listOrdered !== isOrdered) flushList();
+      listOrdered = isOrdered;
+      const item = publicProjectText(ordered ?? unordered ?? '');
+      if (item !== null) listItems.push(item);
+      continue;
+    }
+
+    if (trimmed === '') {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+    if (listItems.length > 0) {
+      const continued = publicProjectText(`${listItems.at(-1) ?? ''} ${trimmed}`);
+      if (continued === null) listItems.pop();
+      else listItems[listItems.length - 1] = continued;
+      continue;
+    }
+    paragraph.push(trimmed);
+  }
+  flushSection();
+  return sections;
+}
+
+/**
+ * One project records reproducible results as a Method / RMSE / Behavior table
+ * and puts the confidence tag in prose immediately below it. Convert that
+ * source shape to the same typed result rows used by the other records.
+ */
+function extractProjectMetrics(body: string): Metric[] {
+  const metrics = extractMetrics(body);
+  if (metrics.length > 0) return metrics;
+
+  const verification = sectionLines(body, 'Results and metrics').join(' ');
+  const tag = /`\[([^\]]+)\]`/.exec(verification)?.[1]?.trim();
+  if (tag === undefined || isUnverifiedTag(tag) || isMissingTag(tag)) return [];
+
+  const lines = sectionLines(body, 'Results');
+  const headerIndex = lines.findIndex((line) => {
+    const cells = tableCells(line);
+    return cells !== null && cells.length >= 2;
+  });
+  if (headerIndex === -1) return [];
+  const headers = tableCells(lines[headerIndex] ?? '');
+  if (headers === null) return [];
+
+  const out: Metric[] = [];
+  for (const line of lines.slice(headerIndex + 1)) {
+    const cells = tableCells(line);
+    if (cells === null) {
+      if (out.length > 0) break;
+      continue;
+    }
+    if (isSeparatorRow(cells)) continue;
+    if (cells.length !== headers.length) break;
+
+    const item = publicProjectText(cells[0] ?? '');
+    const details = cells.slice(1).map((cell, index) => {
+      const label = plainProjectText(headers[index + 1] ?? '');
+      const value = plainProjectText(cell);
+      return `${label}: ${value}`;
+    }).join('. ');
+    const value = publicProjectText(details);
+    if (item !== null && value !== null) out.push({ item, value, tag });
+  }
+  return out;
 }
 
 /* ------------------------------------------------------------------ *
@@ -751,7 +969,8 @@ for (const note of projectNotes) {
   const fm = parsed.data;
   const team = parseTeamSize(fm.team_size);
   const dates = parseDates(fm.dates);
-  const overview = firstParagraph(note.body, 'Overview');
+  const overviewSource = firstParagraph(note.body, 'Overview');
+  const overview = overviewSource === null ? null : publicProjectText(overviewSource);
   if (overview === null) fail(note.file, 'no "## Overview" section with a paragraph');
 
   const project = {
@@ -780,7 +999,8 @@ for (const note of projectNotes) {
     featured: fm.featured,
     resume_ready: fm.resume_ready,
     overview,
-    metrics: extractMetrics(note.body),
+    body_sections: extractProjectBody(note.body),
+    metrics: extractProjectMetrics(note.body),
     experience_slug: resolveLink(fm.experience, note.file, 'experience', experienceSlugs),
   };
 

@@ -11,7 +11,10 @@ export default defineConfig({
     name: 'shell-fixtures-only',
     hooks: {
       'astro:config:setup': ({ injectRoute }) => {
-        for (const path of ['/work', '/work/pondr', '/experience', '/hackathons', '/archive', '/contact', '/colophon', '/unlisted']) {
+        // /work and /work/[slug] are real production routes now. Keep their
+        // file-routed pages in this build and inject fixtures only for the
+        // Phase 2 destinations that do not exist yet.
+        for (const path of ['/experience', '/hackathons', '/archive', '/contact', '/colophon', '/unlisted']) {
           injectRoute({ pattern: path, entrypoint: './src/pages-dev/shell.astro' });
         }
       },

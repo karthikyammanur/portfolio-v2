@@ -158,9 +158,9 @@ export function slugify(basename: string): string {
  * A row of a metrics table (the three-column Item / Value / Tag shape).
  *
  * `tag` is the vault's own confidence marker with the backticks and brackets
- * stripped: "verified", "estimated", "missing", and the compound forms that
- * actually occur, "verified, on synthetic data" and "verified, n=1".
- * "unverified" never appears here -- those rows are dropped at extraction.
+ * stripped: "verified", "estimated", and the compound forms that actually
+ * occur, "verified, on synthetic data" and "verified, n=1". "missing" and
+ * "unverified" never appear here -- those rows are dropped at extraction.
  */
 export const MetricSchema = z
   .object({
@@ -184,6 +184,30 @@ export const MetricSchema = z
 export function isUnverifiedTag(tagText: string): boolean {
   return tagText.trim().toLowerCase().startsWith('unverified');
 }
+
+/** Missing measurements are private follow-up notes, not publishable results. */
+export function isMissingTag(tagText: string): boolean {
+  return tagText.trim().toLowerCase().startsWith('missing');
+}
+
+export const ProjectBodyBlockSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('paragraph'), text: z.string().min(1) }).strict(),
+  z.object({ kind: z.literal('subheading'), text: z.string().min(1) }).strict(),
+  z
+    .object({
+      kind: z.literal('list'),
+      ordered: z.boolean(),
+      items: z.array(z.string().min(1)).min(1),
+    })
+    .strict(),
+]);
+
+export const ProjectBodySectionSchema = z
+  .object({
+    heading: z.string().min(1),
+    blocks: z.array(ProjectBodyBlockSchema).min(1),
+  })
+  .strict();
 
 export const ProjectFrontmatterSchema = z
   .object({
@@ -307,6 +331,7 @@ export const ProjectSchema = z
     featured: z.boolean(),
     resume_ready: z.boolean(),
     overview: z.string().nullable(),
+    body_sections: z.array(ProjectBodySectionSchema),
     metrics: z.array(MetricSchema),
     experience_slug: z.string().nullable(),
   })
@@ -432,6 +457,8 @@ export const CountsSchema = z
   .strict();
 
 export type Metric = z.infer<typeof MetricSchema>;
+export type ProjectBodyBlock = z.infer<typeof ProjectBodyBlockSchema>;
+export type ProjectBodySection = z.infer<typeof ProjectBodySectionSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
 export type Experience = z.infer<typeof ExperienceSchema>;
 export type Hackathon = z.infer<typeof HackathonSchema>;

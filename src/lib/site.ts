@@ -62,6 +62,31 @@ export const SiteSchema = z.object({
     caption: prose(),
     alt: prose(),
   }).strict(),
+  work: z.object({
+    title: prose(),
+    index_label: prose(),
+    record_label: prose(),
+    records: prose(),
+    figure: z.literal('Fig. 02'),
+    overview: prose(),
+    metadata: prose(),
+    dates: prose(),
+    context: prose(),
+    team_size: prose(),
+    event: prose(),
+    award: z.literal('Award'),
+    stack: prose(),
+    links: prose(),
+    repo: prose(),
+    live: prose(),
+    demo: prose(),
+    devpost: prose(),
+    results: prose(),
+    result_item: prose(),
+    result_value: prose(),
+    result_basis: prose(),
+    estimated_value: prose().refine(validValueTemplate, 'Use exactly one {value} placeholder.'),
+  }).strict(),
   statement: z.array(prose()).length(2),
   colophon: z.array(prose(true)).length(3),
   colophon_italic: prose(),
@@ -73,4 +98,9 @@ function validPaletteTemplate(value: string): boolean {
   return !value.includes('#') && (value.match(/\{stock\}/g) ?? []).length === 1 &&
     (value.match(/\{ink\}/g) ?? []).length === 1 &&
     !/[{}]/.test(value.replace('{stock}', '').replace('{ink}', ''));
+}
+
+function validValueTemplate(value: string): boolean {
+  return (value.match(/\{value\}/g) ?? []).length === 1 &&
+    !/[{}]/.test(value.replace('{value}', ''));
 }

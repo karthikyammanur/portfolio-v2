@@ -15,9 +15,8 @@ import { defineConfig, devices } from '@playwright/test';
  * preview, where /styleguide is a 404. Keeping the two directories apart is
  * what keeps the gate green.
  *
- * Not wired into `pnpm verify`. Both configs bind port 4321, so running the
- * screenshot pass concurrently with the e2e pass would collide. `pnpm shots` is
- * an authoring command, run deliberately.
+ * Not wired into `pnpm verify`. `pnpm shots` is an authoring command, run
+ * deliberately.
  */
 export default defineConfig({
   testDir: './tests/e2e-styleguide',
@@ -29,7 +28,7 @@ export default defineConfig({
   retries: process.env['CI'] !== undefined ? 2 : 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4321',
+    baseURL: 'http://localhost:4324',
     trace: 'on-first-retry',
     /*
      * These six images are the visual reference the rest of the build gets
@@ -73,13 +72,13 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm dev',
+    command: 'pnpm exec astro dev --port 4324',
     // Astro 7 automatically detaches when it detects a coding agent. This is
     // its child-process flag: keep this test-owned process in the foreground
     // so Playwright can wait for readiness and terminate it after the suite.
     env: { ASTRO_DEV_BACKGROUND: '1' },
-    url: 'http://localhost:4321',
-    reuseExistingServer: process.env['CI'] === undefined,
+    url: 'http://localhost:4324',
+    reuseExistingServer: false,
     // A cold Astro dev start plus the first compile of the largest page in the
     // repo is slower than Playwright's 60s default on a cold node_modules.
     timeout: 180_000,

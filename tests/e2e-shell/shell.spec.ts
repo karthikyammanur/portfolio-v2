@@ -13,7 +13,7 @@ const SHELL_DIST = '.astro/shell-dist';
 const SCRIPT_SRC = /<script\b[^>]*\bsrc=/;
 const SCRIPT_BODY = /<script[^>]*>([\s\S]*?)<\/script>/g;
 
-async function open(page: Page, theme: 'light' | 'dark', path = '/work') {
+async function open(page: Page, theme: 'light' | 'dark', path = '/experience') {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
   await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
   await page.goto(path);

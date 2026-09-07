@@ -49,6 +49,8 @@ it('rejects hardcoded visible and accessible copy, including expression literals
 
 const components = readdirSync('src/components', { recursive: true })
   .filter((file) => String(file).endsWith('.astro')).map((file) => join('src/components', String(file)));
-it.each(['src/pages/index.astro', 'src/layouts/Base.astro', ...components])('%s contains no literal published template copy', (file) => {
+const pages = readdirSync('src/pages', { recursive: true })
+  .filter((file) => String(file).endsWith('.astro')).map((file) => join('src/pages', String(file)));
+it.each([...pages, 'src/layouts/Base.astro', ...components])('%s contains no literal published template copy', (file) => {
   expect(literalCopy(readFileSync(file, 'utf8')), file).toEqual([]);
 });

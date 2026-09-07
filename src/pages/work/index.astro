@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import Band from '../../components/primitives/Band.astro';
+import Container from '../../components/primitives/Container.astro';
+import ImagePlate from '../../components/primitives/ImagePlate.astro';
+import IndexRow from '../../components/primitives/IndexRow.astro';
+import Meta from '../../components/primitives/Meta.astro';
+import Rule from '../../components/primitives/Rule.astro';
+import SectionTitle from '../../components/primitives/SectionTitle.astro';
+import { site } from '../../lib/site.ts';
+import projects from '../../../content/projects.json';
+import gallery from '../../../content/gallery.json';
+
+const ordered = [...projects.projects].sort((a, b) =>
+  (b.date_start ?? '').localeCompare(a.date_start ?? '') || a.slug.localeCompare(b.slug),
+);
+const splitAt = Math.ceil(ordered.length / 2);
+const plate = gallery.images.find((image) => image.public_id === site.index_plate.public_id)!;
+const recordCount = `${ordered.length} ${site.work.records}`;
+---
+
+<Base title={site.work.title}>
+  <Band rhythm="loose" labelledBy="work-title">
+    <Container>
+      <Meta span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>
+        {recordCount}
+      </Meta>
+      <SectionTitle as="h1" id="work-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>
+        {site.work.title}
+      </SectionTitle>
+    </Container>
+  </Band>
+  <Rule />
+  <Band flush labelledBy="work-index-label">
+    <Container class="mb-5">
+      <Meta as="h2" id="work-index-label" span={{ base: [1, 4], wide: [1, 4] }}>
+        {site.work.index_label}
+      </Meta>
+      <Meta span={{ base: [4, 5], md: [8, 9], wide: [12, -1] }} align="end" tone="accent">
+        {String(ordered.length).padStart(2, '0')}
+      </Meta>
+    </Container>
+    <Rule />
+    {[
+      ordered.slice(0, splitAt), ordered.slice(splitAt),
+    ].map((rows, group) => (
+      <Fragment>
+        {group === 1 && <Fragment>
+          <ImagePlate
+            publicId={plate.public_id}
+            width={plate.width}
+            height={plate.height}
+            blur={plate.blur}
+            alt={site.index_plate.alt}
+            caption={`${site.work.figure} / ${site.index_plate.caption}`}
+          />
+          <Rule />
+        </Fragment>}
+        <Container as="ol" start={group === 0 ? 1 : splitAt + 1} class="gap-y-0!">
+          {rows.map((project, row) => {
+            const index = group === 0 ? row + 1 : splitAt + row + 1;
+            return <IndexRow
+              headingLevel="h3"
+              divided={row > 0}
+              index={String(index).padStart(2, '0')}
+              title={project.name}
+              description={project.tagline}
+              stack_primary={project.stack_primary}
+              award={project.award}
+              status={project.award === null ? project.status : null}
+              year={project.date_start?.slice(0, 4) ?? project.dates ?? ''}
+              href={`/work/${project.slug}`}
+            />;
+          })}
+        </Container>
+      </Fragment>
+    ))}
+  </Band>
+</Base>

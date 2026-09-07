@@ -1,0 +1,242 @@
+---
+import Base from '../../layouts/Base.astro';
+import Band from '../../components/primitives/Band.astro';
+import Body from '../../components/primitives/Body.astro';
+import Container from '../../components/primitives/Container.astro';
+import Control from '../../components/primitives/Control.astro';
+import Meta from '../../components/primitives/Meta.astro';
+import MetaGroup from '../../components/primitives/MetaGroup.astro';
+import RowTitle from '../../components/primitives/RowTitle.astro';
+import Rule from '../../components/primitives/Rule.astro';
+import SectionTitle from '../../components/primitives/SectionTitle.astro';
+import { site } from '../../lib/site.ts';
+import type { Project } from '../../../scripts/schema.ts';
+import projects from '../../../content/projects.json';
+
+interface Props {
+  readonly project: Project;
+  readonly recordIndex: number;
+}
+
+export function getStaticPaths() {
+  const ordered = [...projects.projects as Project[]].sort((a, b) =>
+    (b.date_start ?? '').localeCompare(a.date_start ?? '') || a.slug.localeCompare(b.slug),
+  );
+  return ordered.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, recordIndex: index + 1 },
+  }));
+}
+
+const { project, recordIndex } = Astro.props;
+const prosePlacement = { base: [1, -1], md: [3, -1], wide: [5, 12] } as const;
+const metadata = [
+  project.dates === null ? null : { label: site.work.dates, value: project.dates },
+  { label: site.work.context, value: project.context },
+  project.team_size === null ? null : {
+    label: site.work.team_size,
+    value: [String(project.team_size), project.team_size_note].filter(Boolean).join(' '),
+  },
+  project.event === null ? null : { label: site.work.event, value: project.event },
+  project.award === null ? null : { label: site.work.award, value: project.award },
+].filter((item): item is { label: string; value: string } => item !== null);
+const links = [
+  project.repo === null ? null : { label: site.work.repo, href: project.repo },
+  project.live_url === null ? null : { label: site.work.live, href: project.live_url },
+  project.demo_video === null ? null : { label: site.work.demo, href: project.demo_video },
+  project.devpost === null ? null : { label: site.work.devpost, href: project.devpost },
+].filter((link): link is { label: string; href: string } => link !== null);
+const resultValue = (value: string, tag: string) => tag.toLowerCase().startsWith('estimated')
+  ? site.work.estimated_value.replace('{value}', value)
+  : value;
+---
+
+<Base title={project.name}>
+  <Band rhythm="loose" labelledBy="record-title">
+    <Container>
+      <Meta span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>
+        {site.work.record_label} / {String(recordIndex).padStart(2, '0')}
+      </Meta>
+      <SectionTitle as="h1" id="record-title" span={{ base: [1, -1], md: [1, 8], wide: [1, 10] }}>
+        {project.name}
+      </SectionTitle>
+      <Container span={{ base: [2, -1], md: [5, -1], wide: [8, -1] }} class="mt-7">
+        <Body span={{ base: [1, -1] }}>{project.tagline}</Body>
+      </Container>
+    </Container>
+  </Band>
+  <Rule />
+
+  <Band labelledBy="record-metadata">
+    <Container>
+      <Meta as="h2" id="record-metadata" span={{ base: [1, 4], md: [1, 3], wide: [1, 4] }}>
+        {site.work.metadata}
+      </Meta>
+      <Container span={{ base: [1, -1], md: [3, -1], wide: [4, -1] }}>
+        {metadata.map((item) => <div class="metadata-item">
+          <MetaGroup label={item.label} lines={[item.value]} />
+        </div>)}
+      </Container>
+    </Container>
+  </Band>
+  <Rule />
+
+  <Band labelledBy="record-overview">
+    <Container>
+      <Meta as="h2" id="record-overview" span={{ base: [1, 4], md: [1, 3], wide: [1, 4] }}>
+        {site.work.overview}
+      </Meta>
+      <Body span={prosePlacement}>{project.overview}</Body>
+    </Container>
+  </Band>
+  <Rule />
+
+  {project.body_sections.map((section) => <Fragment>
+    <Band labelledBy={`section-${section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
+      <Container>
+        <SectionTitle
+          as="h2"
+          id={`section-${section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+          span={{ base: [1, -1], md: [1, 6], wide: [1, 5] }}
+        >
+          {section.heading}
+        </SectionTitle>
+        <Container span={prosePlacement} class="gap-y-5!">
+          {section.blocks.map((block) => block.kind === 'paragraph'
+            ? <Body span={{ base: [1, -1] }}>{block.text}</Body>
+            : block.kind === 'subheading'
+              ? <RowTitle as="h3" span={{ base: [1, -1] }}>{block.text}</RowTitle>
+              : block.ordered
+                ? <ol class="record-list">
+                    {block.items.map((item) => <li><Body as="div" measure={false}>{item}</Body></li>)}
+                  </ol>
+                : <ul class="record-list">
+                    {block.items.map((item) => <li><Body as="div" measure={false}>{item}</Body></li>)}
+                  </ul>)}
+        </Container>
+      </Container>
+    </Band>
+    <Rule />
+  </Fragment>)}
+
+  <Band labelledBy="record-stack">
+    <Container>
+      <Meta as="h2" id="record-stack" span={{ base: [1, 4], md: [1, 3], wide: [1, 4] }}>
+        {site.work.stack}
+      </Meta>
+      <Body span={prosePlacement}>{project.stack.join(' · ')}</Body>
+    </Container>
+  </Band>
+  <Rule />
+
+  {links.length > 0 && <Fragment>
+    <Band labelledBy="record-links">
+      <Container>
+        <Meta as="h2" id="record-links" span={{ base: [1, 4], md: [1, 3], wide: [1, 4] }}>
+          {site.work.links}
+        </Meta>
+        <div class="link-list">
+          {links.map((link) => <Control href={link.href} external>{link.label}</Control>)}
+        </div>
+      </Container>
+    </Band>
+    <Rule />
+  </Fragment>}
+
+  <Band labelledBy="record-results">
+    <Container>
+      <SectionTitle as="h2" id="record-results" span={{ base: [1, -1], md: [1, 5], wide: [1, 5] }}>
+        {site.work.results}
+      </SectionTitle>
+      <Container span={prosePlacement}>
+        <div class="results-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col"><Meta as="span">{site.work.result_item}</Meta></th>
+                <th scope="col"><Meta as="span">{site.work.result_value}</Meta></th>
+                <th scope="col"><Meta as="span">{site.work.result_basis}</Meta></th>
+              </tr>
+            </thead>
+            <tbody>
+              {project.metrics.map((metric) => <tr>
+                <td><Body as="div" measure={false}>{metric.item}</Body></td>
+                <td><Body as="div" measure={false}>{resultValue(metric.value, metric.tag)}</Body></td>
+                <td><Meta as="span" tone={metric.tag.toLowerCase().startsWith('estimated') ? 'accent' : 'default'}>{metric.tag}</Meta></td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+      </Container>
+    </Container>
+  </Band>
+</Base>
+
+<style>
+  .metadata-item {
+    grid-column: 1 / -1;
+  }
+
+  .link-list {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .record-list {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-inline-start: var(--space-5);
+    display: grid;
+    gap: var(--space-3);
+    @apply text-(--gray-700);
+  }
+
+  .results-table {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding-block: var(--space-3);
+    padding-inline: var(--space-2);
+    border-bottom: 1px solid var(--gray-300);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-inline-start: 0;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-inline-end: 0;
+  }
+
+  @media (width >= 768px) {
+    .metadata-item {
+      grid-column: span 4;
+    }
+
+    .link-list {
+      grid-column: 3 / -1;
+    }
+  }
+
+  @media (width >= 1200px) {
+    .link-list {
+      grid-column: 5 / 12;
+    }
+  }
+</style>

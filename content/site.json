@@ -37,6 +37,31 @@
     "caption": "Birds beneath an overcast sky",
     "alt": "Birds in flight beneath layered clouds."
   },
+  "work": {
+    "title": "Work",
+    "index_label": "Project index",
+    "record_label": "Project record",
+    "records": "records",
+    "figure": "Fig. 02",
+    "overview": "Overview",
+    "metadata": "Project metadata",
+    "dates": "Dates",
+    "context": "Context",
+    "team_size": "Team size",
+    "event": "Event",
+    "award": "Award",
+    "stack": "Full stack",
+    "links": "Links",
+    "repo": "Repository",
+    "live": "Live site",
+    "demo": "Demo video",
+    "devpost": "Devpost",
+    "results": "Results",
+    "result_item": "Item",
+    "result_value": "Value",
+    "result_basis": "Basis",
+    "estimated_value": "Approximately {value}"
+  },
   "statement": [
     "An application is a system around a model: the data it receives, the tools it can reach, and the interface people use to make sense of its output.",
     "The work below is organized as an index. Each record keeps its implementation, results, and limits together, with claims tied to the evidence behind them."

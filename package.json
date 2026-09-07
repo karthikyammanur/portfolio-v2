@@ -23,7 +23,7 @@
     "build:shell": "astro build --config astro.shell.config.mjs",
     "test:shell": "playwright test --config playwright.shell.config.ts",
     "check:serif": "node scripts/check-serif.ts",
-    "shots": "pnpm build && playwright test tests/e2e/home.spec.ts --workers=1 && playwright test --config playwright.styleguide.config.ts",
+    "shots": "pnpm build && playwright test tests/e2e/home.spec.ts tests/e2e/work.spec.ts --workers=1 && playwright test --config playwright.styleguide.config.ts",
     "budget": "node scripts/budget.ts",
     "lh": "node scripts/lighthouse.ts",
     "verify": "pnpm extract && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm check:serif && pnpm test:e2e && pnpm test:shell && pnpm budget"

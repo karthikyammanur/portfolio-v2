@@ -140,11 +140,6 @@
           "item": "Meals distributed",
           "value": "200+",
           "tag": "verified"
-        },
-        {
-          "item": "Dates",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ]
     },
@@ -188,16 +183,6 @@
           "item": "Failure modes catalogued",
           "value": "Hallucination, context loss, schema errors",
           "tag": "verified"
-        },
-        {
-          "item": "Measured accuracy figures",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Number of evals run / prompts designed",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ]
     },
@@ -234,21 +219,6 @@
           "item": "Labeled keypoint frames",
           "value": "200+",
           "tag": "verified"
-        },
-        {
-          "item": "Model accuracy achieved",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "Videos / sessions processed",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "GPU hardware",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ]
     },
@@ -349,16 +319,6 @@
           "item": "Traceability",
           "value": "Bounding-box / region level on the source page",
           "tag": "verified"
-        },
-        {
-          "item": "Balance sheet, cash flow, UCA accuracy",
-          "value": "98 of the 155 fields have no accuracy measurement anywhere in the repo",
-          "tag": "missing"
-        },
-        {
-          "item": "p50 / p95 latency, repeated trials, query-latency for vector search",
-          "value": "Not instrumented",
-          "tag": "missing"
         }
       ]
     },
@@ -418,11 +378,6 @@
           "item": "Duration",
           "value": "Sep 2021 – Aug 2023",
           "tag": "verified"
-        },
-        {
-          "item": "Currently operating",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ]
     },
@@ -463,16 +418,6 @@
           "item": "Graph features extracted",
           "value": "Node count, edge density, clustering coefficients",
           "tag": "verified"
-        },
-        {
-          "item": "Digitization method (manual, scripted, or CV-assisted)",
-          "value": "Not recorded",
-          "tag": "missing"
-        },
-        {
-          "item": "ANN training results",
-          "value": "Not recorded",
-          "tag": "missing"
         }
       ]
     }

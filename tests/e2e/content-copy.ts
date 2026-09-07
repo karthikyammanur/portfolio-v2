@@ -19,8 +19,17 @@ for (const file of readdirSync('content').filter((file) => file.endsWith('.json'
 // Formatting of content is allowed; no authored prose is introduced here.
 sources.push(normalize(site.hero.join(' ')), `${site.edition} / ${site.edition_date}`,
   `${site.index_labels.figure} / ${site.index_plate.caption}`,
+  `${projects.projects.length} ${site.work.records}`,
+  `${site.work.figure} / ${site.index_plate.caption}`,
   direction.currently_learning.map((entry) => `${entry.topic} / ${entry.status}`).join(' '),
-  ...projects.projects.map((project) => project.stack_primary.join(' · ')));
+  ...projects.projects.flatMap((project) => [
+    project.stack_primary.join(' · '),
+    project.stack.join(' · '),
+    [String(project.team_size), project.team_size_note].filter((part) => part !== null).join(' '),
+    ...project.metrics.filter((metric) => metric.tag.toLowerCase().startsWith('estimated'))
+      .map((metric) => site.work.estimated_value.replace('{value}', metric.value)),
+  ]),
+  ...projects.projects.map((_, index) => `${site.work.record_label} / ${String(index + 1).padStart(2, '0')}`));
 const tokens = readColorTokens();
 const stock = tokens.find((token) => token.name === 'paper')!;
 const ink = tokens.find((token) => token.name === 'ink')!;

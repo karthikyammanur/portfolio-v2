@@ -12,11 +12,13 @@ const title = navigation.find((item) => item.href === currentNavigation(Astro.ur
 ---
 
 <Base title={`${title} / shell fixture`}>
-  <Band>
-    <Container>
-      <SectionTitle as="h1" span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}>{title}</SectionTitle>
-      {site.statement.map((paragraph) => <Body span={{ base: [1, 4], md: [3, 9], wide: [6, 12] }}>{paragraph}</Body>)}
-      <EditorialSerif text={site.hero_subline} span={{ base: [1, 4], md: [3, 9], wide: [8, -1] }} />
-    </Container>
-  </Band>
+  <div data-shell-fixture>
+    <Band>
+      <Container>
+        <SectionTitle as="h1" span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}>{title}</SectionTitle>
+        {site.statement.map((paragraph) => <Body span={{ base: [1, 4], md: [3, 9], wide: [6, 12] }}>{paragraph}</Body>)}
+        <EditorialSerif text={site.hero_subline} span={{ base: [1, 4], md: [3, 9], wide: [8, -1] }} />
+      </Container>
+    </Band>
+  </div>
 </Base>

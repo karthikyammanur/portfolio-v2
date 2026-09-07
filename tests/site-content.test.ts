@@ -43,6 +43,16 @@ it('validates shell copy and requires both palette placeholders without hardcode
   expect(SiteSchema.safeParse({ ...site, shell: { ...site.shell, extra: 'Unrecognized copy' } }).success).toBe(false);
 });
 
+it('requires the work record labels and the one estimated-value placeholder', () => {
+  for (const estimated_value of ['Approximately value', '{value} and {value}', '{unknown}', '']) {
+    expect(SiteSchema.safeParse({
+      ...site,
+      work: { ...site.work, estimated_value },
+    }).success).toBe(false);
+  }
+  expect(SiteSchema.safeParse({ ...site, work: { ...site.work, links: undefined } }).success).toBe(false);
+});
+
 it.each([
   ['/work', '/work'], ['/work/', '/work'], ['/work/pondr', '/work'],
   ['/experience/', '/experience'], ['/hackathons', '/hackathons'], ['/archive', '/archive'],

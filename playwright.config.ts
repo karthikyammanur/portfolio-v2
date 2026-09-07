@@ -1,17 +1,20 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Screenshot and end-to-end harness. No specs yet -- the pages they would
- * cover do not exist. Wired now so later tasks add a file, not a toolchain.
+ * Screenshot and end-to-end harness. Keep one worker: the full-page capture
+ * matrix can otherwise overwhelm Astro preview on Windows. A dedicated port
+ * and owned server also prevent another worktree's dev process from satisfying
+ * Playwright's readiness check with the wrong site.
  */
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
+  workers: 1,
   forbidOnly: Boolean(process.env['CI']),
   retries: process.env['CI'] !== undefined ? 2 : 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4321',
+    baseURL: 'http://localhost:4323',
     trace: 'on-first-retry',
   },
   projects: [
@@ -20,8 +23,9 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    command: 'pnpm preview',
-    url: 'http://localhost:4321',
-    reuseExistingServer: process.env['CI'] === undefined,
+    command: 'pnpm exec astro preview --port 4323',
+    url: 'http://localhost:4323',
+    reuseExistingServer: false,
+    timeout: 120_000,
   },
 });

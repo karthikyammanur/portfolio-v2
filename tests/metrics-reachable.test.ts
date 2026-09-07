@@ -18,12 +18,11 @@
  * markdown to compare it against. This check needs both sides, so it runs on
  * the authoring machine.
  *
- * DELIBERATELY NOT AN EXACT ROW COUNT. [unverified] rows are dropped at
- * extraction and never reach the JSON, so a note's table row count and its
- * emitted metric count legally differ. Asserting equality would be wrong, and
- * worse, the tempting way to make it pass would be to weaken the [unverified]
- * drop -- which is the one thing that must never happen. So: non-empty implies
- * non-empty, nothing stronger.
+ * DELIBERATELY NOT AN EXACT ROW COUNT. [unverified] and [missing] rows are
+ * dropped at extraction and never reach the JSON, so a note's table row count
+ * and its emitted metric count legally differ. Asserting equality would be
+ * wrong. So: a source table with at least one publishable row implies a
+ * non-empty result, nothing stronger.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -118,22 +117,18 @@ describe.skipIf(!hasVault)('metrics are reachable', () => {
     ).toEqual([]);
   });
 
-  it('emits no metrics for a note that has no metrics table', () => {
-    // projects/CT Scan Reconstruction.md is the standing counter-example: it HAS
-    // a "## Results and metrics" heading, writes prose beneath it, and has no
-    // metrics table anywhere. Its other tables are different shapes and are not
-    // metrics. It yields [] under any matching strategy, and that is correct --
-    // the fix would be to author a table in the vault, not to loosen extraction.
+  it('converts a verified project-specific results table to public result rows', () => {
+    // CT records Method / RMSE / Behavior rather than Item / Value / Tag, then
+    // marks all of those rows verified in the Results and metrics prose. The
+    // record page still needs a results table, so the extractor preserves that
+    // explicit confidence statement while converting the source table shape.
     const projects = load('projects.json', 'projects');
     const ct = projects.find((project) => project.slug === 'ct-scan-reconstruction');
 
     expect(ct, 'ct-scan-reconstruction is missing from projects.json').toBeDefined();
-    expect(
-      ct?.metrics,
-      'CT Scan Reconstruction has no metrics table in the vault, so it must emit none. If ' +
-        'this is now non-empty, either a table was authored in the note (fine -- update ' +
-        'this test) or extraction started picking up a table of a different shape (not ' +
-        'fine -- its Method/RMSE/Behavior table is results prose, not metrics).',
-    ).toEqual([]);
+    expect(ct?.metrics).toHaveLength(3);
+    expect(ct?.metrics).toEqual(expect.arrayContaining([
+      expect.objectContaining({ item: 'ART', tag: 'verified' }),
+    ]));
   });
 });
