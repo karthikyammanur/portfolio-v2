@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArchiveGrid, { type ArchiveEntry } from '../../components/ArchiveGrid.astro';
+import Band from '../../components/primitives/Band.astro';
+import Container from '../../components/primitives/Container.astro';
+import Meta from '../../components/primitives/Meta.astro';
+import SectionTitle from '../../components/primitives/SectionTitle.astro';
+import gallery from '../../../content/gallery.json';
+import { site } from '../../lib/site.ts';
+import { groupGallery, locationCount } from '../../lib/gallery.ts';
+
+const locations = groupGallery(gallery.images);
+const entries: ArchiveEntry[] = locations.map((location) => ({
+  image: location.representative,
+  caption: locationCount(site.archive.location_count, location),
+  href: `/archive/${location.slug}`,
+}));
+---
+
+<Base title={site.shell.navigation.archive} archive>
+  <Band rhythm="tight" labelledBy="archive-title">
+    <Container>
+      <SectionTitle as="h1" id="archive-title" span={{ base: [1, 4], md: [1, 6], wide: [1, 8] }}>
+        {site.shell.navigation.archive}
+      </SectionTitle>
+      <Meta as="div" align="end" span={{ base: [4, 5], md: [8, 9], wide: [12, -1] }}>
+        {String(gallery.images.length).padStart(3, '0')}
+      </Meta>
+      <ArchiveGrid entries={entries} as="nav" ariaLabel={site.archive.location_navigation} />
+    </Container>
+  </Band>
+</Base>

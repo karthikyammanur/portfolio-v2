@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import ArchiveGrid, { type ArchiveEntry } from '../components/ArchiveGrid.astro';
+import Band from '../components/primitives/Band.astro';
+import Container from '../components/primitives/Container.astro';
+import Meta from '../components/primitives/Meta.astro';
+import SectionTitle from '../components/primitives/SectionTitle.astro';
+import gallery from '../../content/gallery.json';
+import { site } from '../lib/site.ts';
+import { imageCaption } from '../lib/gallery.ts';
+
+const entries: ArchiveEntry[] = gallery.images.map((image) => ({
+  image,
+  caption: imageCaption(site.archive.image_caption, image, site.archive.date_unknown),
+  href: `/archive/${image.location}`,
+}));
+---
+
+<Base title={site.shell.navigation.archive}>
+  <div data-archive-stress>
+    <Band rhythm="tight" labelledBy="archive-stress-title" class="archive-stress">
+      <Container>
+        <SectionTitle as="h1" id="archive-stress-title" span={{ base: [1, 4], md: [1, 6], wide: [1, 8] }}>
+          {site.shell.navigation.archive}
+        </SectionTitle>
+        <Meta as="div" align="end" span={{ base: [4, 5], md: [8, 9], wide: [12, -1] }}>
+          {String(gallery.images.length).padStart(3, '0')}
+        </Meta>
+        <ArchiveGrid entries={entries} />
+      </Container>
+    </Band>
+  </div>
+</Base>

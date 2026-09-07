@@ -1,0 +1,137 @@
+---
+import Control from './primitives/Control.astro';
+import Meta from './primitives/Meta.astro';
+import { site } from '../lib/site.ts';
+---
+
+<dialog class="archive-lightbox" aria-labelledby="archive-lightbox-caption" data-archive-dialog>
+  <div class="archive-lightbox-record">
+  <div class="archive-lightbox-media" data-archive-dialog-media></div>
+  <div class="archive-lightbox-bar">
+    <div id="archive-lightbox-caption"><Meta as="p" class="archive-lightbox-caption"></Meta></div>
+    <div class="archive-lightbox-controls">
+      <Control type="button" bordered class="archive-lightbox-previous">{site.archive.previous}</Control>
+      <Control type="button" bordered class="archive-lightbox-next">{site.archive.next}</Control>
+      <form method="dialog">
+        <Control type="submit" bordered>{site.archive.close}</Control>
+      </form>
+    </div>
+  </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-archive-dialog]');
+  const media = dialog?.querySelector<HTMLElement>('[data-archive-dialog-media]');
+  const caption = dialog?.querySelector<HTMLElement>('.archive-lightbox-caption');
+  const previous = dialog?.querySelector<HTMLButtonElement>('.archive-lightbox-previous');
+  const next = dialog?.querySelector<HTMLButtonElement>('.archive-lightbox-next');
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-archive-tile] .archive-trigger')];
+
+  if (dialog && media && caption && previous && next && triggers.length > 0) {
+    let index = 0;
+    let opener: HTMLButtonElement | undefined;
+
+    const render = () => {
+      const trigger = triggers[index];
+      const picture = trigger?.querySelector('picture');
+      if (!trigger || !picture) return;
+      const clone = picture.cloneNode(true) as HTMLPictureElement;
+      for (const source of clone.querySelectorAll('source')) source.sizes = '100vw';
+      const image = clone.querySelector('img');
+      if (image) {
+        dialog.style.setProperty('--archive-dialog-ratio', String(image.width / image.height));
+        image.alt = trigger.getAttribute('aria-label') ?? '';
+        image.loading = 'eager';
+        image.decoding = 'sync';
+        image.fetchPriority = 'high';
+      }
+      media.replaceChildren(clone);
+      caption.textContent = trigger.getAttribute('aria-label') ?? '';
+    };
+
+    const move = (offset: number) => {
+      index = (index + offset + triggers.length) % triggers.length;
+      render();
+    };
+
+    triggers.forEach((trigger, triggerIndex) => {
+      trigger.addEventListener('click', () => {
+        index = triggerIndex;
+        opener = trigger;
+        render();
+        dialog.showModal();
+      });
+    });
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+  }
+</script>
+
+<style>
+  .archive-lightbox {
+    width: min(calc(100% - var(--space-6)), 1440px);
+    max-width: none;
+    max-height: calc(100% - var(--space-6));
+    margin: auto;
+    padding: var(--space-3);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+  }
+
+  .archive-lightbox::backdrop {
+    background: var(--ink);
+    opacity: 0.82;
+  }
+
+  .archive-lightbox-record {
+    width: min(100%, calc((100dvh - var(--space-10) - var(--space-8)) * var(--archive-dialog-ratio)));
+    margin-inline: auto;
+  }
+
+  .archive-lightbox-media,
+  .archive-lightbox-media :global(picture) {
+    display: grid;
+    place-items: center;
+  }
+
+  .archive-lightbox-media :global(img) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(100dvh - var(--space-10) - var(--space-8));
+    filter: none;
+  }
+
+  .archive-lightbox-bar {
+    display: grid;
+    gap: var(--space-3);
+    margin-block-start: var(--space-3);
+  }
+
+  :global(.archive-lightbox-caption) {
+    margin: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .archive-lightbox-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .archive-lightbox-controls form {
+    margin: 0;
+  }
+
+</style>

@@ -14,6 +14,7 @@ import { join, resolve, dirname, posix, sep } from 'node:path';
 
 const PER_PAGE_LIMIT = 15 * 1024;
 const SITE_LIMIT = 40 * 1024;
+const LIGHTBOX_LIMIT = 2 * 1024;
 
 const DIST = resolve(process.cwd(), 'dist');
 
@@ -93,7 +94,14 @@ const pages = allFiles.filter((f) => f.endsWith('.html'));
 
 const siteAssets = new Set<string>();
 const siteInline = new Set<string>();
-const rows: { page: string; bytes: number; assets: number; inline: number }[] = [];
+const rows: {
+  page: string;
+  bytes: number;
+  assets: number;
+  inline: number;
+  assetFiles: Set<string>;
+  inlineBodies: string[];
+}[] = [];
 
 for (const page of pages) {
   const html = readFileSync(page, 'utf8');
@@ -127,7 +135,8 @@ for (const page of pages) {
   pageBytes += inlineGz;
 
   const route = posix.normalize(page.slice(DIST.length).split(sep).join('/'));
-  rows.push({ page: route, bytes: pageBytes, assets: seen.size, inline: inlineGz });
+  rows.push({ page: route, bytes: pageBytes, assets: seen.size, inline: inlineGz,
+    assetFiles: seen, inlineBodies });
 }
 
 function collectInline(html: string): string[] {
@@ -163,6 +172,21 @@ console.log('---------------------------------------------');
 console.log(`  Pages:       ${rows.length}`);
 console.log(`  Per page:    ${kb(PER_PAGE_LIMIT)} limit`);
 console.log(`  Site total:  ${kb(siteBytes)} / ${kb(SITE_LIMIT)} limit  (${siteAssets.size} unique asset(s) + ${siteInline.size} unique inline script(s))`);
+const archiveIndex = rows.find((row) => row.page === '/archive/index.html');
+const archiveLocation = rows.find((row) => row.page === '/archive/dallas/index.html');
+let lightboxBytes: number | undefined;
+if (archiveIndex !== undefined && archiveLocation !== undefined) {
+  lightboxBytes = 0;
+  for (const asset of archiveLocation.assetFiles) {
+    if (!archiveIndex.assetFiles.has(asset)) lightboxBytes += gzipLen(readFileSync(asset));
+  }
+  const indexInline = new Set(archiveIndex.inlineBodies);
+  const locationInline = archiveLocation.inlineBodies.filter((body) => !indexInline.has(body));
+  if (locationInline.length > 0) {
+    lightboxBytes += gzipLen(Buffer.from(locationInline.join(''), 'utf8'));
+  }
+  console.log(`  Lightbox:    ${kb(lightboxBytes)} / ${kb(LIGHTBOX_LIMIT)} limit`);
+}
 console.log('');
 
 const overPages = rows.filter((r) => r.bytes > PER_PAGE_LIMIT);
@@ -178,6 +202,13 @@ for (const row of overPages) {
 if (siteBytes > SITE_LIMIT) {
   console.error(
     `budget: site total ${kb(siteBytes)} of gzipped client JS, over the ${kb(SITE_LIMIT)} limit by ${kb(siteBytes - SITE_LIMIT)}.`,
+  );
+  failed = true;
+}
+
+if (lightboxBytes !== undefined && lightboxBytes > LIGHTBOX_LIMIT) {
+  console.error(
+    `budget: archive lightbox ships ${kb(lightboxBytes)} of gzipped client JS, over the ${kb(LIGHTBOX_LIMIT)} limit by ${kb(lightboxBytes - LIGHTBOX_LIMIT)}.`,
   );
   failed = true;
 }

@@ -1,0 +1,35 @@
+---
+import Control from './primitives/Control.astro';
+import Meta from './primitives/Meta.astro';
+import type { ArchiveLocation } from '../lib/gallery.ts';
+
+interface Props {
+  readonly locations: readonly ArchiveLocation[];
+  readonly currentSlug?: string;
+  readonly label: string;
+}
+
+const { locations, currentSlug, label }: Props = Astro.props;
+---
+
+<nav class="archive-location-nav" aria-label={label}>
+  <Meta as="div">
+    {
+      locations.map((location, index) => (
+        <Fragment>
+          {index > 0 && <Meta> / </Meta>}
+          <Control href={`/archive/${location.slug}`} current={location.slug === currentSlug}>
+            {location.label}
+          </Control>
+        </Fragment>
+      ))
+    }
+  </Meta>
+</nav>
+
+<style>
+  .archive-location-nav {
+    grid-column: 1 / -1;
+    margin-block-start: var(--space-5);
+  }
+</style>

@@ -4,7 +4,9 @@ import { expect, type Page } from '@playwright/test';
 import site from '../../content/site.json' with { type: 'json' };
 import projects from '../../content/projects.json' with { type: 'json' };
 import direction from '../../content/direction.json' with { type: 'json' };
+import gallery from '../../content/gallery.json' with { type: 'json' };
 import { readColorTokens } from '../../src/lib/tokens.ts';
+import { groupGallery, imageCaption, locationCount } from '../../src/lib/gallery.ts';
 
 const normalize = (text: string) => text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 const sources: string[] = [];
@@ -21,6 +23,12 @@ sources.push(normalize(site.hero.join(' ')), `${site.edition} / ${site.edition_d
   `${site.index_labels.figure} / ${site.index_plate.caption}`,
   direction.currently_learning.map((entry) => `${entry.topic} / ${entry.status}`).join(' '),
   ...projects.projects.map((project) => project.stack_primary.join(' · ')));
+for (const location of groupGallery(gallery.images)) {
+  sources.push(location.label, locationCount(site.archive.location_count, location),
+    `${location.label} / ${site.shell.navigation.archive}`);
+}
+sources.push(...gallery.images.map((image) =>
+  imageCaption(site.archive.image_caption, image, site.archive.date_unknown)));
 const tokens = readColorTokens();
 const stock = tokens.find((token) => token.name === 'paper')!;
 const ink = tokens.find((token) => token.name === 'ink')!;

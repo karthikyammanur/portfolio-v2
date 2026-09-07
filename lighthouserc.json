@@ -3,6 +3,11 @@
     "collect": {
       "staticDistDir": "./dist",
       "numberOfRuns": 3,
+      "url": [
+        "http://localhost/index.html",
+        "http://localhost/archive/index.html",
+        "http://localhost/archive/dallas/index.html"
+      ],
       "settings": {
         "formFactor": "mobile",
         "throttlingMethod": "simulate",
@@ -16,6 +21,7 @@
       }
     },
     "assert": {
+      "aggregationMethod": "pessimistic",
       "assertions": {
         "categories:performance": ["error", { "minScore": 0.98 }],
         "categories:accessibility": ["error", { "minScore": 1 }],

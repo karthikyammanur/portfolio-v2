@@ -182,11 +182,7 @@ const note = notes[0];
 
   /* 4 columns. Number and year share row 1; title, description and details
    * each take their own. */
-  .row > :global(.container) > :global(*:nth-child(1)) {
-    grid-row: 1;
-  }
-
-  .row > :global(.container) > :global(*:nth-child(5)) {
+  .row > :global(.container) > :global(:is(*:nth-child(1), *:nth-child(5))) {
     grid-row: 1;
   }
 

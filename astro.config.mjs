@@ -35,6 +35,10 @@ function styleguideRoute() {
           pattern: '/styleguide',
           entrypoint: './src/pages-dev/styleguide.astro',
         });
+        injectRoute({
+          pattern: '/archive-stress',
+          entrypoint: './src/pages-dev/archive-stress.astro',
+        });
       },
     },
   };
@@ -51,6 +55,9 @@ export default defineConfig({
   output: 'static',
   adapter: vercel(),
   integrations: [styleguideRoute()],
+  redirects: {
+    '/classified': { status: 301, destination: '/archive' },
+  },
 
   /*
    * The dev toolbar is off because it contaminates the styleguide captures.

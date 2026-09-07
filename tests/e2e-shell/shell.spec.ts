@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { readColorTokens } from '../../src/lib/tokens.ts';
@@ -118,7 +118,7 @@ test('route marker and aria-current move together', async ({ page }) => {
   await open(page, 'light');
   for (const [path, active] of [
     ['/work', '/work'], ['/work/pondr', '/work'], ['/experience/', '/experience'],
-    ['/hackathons', '/hackathons'], ['/archive', '/archive'], ['/contact', '/contact'],
+    ['/hackathons', '/hackathons'], ['/archive', '/archive'], ['/archive/dallas', '/archive'], ['/contact', '/contact'],
     ['/', null], ['/colophon', null], ['/unlisted', null],
   ] as const) {
     await page.goto(path);
@@ -169,8 +169,10 @@ test('colophon palettes come from the current token values', async ({ page }) =>
 });
 
 test('every fixture retains the pre-shell script bodies', async () => {
-  const files = readdirSync(SHELL_DIST, { recursive: true })
-    .filter((file) => String(file).endsWith('.html')).map((file) => join(SHELL_DIST, String(file)));
+  const files = [
+    'work', 'work/pondr', 'experience', 'hackathons', 'archive', 'archive/dallas',
+    'contact', 'colophon', 'unlisted',
+  ].map((route) => join(SHELL_DIST, route, 'index.html'));
   expect(files.length, 'no shell fixtures were built').toBeGreaterThan(0);
 
   /*

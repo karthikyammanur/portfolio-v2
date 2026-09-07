@@ -32,10 +32,9 @@ const style = gridStyle(span);
 
 <style>
   .body {
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    letter-spacing: var(--tracking-body);
-    font-weight: var(--weight-body);
+    /* Base establishes this same four-token body setting on <body>. Inheriting
+     * it here keeps the primitive exact without emitting a second copy of the
+     * page-wide declaration into every route-specific stylesheet. */
     margin: 0;
     /* --gray-700 measures 10.16 on paper and 11.41 on plate, both well past AA.
      * Set through the utility for the same gate reason as Meta. */
