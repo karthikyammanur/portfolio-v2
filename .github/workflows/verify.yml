@@ -50,6 +50,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # scripts/lighthouse.ts drives Playwright's chromium itself, and this is a
+      # separate job from verify with its own empty browser cache. Without this
+      # step the audit dies on a missing executable before it collects anything.
+      - run: pnpm exec playwright install --with-deps chromium
+
       - run: pnpm build
 
       # Assertions are off while the site is a scaffold: an empty page would
