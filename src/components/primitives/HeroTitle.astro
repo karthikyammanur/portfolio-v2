@@ -1,0 +1,66 @@
+---
+import { gridStyle, type Span } from './grid.ts';
+
+interface Props {
+  readonly lines: readonly string[];
+  readonly span?: Span;
+}
+const { lines, span }: Props = Astro.props;
+if (lines.length !== 3 || lines.some((line) => !line.trim() || /[\r\n]/.test(line))) {
+  throw new Error('<HeroTitle>: requires exactly three nonempty plain-text lines.');
+}
+if (Astro.slots.has('default')) throw new Error('<HeroTitle>: use lines, not arbitrary markup.');
+const sentence = lines.map((line) => line.trim()).join(' ');
+const display = lines.map((line) => line.trim()).join('\n');
+---
+
+<h1 data-hero-title data-hover-aberration aria-label={sentence} class:list={['hero-title', { placed: span !== undefined }]} style={gridStyle(span)}>
+  {/* Hide the whole visual layer, including generated copies, from accessibility APIs. */}
+  <span aria-hidden="true" data-text={display}>{display}</span>
+</h1>
+
+<style>
+  .hero-title {
+    margin: 0;
+    min-width: 0;
+    font-size: var(--text-hero);
+    line-height: var(--leading-hero);
+    letter-spacing: var(--tracking-hero);
+    font-weight: var(--weight-display);
+    color: var(--ink);
+  }
+  .hero-title > span {
+    display: block;
+    position: relative;
+    white-space: pre-line;
+  }
+  .hero-title > span::before,
+  .hero-title > span::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .hero-title > span::before {
+    color: var(--artifact-b);
+    clip-path: inset(0 0 50% 0);
+  }
+  .hero-title > span::after {
+    color: var(--artifact-a);
+    clip-path: inset(50% 0 0 0);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hero-title > span::before,
+    .hero-title > span::after { transition: opacity 120ms linear, transform 120ms linear; }
+    .hero-title:hover > span::before { opacity: 1; transform: translateX(-1px); }
+    .hero-title:hover > span::after { opacity: 1; transform: translateX(1px); }
+  }
+  .placed { grid-column: var(--cs) / var(--ce); }
+  @media (width >= 768px) {
+    .placed { grid-column: var(--cs-md) / var(--ce-md); }
+  }
+  @media (width >= 1200px) {
+    .placed { grid-column: var(--cs-wide) / var(--ce-wide); }
+  }
+</style>

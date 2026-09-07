@@ -16,12 +16,9 @@
  * the page back into src/pages/, drops the command guard, or renames things
  * such that the injection starts applying to builds.
  *
- * ORDERING CAVEAT. `pnpm verify` runs `test` BEFORE `build`, so a local run
- * inspects whatever dist/ was left by the previous build -- possibly stale,
- * possibly absent. That is why a missing dist/ SKIPS locally but FAILS under
- * CI, where the build always precedes the assertion. Do not "fix" the skip by
- * making it pass unconditionally; the skip is what keeps a cold clone honest
- * about having proved nothing.
+ * `pnpm verify` builds BEFORE testing, so this gate inspects fresh output in
+ * both local and CI runs. A standalone `pnpm test` may have no dist/ locally;
+ * that case warns instead of pretending it inspected a rendered artifact.
  */
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -99,7 +96,7 @@ describe('the styleguide is absent from the production build', () => {
             'before `pnpm test`, or this assertion proves nothing.',
         );
       }
-      // Locally, `verify` runs test before build, so a cold clone has no dist/.
+      // A standalone local test run may precede the first build.
       // Say so out loud instead of reporting a pass.
       console.warn(
         'styleguide-excluded: dist/ not found, skipping. Run `pnpm build` first for a real check.',

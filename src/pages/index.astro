@@ -2,15 +2,80 @@
 import Base from '../layouts/Base.astro';
 import Band from '../components/primitives/Band.astro';
 import Container from '../components/primitives/Container.astro';
+import HeroTitle from '../components/primitives/HeroTitle.astro';
+import { site } from '../lib/site.ts';
+import profile from '../../content/profile.json';
+import projects from '../../content/projects.json';
+import direction from '../../content/direction.json';
+import gallery from '../../content/gallery.json';
+import EditorialSerif from '../components/primitives/EditorialSerif.astro';
+import Meta from '../components/primitives/Meta.astro';
+import Body from '../components/primitives/Body.astro';
 import Rule from '../components/primitives/Rule.astro';
-import ExposureControl from '../components/ExposureControl.astro';
+import IndexRow from '../components/primitives/IndexRow.astro';
+import ImagePlate from '../components/primitives/ImagePlate.astro';
+
+const selected = projects.projects.filter((project) => project.index_order !== null)
+  .sort((a, b) => a.index_order! - b.index_order!);
+const plate = gallery.images.find((image) => image.public_id === site.index_plate.public_id)!;
+// Remove source emphasis delimiters, not its words or confidence language.
+const core = direction.core.split('\n\n')[0]!.replace(/\*\*/g, '');
+const learning = direction.currently_learning.map((entry) => `${entry.topic} / ${entry.status}`).join(' ');
+const prosePlacement = { base: [1, 4], md: [3, 8], wide: [6, 12] } as const;
 ---
 
-<Base title="Exposure control">
-  <Band as="header" rhythm="tight">
+<Base title={profile.display_name}>
+  <Band rhythm="loose">
     <Container>
-      <ExposureControl span={{ base: [1, 5], md: [5, 9], wide: [8, -1] }} />
+      <HeroTitle lines={site.hero} span={{ base: [1, 5], md: [1, 9], wide: [1, 10] }} />
+      <Container span={{ base: [2, 5], md: [5, 9], wide: [8, -1] }} class="mt-9">
+        <EditorialSerif text={site.hero_subline} span={{ base: [1, -1] }} />
+      </Container>
     </Container>
   </Band>
-  <Rule signature />
+  <Rule />
+  <Band>
+    <Container>
+      <Meta span={{ base: [1, 4], md: [1, 3], wide: [1, 4] }}>{site.index_labels.statement}</Meta>
+      <Container span={prosePlacement} class="gap-y-5!">
+        {site.statement.map((paragraph) => <Body span={{ base: [1, -1] }}>{paragraph}</Body>)}
+      </Container>
+    </Container>
+  </Band>
+  <Rule />
+  <Band flush>
+    <Container class="mb-5">
+      <Meta span={{ base: [1, 4], wide: [1, 4] }}>{site.index_labels.selected_work}</Meta>
+      <Meta span={{ base: [4, 5], md: [8, 9], wide: [12, -1] }} align="end" tone="accent">{String(selected.length).padStart(2, '0')}</Meta>
+    </Container>
+    <Rule />
+    {[
+      selected.slice(0, 3), selected.slice(3),
+    ].map((rows, group) => (
+      <Fragment>
+        {group === 1 && <Fragment>
+          <ImagePlate publicId={plate.public_id} width={plate.width} height={plate.height} blur={plate.blur}
+            alt={site.index_plate.alt} caption={`${site.index_labels.figure} / ${site.index_plate.caption}`} />
+          <Rule />
+        </Fragment>}
+        <Container as="ol" start={rows[0]!.index_order!} class="gap-y-0!">
+          {rows.map((project, i) => <IndexRow headingLevel="h2" divided={i > 0}
+            index={String(project.index_order).padStart(2, '0')} title={project.name}
+            description={project.tagline} stack_primary={project.stack_primary} award={project.award}
+            status={project.award === null ? project.status : null}
+            year={project.date_start?.slice(0, 4) ?? project.dates ?? ''} href={`/work/${project.slug}`} />)}
+        </Container>
+      </Fragment>
+    ))}
+  </Band>
+  <Rule />
+  <Band>
+    <Container>
+      <Meta span={{ base: [1, 4], md: [1, 3], wide: [1, 4] }}>{site.index_labels.current}</Meta>
+      <Container span={prosePlacement} class="gap-y-5!">
+        <Body span={{ base: [1, -1] }}>{core}</Body>
+        <Body span={{ base: [1, -1] }}>{learning}</Body>
+      </Container>
+    </Container>
+  </Band>
 </Base>

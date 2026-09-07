@@ -74,6 +74,10 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm dev',
+    // Astro 7 automatically detaches when it detects a coding agent. This is
+    // its child-process flag: keep this test-owned process in the foreground
+    // so Playwright can wait for readiness and terminate it after the suite.
+    env: { ASTRO_DEV_BACKGROUND: '1' },
     url: 'http://localhost:4321',
     reuseExistingServer: process.env['CI'] === undefined,
     // A cold Astro dev start plus the first compile of the largest page in the

@@ -1,0 +1,49 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, type Page } from '@playwright/test';
+import site from '../../content/site.json' with { type: 'json' };
+import projects from '../../content/projects.json' with { type: 'json' };
+import direction from '../../content/direction.json' with { type: 'json' };
+import { readColorTokens } from '../../src/lib/tokens.ts';
+
+const normalize = (text: string) => text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+const sources: string[] = [];
+function strings(value: unknown): void {
+  if (typeof value === 'string') sources.push(normalize(value));
+  else if (Array.isArray(value)) value.forEach(strings);
+  else if (value !== null && typeof value === 'object') Object.values(value).forEach(strings);
+}
+for (const file of readdirSync('content').filter((file) => file.endsWith('.json'))) {
+  strings(JSON.parse(readFileSync(join('content', file), 'utf8')));
+}
+// Formatting of content is allowed; no authored prose is introduced here.
+sources.push(normalize(site.hero.join(' ')), `${site.edition} / ${site.edition_date}`,
+  `${site.index_labels.figure} / ${site.index_plate.caption}`,
+  direction.currently_learning.map((entry) => `${entry.topic} / ${entry.status}`).join(' '),
+  ...projects.projects.map((project) => project.stack_primary.join(' · ')));
+const tokens = readColorTokens();
+const stock = tokens.find((token) => token.name === 'paper')!;
+const ink = tokens.find((token) => token.name === 'ink')!;
+for (const register of ['paper', 'plate'] as const) {
+  sources.push(site.shell.palettes[register].replace('{stock}', stock[register].hex).replace('{ink}', ink[register].hex));
+}
+
+export async function expectJsonCopy(page: Page): Promise<void> {
+  const published = await page.evaluate(() => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const text: string[] = [document.title];
+    while (walker.nextNode()) {
+      if (!walker.currentNode.parentElement?.closest('script,style')) text.push(walker.currentNode.textContent ?? '');
+    }
+    for (const element of document.querySelectorAll('[aria-label],[alt],[title]')) {
+      for (const attribute of ['aria-label', 'alt', 'title']) {
+        const value = element.getAttribute(attribute);
+        if (value !== null) text.push(value);
+      }
+    }
+    return text;
+  });
+  const unknown = published.map(normalize).filter((text) => /[a-z]/i.test(text) &&
+    !sources.some((source) => source.includes(text)));
+  expect(unknown, 'Published copy without a JSON source or explicitly derived value').toEqual([]);
+}

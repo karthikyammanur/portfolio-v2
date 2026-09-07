@@ -92,6 +92,7 @@ const allFiles = walk(DIST);
 const pages = allFiles.filter((f) => f.endsWith('.html'));
 
 const siteAssets = new Set<string>();
+const siteInline = new Set<string>();
 const rows: { page: string; bytes: number; assets: number; inline: number }[] = [];
 
 for (const page of pages) {
@@ -117,8 +118,11 @@ for (const page of pages) {
     siteAssets.add(asset);
   }
 
-  // Inline scripts count against the page but are not a shared site asset.
-  const inlineSrc = collectInline(html);
+  // Inline code contributes to both budgets. Identical bodies shared by
+  // several pages count once in the site's unique-code total.
+  const inlineBodies = collectInline(html);
+  for (const body of inlineBodies) siteInline.add(body);
+  const inlineSrc = inlineBodies.join('');
   const inlineGz = inlineSrc.length > 0 ? gzipLen(Buffer.from(inlineSrc, 'utf8')) : 0;
   pageBytes += inlineGz;
 
@@ -126,8 +130,8 @@ for (const page of pages) {
   rows.push({ page: route, bytes: pageBytes, assets: seen.size, inline: inlineGz });
 }
 
-function collectInline(html: string): string {
-  let out = '';
+function collectInline(html: string): string[] {
+  const out: string[] = [];
   const re = /<script([^>]*)>([\s\S]*?)<\/script>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html)) !== null) {
@@ -135,13 +139,14 @@ function collectInline(html: string): string {
     const body = m[2] ?? '';
     if (/\ssrc=/i.test(attrs)) continue;
     if (/type=["'](?:application\/(?:ld\+)?json|importmap)["']/i.test(attrs)) continue;
-    out += body;
+    if (body.trim() !== '') out.push(body);
   }
   return out;
 }
 
 let siteBytes = 0;
 for (const asset of siteAssets) siteBytes += gzipLen(readFileSync(asset));
+if (siteInline.size > 0) siteBytes += gzipLen(Buffer.from([...siteInline].join(''), 'utf8'));
 
 rows.sort((a, b) => b.bytes - a.bytes);
 
@@ -157,7 +162,7 @@ for (const row of rows) {
 console.log('---------------------------------------------');
 console.log(`  Pages:       ${rows.length}`);
 console.log(`  Per page:    ${kb(PER_PAGE_LIMIT)} limit`);
-console.log(`  Site total:  ${kb(siteBytes)} / ${kb(SITE_LIMIT)} limit  (${siteAssets.size} unique asset(s))`);
+console.log(`  Site total:  ${kb(siteBytes)} / ${kb(SITE_LIMIT)} limit  (${siteAssets.size} unique asset(s) + ${siteInline.size} unique inline script(s))`);
 console.log('');
 
 const overPages = rows.filter((r) => r.bytes > PER_PAGE_LIMIT);

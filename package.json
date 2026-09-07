@@ -20,10 +20,13 @@
     "typecheck": "astro check",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "shots": "playwright test --config playwright.styleguide.config.ts",
+    "build:shell": "astro build --config astro.shell.config.mjs",
+    "test:shell": "playwright test --config playwright.shell.config.ts",
+    "check:serif": "node scripts/check-serif.ts",
+    "shots": "pnpm build && playwright test tests/e2e/home.spec.ts --workers=1 && playwright test --config playwright.styleguide.config.ts",
     "budget": "node scripts/budget.ts",
-    "lh": "lhci autorun",
-    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e && pnpm budget"
+    "lh": "node scripts/lighthouse.ts",
+    "verify": "pnpm extract && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm check:serif && pnpm test:e2e && pnpm test:shell && pnpm budget"
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.9",

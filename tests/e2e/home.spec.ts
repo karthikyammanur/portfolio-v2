@@ -1,0 +1,149 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import site from '../../content/site.json' with { type: 'json' };
+import projects from '../../content/projects.json' with { type: 'json' };
+import gallery from '../../content/gallery.json' with { type: 'json' };
+import { expectJsonCopy } from './content-copy.ts';
+
+const selected = projects.projects.filter((project) => project.index_order !== null).sort((a, b) => a.index_order! - b.index_order!);
+const sentence = site.hero.join(' ');
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`homepage ${theme}: composition, accessible name, image, CLS, axe, screenshot`, async ({ page }, info) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'no-preference' });
+    await page.addInitScript((value) => {
+      localStorage.setItem('theme', value);
+      Reflect.set(window, '__layoutShift', 0);
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          const shift = entry as PerformanceEntry & { hadRecentInput: boolean; value: number };
+          if (!shift.hadRecentInput) Reflect.set(window, '__layoutShift', Reflect.get(window, '__layoutShift') + shift.value);
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    }, theme);
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    await expectJsonCopy(page);
+    const hero = page.locator('h1');
+    await expect(hero).toHaveCount(1);
+    await expect(hero).toHaveAccessibleName(sentence);
+    expect(await hero.ariaSnapshot()).toBe(`- heading "${sentence}" [level=1]`);
+    await expect(hero.locator('[data-text]')).toHaveAttribute('data-text', site.hero.join('\n'));
+    const heroGeometry = await hero.evaluate((element) => {
+      const css = getComputedStyle(element);
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d')!;
+      context.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+      context.letterSpacing = css.letterSpacing;
+      return { lines: Math.round(element.getBoundingClientRect().height / parseFloat(css.lineHeight)),
+        width: element.getBoundingClientRect().width, firstLineWidth: context.measureText(element.querySelector('[data-text]')!.getAttribute('data-text')!.split('\n')[0]!).width,
+        fontSize: css.fontSize };
+    });
+    expect(heroGeometry.lines, JSON.stringify(heroGeometry)).toBe(3);
+    await expect(page.locator('[data-hero-title]')).toHaveCount(1);
+    await expect(page.locator('[data-hover-aberration]')).toHaveCount(1);
+    await expect(page.locator('[data-editorial-serif]')).toHaveCount(2);
+    await expect(page.locator('main > section')).toHaveCount(4);
+    const rows = page.locator('main .row');
+    await expect(rows).toHaveCount(5);
+    for (const [i, project] of selected.entries()) {
+      await expect(rows.nth(i).getByRole('link')).toHaveAttribute('href', `/work/${project.slug}`);
+      await expect(rows.nth(i).locator('.details > span').first()).toHaveText(project.stack_primary.join(' · '));
+      if (page.viewportSize()!.width >= 1200) {
+        expect(await rows.nth(i).locator('[data-container] > *').evaluateAll((elements) => elements.map((element) => getComputedStyle(element).gridRowStart))).toEqual(['1', '1', '1', '1', '1']);
+      }
+    }
+    await expect(page.locator('main ol').last()).toHaveAttribute('start', '4');
+    const current = page.locator('main > section').last();
+    await expect(current).toContainText('CUDA / Reading stage. No kernels written yet.');
+    await expect(current.locator('.row')).toHaveCount(0);
+    const image = page.locator('main figure img');
+    const source = gallery.images.find((item) => item.public_id === site.index_plate.public_id)!;
+    await expect(image).toHaveAttribute('width', String(source.width));
+    await expect(image).toHaveAttribute('height', String(source.height));
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    // Dimensions can arrive before async decoding finishes. Do not certify a
+    // screenshot that contains only the blur background beneath the image.
+    await image.evaluate((element) => (element as HTMLImageElement).decode());
+    const positions = await page.evaluate(() => {
+      const rowElements = [...document.querySelectorAll('main .row')];
+      const plate = document.querySelector('main figure')!;
+      return { before: rowElements[2]!.getBoundingClientRect().bottom <= plate.getBoundingClientRect().top,
+        after: plate.getBoundingClientRect().bottom <= rowElements[3]!.getBoundingClientRect().top,
+        width: plate.getBoundingClientRect().width };
+    });
+    expect(positions).toEqual({ before: true, after: true, width: page.viewportSize()!.width });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.mouse.move(0, 0);
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('[data-text]')!, '::before').opacity)).toBe('0');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.evaluate(() => Reflect.get(window, '__layoutShift'))).toBe(0);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    const path = join(process.cwd(), 'docs/reference/index');
+    mkdirSync(path, { recursive: true });
+    await page.screenshot({ path: join(path, `${info.project.name}-${theme === 'light' ? 'paper' : 'plate'}.png`), fullPage: true });
+  });
+}
+
+test('hero hover is decorative, bounded, and absent under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const hero = page.locator('h1');
+  await hero.hover();
+  await expect.poll(() => hero.locator('[data-text]').evaluate((element) => getComputedStyle(element, '::before').opacity)).toBe('1');
+  const offsets = await hero.locator('[data-text]').evaluate((element) => ['::before', '::after'].map((pseudo) => new DOMMatrix(getComputedStyle(element, pseudo).transform).m41));
+  expect(offsets).toEqual([-1, 1]);
+  await expect(hero).toHaveAccessibleName(sentence);
+  expect(await hero.ariaSnapshot()).toBe(`- heading "${sentence}" [level=1]`);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => hero.locator('[data-text]').evaluate((element) => getComputedStyle(element, '::before').opacity)).toBe('0');
+});
+
+test('touch has no hover aberration', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } });
+  try {
+    const page = await context.newPage();
+    await page.goto('http://localhost:4321/');
+    await page.locator('h1').tap();
+    expect(await page.locator('[data-text]').evaluate((element) => getComputedStyle(element, '::before').opacity)).toBe('0');
+  } finally { await context.close(); }
+});
+
+test('keyboard traversal reaches every link and both exposure choices with visible focus', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.goto('/');
+  const count = await page.locator('a').count();
+  const reached = new Set<string>();
+  let radioReached = false;
+  for (let i = 0; i < count + 3; i++) {
+    await page.keyboard.press('Tab');
+    const focused = page.locator(':focus');
+    if (await focused.count() === 0) continue;
+    const tag = await focused.evaluate((element) => element.tagName);
+    if (tag !== 'A' && tag !== 'INPUT') continue;
+    const style = await focused.evaluate((element) => {
+      const target = element.tagName === 'INPUT' ? element.closest('label')! : element;
+      const css = getComputedStyle(target);
+      return { width: css.outlineWidth, offset: css.outlineOffset, style: css.outlineStyle };
+    });
+    expect(style).toEqual({ width: '1px', offset: '2px', style: 'solid' });
+    if (tag === 'A') reached.add(await focused.getAttribute('href') ?? '');
+    if (tag === 'INPUT') {
+      radioReached = true;
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByLabel('Plate', { exact: true })).toBeChecked();
+      // Native checked state updates before the asynchronous View Transition
+      // commits. Wait for the real document state before reversing direction.
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await page.keyboard.press('ArrowLeft');
+      await expect(page.getByLabel('Paper', { exact: true })).toBeChecked();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    }
+  }
+  expect(reached.size).toBe(count);
+  expect(radioReached).toBe(true);
+});

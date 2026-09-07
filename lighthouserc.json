@@ -4,16 +4,24 @@
       "staticDistDir": "./dist",
       "numberOfRuns": 3,
       "settings": {
-        "preset": "desktop"
+        "formFactor": "mobile",
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 375,
+          "height": 812,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        }
       }
     },
     "assert": {
       "assertions": {
-        "categories:performance": ["off", { "minScore": 0.98 }],
-        "categories:accessibility": ["off", { "minScore": 1 }],
-        "largest-contentful-paint": ["off", { "maxNumericValue": 1200 }],
-        "cumulative-layout-shift": ["off", { "maxNumericValue": 0.01 }],
-        "total-blocking-time": ["off", { "maxNumericValue": 50 }]
+        "categories:performance": ["error", { "minScore": 0.98 }],
+        "categories:accessibility": ["error", { "minScore": 1 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 1200 }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0 }],
+        "total-blocking-time": ["error", { "maxNumericValue": 50 }]
       }
     },
     "upload": {

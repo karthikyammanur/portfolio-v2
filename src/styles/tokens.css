@@ -134,7 +134,11 @@
    * Tracking INVERTS as size drops: -0.06em display, 0 body, +0.12em meta.
    * That inversion is the signature of the look, not a detail. Leading
    * tightens as size rises: 0.85 display, 1.5 body. */
-  --text-hero: clamp(4rem, 10vw, 12rem);
+
+  /* Approved mobile floor: the first authored line fits the 343px grid at
+   * 375px without introducing an extra line. Viewport scaling and maximum
+   * remain unchanged. tests/e2e/home.spec.ts measures the three-line fit. */
+  --text-hero: clamp(3.25rem, 10vw, 12rem);
   --leading-hero: 0.85;
   --tracking-hero: -0.06em;
   --text-section-title: clamp(2rem, 4vw, 3.5rem);
