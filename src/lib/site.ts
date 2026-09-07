@@ -1,0 +1,76 @@
+import { z } from 'zod';
+import siteData from '../../content/site.json';
+import projects from '../../content/projects.json';
+import experiences from '../../content/experiences.json';
+import gallery from '../../content/gallery.json';
+
+const portfolioNames = [
+  ...projects.projects.flatMap((project) => [project.name, project.slug]),
+  ...experiences.experiences.flatMap((experience) => [experience.org, experience.slug]),
+];
+const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const names = portfolioNames.map((name) => new RegExp(`(^|[^a-z0-9])${escapeRegex(name)}(?=$|[^a-z0-9])`, 'i'));
+const awardClaim = /\b(?:awards?|winners?|won|winning|runner.up|placed|placements?|first.place|second.place|third.place)\b/i;
+const countedClaim = /\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|dozen|hundred|thousand|million|billion)\s+(?:\w+\s+){0,3}(?:projects?|users?|visitors?|downloads?|requests?|clients?|models?|roles?|hackathons?|hours?|seconds?|milliseconds?|live|shipped|deployed|percent|times|faster)\b/i;
+const datedClaim = /\b(?:in|since|during|on|by)\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\b|\b(?:yesterday|last year|last month)\b/i;
+const roleClaim = /\b(?:UT Dallas|UTD|university|bachelor|intern(?:ship)?|employed|graduat\w*)\b/i;
+
+function prose(technical = false) {
+  return z.string().trim().min(1).superRefine((value, ctx) => {
+    const gridSpecification = technical && value === 'Twelve columns, 12px gutters';
+    if ((!gridSpecification && (/\d|[%$]/.test(value) || countedClaim.test(value))) ||
+        datedClaim.test(value) || awardClaim.test(value) || roleClaim.test(value) ||
+        names.some((pattern) => pattern.test(value))) {
+      ctx.addIssue({ code: 'custom', message: 'Portfolio facts belong in generated content, not site copy.' });
+    }
+  });
+}
+
+/** Edition and the grid specification describe the site, not portfolio metrics. */
+export const SiteSchema = z.object({
+  edition: z.string().regex(/^\d{2}$/),
+  edition_date: z.string().regex(/^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) \d{4}$/),
+  shell: z.object({
+    education: prose(),
+    location: prose(),
+    edition: prose(),
+    primary_navigation: prose(),
+    navigation: z.object({
+      work: prose(), experience: prose(), hackathons: prose(), archive: prose(), contact: prose(),
+    }).strict(),
+    exposure: z.object({ legend: prose(), paper: prose(), plate: prose() }).strict(),
+    contact_links: prose(),
+    stack_inventory: prose(),
+    technical_colophon: prose(),
+    colophon_link: prose(),
+    new_tab: prose(),
+    palettes: z.object({
+      paper: prose().refine(validPaletteTemplate, 'Use exactly one {stock} and one {ink} placeholder.'),
+      plate: prose().refine(validPaletteTemplate, 'Use exactly one {stock} and one {ink} placeholder.'),
+    }).strict(),
+  }).strict(),
+  hero: z.array(prose()).length(3),
+  hero_subline: prose(),
+  index_labels: z.object({
+    statement: z.literal('01 / Statement'),
+    selected_work: z.literal('02 / Selected work'),
+    current: z.literal('03 / Current'),
+    figure: z.literal('Fig. 01'),
+  }).strict(),
+  index_plate: z.object({
+    public_id: z.string().refine((id) => gallery.images.some((image) => image.public_id === id), 'Must select a real archive image.'),
+    caption: prose(),
+    alt: prose(),
+  }).strict(),
+  statement: z.array(prose()).length(2),
+  colophon: z.array(prose(true)).length(3),
+  colophon_italic: prose(),
+}).strict();
+
+export const site = SiteSchema.parse(siteData);
+
+function validPaletteTemplate(value: string): boolean {
+  return !value.includes('#') && (value.match(/\{stock\}/g) ?? []).length === 1 &&
+    (value.match(/\{ink\}/g) ?? []).length === 1 &&
+    !/[{}]/.test(value.replace('{stock}', '').replace('{ink}', ''));
+}

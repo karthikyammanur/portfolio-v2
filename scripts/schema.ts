@@ -197,6 +197,8 @@ export const ProjectFrontmatterSchema = z
     dates: optionalText,
     team_size: z.unknown().optional(),
     stack: stringList,
+    stack_primary: stringList.optional(),
+    index_order: z.number().int().positive().nullable().optional(),
     domains: stringList,
     repo: urlField,
     demo_video: urlField,
@@ -213,7 +215,12 @@ export const ProjectFrontmatterSchema = z
     domain_status: z.unknown().optional(),
     on_live_site: z.unknown().optional(),
   })
-  .strict();
+  .strict()
+  .transform((project) => ({
+    ...project,
+    stack_primary: (project.stack_primary ?? project.stack).slice(0, 4),
+    index_order: project.index_order ?? null,
+  }));
 
 export const ExperienceFrontmatterSchema = z
   .object({
@@ -251,6 +258,11 @@ export const ExperienceFrontmatterSchema = z
     // Accepted, not emitted. Both occurrences are `false`; a note with a real
     // NDA should not be synced into content/vault/ in the first place.
     nda: z.boolean().optional(),
+    // Private coordination fields in the synced IRVL note. Accepted as input
+    // only; the explicit experience output allowlist never emits them.
+    team: z.unknown().optional(),
+    manager: z.unknown().optional(),
+    can_vouch: z.unknown().optional(),
   })
   .strict();
 
@@ -284,6 +296,8 @@ export const ProjectSchema = z
     team_size: z.number().nullable(),
     team_size_note: z.string().nullable(),
     stack: z.array(z.string()),
+    stack_primary: z.array(z.string()).max(4),
+    index_order: z.number().int().positive().nullable(),
     domains: z.array(z.string()),
     repo: z.string().nullable(),
     demo_video: z.string().nullable(),
@@ -357,14 +371,13 @@ export const SkillsSchema = z
 
 export const ProfileSchema = z
   .object({
-    name: z.string().min(1),
-    goes_by: z.string().min(1),
+    display_name: z.string().min(1),
+    display_role: z.string().min(1),
+    display_graduation: z.string().min(1),
+    display_location: z.string().min(1),
+    display_relocation: z.string().min(1),
+    stack_headline: z.array(z.string().min(1)).length(5),
     email: z.string().min(1),
-    school: z.string().min(1),
-    degree: z.string().min(1),
-    expected_graduation: z.string().min(1),
-    location: z.string().min(1),
-    hometown: z.string().min(1),
     links: z.array(
       z
         .object({

@@ -143,7 +143,7 @@
         },
         {
           "item": "Dates",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ]
@@ -191,12 +191,12 @@
         },
         {
           "item": "Measured accuracy figures",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Number of evals run / prompts designed",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ]
@@ -237,20 +237,49 @@
         },
         {
           "item": "Model accuracy achieved",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Videos / sessions processed",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "GPU hardware",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ]
+    },
+    {
+      "slug": "irvl-robotics-research",
+      "org": "Intelligent Robotics and Vision Lab (IRVL), University of Texas at Dallas",
+      "role": "Undergraduate Researcher",
+      "category": "research",
+      "start": "2026-08",
+      "end": null,
+      "current": true,
+      "location": "Richardson/Dallas, TX",
+      "arrangement": "onsite",
+      "pi": null,
+      "supervisors": [],
+      "team_size": null,
+      "team_size_note": null,
+      "award": null,
+      "stack": [
+        "literature review",
+        "world-action models",
+        "robot manipulation",
+        "benchmark design",
+        "Zotero"
+      ],
+      "featured": false,
+      "resume_ready": true,
+      "link": null,
+      "project_slug": null,
+      "overview": "**Affiliation status, read this before writing any bullet.** Karthik is *not* a formally appointed member of IRVL. There is no roster entry, no title granted by the lab, no stipend, and no course credit. He works *with* Jishnu Jaykumar Padalunkal, a PhD student in the lab, not *for* him, and meetings have taken place physically inside the lab.",
+      "metrics": []
     },
     {
       "slug": "manada-technologies-nearly-human",
@@ -392,7 +421,7 @@
         },
         {
           "item": "Currently operating",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ]
@@ -437,12 +466,12 @@
         },
         {
           "item": "Digitization method (manual, scripted, or CV-assisted)",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "ANN training results",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ]

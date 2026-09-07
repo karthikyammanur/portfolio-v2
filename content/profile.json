@@ -1,12 +1,17 @@
 {
-  "name": "Karthik Sai Yammanur",
-  "goes_by": "Karthik",
+  "display_name": "Karthik Yammanur",
+  "display_role": "Computer Engineering, UT Dallas",
+  "display_graduation": "May 2028",
+  "display_location": "Richardson, TX",
+  "display_relocation": "Open to relocation",
+  "stack_headline": [
+    "Python, C++, TypeScript",
+    "PyTorch, TensorFlow, XGBoost",
+    "React, Next.js, FastAPI",
+    "MongoDB, PostgreSQL, ChromaDB",
+    "CUDA, Linux, Docker, Azure ML"
+  ],
   "email": "karthikyam2006@gmail.com",
-  "school": "The University of Texas at Dallas, Erik Jonsson School of Engineering and Computer Science",
-  "degree": "Bachelor of Science in Computer Engineering",
-  "expected_graduation": "May 2028 (default)",
-  "location": "Richardson, TX. On-campus apartment at UTD, where he spends most of his time.",
-  "hometown": "Sugar Land, TX (Houston metro). Family home.",
   "links": [
     {
       "platform": "Personal site",

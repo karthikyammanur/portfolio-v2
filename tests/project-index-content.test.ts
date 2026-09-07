@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import matter from 'gray-matter';
+import { ProjectFrontmatterSchema, ProjectSchema } from '../scripts/schema.ts';
+
+const root = resolve(process.cwd());
+const record = {
+  type: 'project',
+  name: 'Pondr',
+  tagline: 'Project index fixture',
+  status: 'shipped',
+  context: 'hackathon',
+  stack: ['React', 'Vite', 'React Flow', 'Zustand', 'FastAPI', 'XGBoost', 'MongoDB'],
+};
+
+describe('project index content', () => {
+  it('falls back to the first four full-stack entries when the curated field is absent', () => {
+    const project = ProjectFrontmatterSchema.parse(record);
+    expect(project.stack_primary).toEqual(['React', 'Vite', 'React Flow', 'Zustand']);
+    expect(project.stack).toEqual(record.stack);
+    expect(project.index_order).toBeNull();
+  });
+
+  it('preserves curated order, caps at four, and keeps selection independent of featured', () => {
+    const project = ProjectFrontmatterSchema.parse({
+      ...record,
+      stack_primary: ['React', 'FastAPI', 'XGBoost', 'MongoDB', 'Vite'],
+      index_order: 1,
+      featured: false,
+    });
+    expect(project.stack_primary).toEqual(['React', 'FastAPI', 'XGBoost', 'MongoDB']);
+    expect(project.stack).toEqual(record.stack);
+    expect(project.index_order).toBe(1);
+    expect(project.featured).toBe(false);
+    expect(ProjectFrontmatterSchema.parse({ ...record, featured: true }).index_order).toBeNull();
+  });
+
+  it('preserves an explicitly empty primary stack and accepts shorter fallback stacks', () => {
+    expect(ProjectFrontmatterSchema.parse({ ...record, stack_primary: [] }).stack_primary).toEqual([]);
+    expect(ProjectFrontmatterSchema.parse({ ...record, stack: ['Python'] }).stack_primary).toEqual(['Python']);
+  });
+
+  it.each([0, -1, 1.5, '1'])('rejects invalid index_order %s', (index_order) => {
+    expect(ProjectFrontmatterSchema.safeParse({ ...record, index_order }).success).toBe(false);
+  });
+
+  it('validates every generated record with the four-item output cap', () => {
+    const data = JSON.parse(readFileSync(join(root, 'content/projects.json'), 'utf8'));
+    expect(data.projects).toHaveLength(18);
+    for (const project of data.projects) expect(ProjectSchema.safeParse(project).success).toBe(true);
+    expect(data.projects.filter((project: { featured: boolean }) => project.featured)).toHaveLength(11);
+    const selected = data.projects
+      .filter((project: { index_order: number | null }) => project.index_order !== null)
+      .sort((a: { index_order: number }, b: { index_order: number }) => a.index_order - b.index_order);
+    expect(selected.map((project: { name: string; index_order: number }) => [project.name, project.index_order]))
+      .toEqual([['Pondr', 1], ['AutoPM', 2], ['Sai Meghna Dance School', 3], ['DevCopilot', 4], ['CelestAI', 5]]);
+  });
+
+  // The private vault is absent in CI. Schema/output tests above always run;
+  // on the authoring machine this additionally exercises the actual extractor.
+  it.skipIf(!existsSync(join(root, 'content/vault/projects/Pondr.md')))(
+    'proves fallback and curated capping through the extractor without changing the source vault',
+    () => {
+      const fixture = mkdtempSync(join(tmpdir(), 'portfolio-index-extract-'));
+      try {
+        cpSync(join(root, 'content/vault'), join(fixture, 'content/vault'), { recursive: true });
+        cpSync(join(root, 'content/gallery.json'), join(fixture, 'content/gallery.json'));
+        cpSync(join(root, 'content/site.json'), join(fixture, 'content/site.json'));
+        const authoredSite = readFileSync(join(fixture, 'content/site.json'));
+        const notePath = join(fixture, 'content/vault/projects/Pondr.md');
+        const note = matter(readFileSync(notePath, 'utf8'));
+        delete note.data['stack_primary'];
+        delete note.data['index_order'];
+        writeFileSync(notePath, matter.stringify(note.content, note.data));
+
+        const extract = () => {
+          execFileSync(process.execPath, [join(root, 'scripts/extract-vault.ts')], { cwd: fixture });
+          expect(readFileSync(join(fixture, 'content/site.json'))).toEqual(authoredSite);
+          const data = JSON.parse(readFileSync(join(fixture, 'content/projects.json'), 'utf8'));
+          return ProjectSchema.parse(data.projects.find((project: { slug: string }) => project.slug === 'pondr'));
+        };
+        const fallback = extract();
+        expect(fallback.stack_primary).toEqual(['React 18', 'Vite', 'React Flow', 'Zustand']);
+        expect(fallback.stack).toHaveLength(23);
+        expect(fallback.index_order).toBeNull();
+
+        note.data['stack_primary'] = ['React', 'FastAPI', 'XGBoost', 'MongoDB', 'Vite'];
+        note.data['index_order'] = 1;
+        writeFileSync(notePath, matter.stringify(note.content, note.data));
+        const curated = extract();
+        expect(curated.stack_primary).toEqual(['React', 'FastAPI', 'XGBoost', 'MongoDB']);
+        expect(curated.stack).toEqual(fallback.stack);
+        expect(curated.index_order).toBe(1);
+        expect(curated.featured).toBe(fallback.featured);
+        const emittedExperiences = JSON.parse(readFileSync(join(fixture, 'content/experiences.json'), 'utf8'));
+        for (const experience of emittedExperiences.experiences) {
+          expect(experience).not.toHaveProperty('team');
+          expect(experience).not.toHaveProperty('manager');
+          expect(experience).not.toHaveProperty('can_vouch');
+        }
+      } finally {
+        // fixture is the exact directory allocated by mkdtempSync above.
+        rmSync(fixture, { recursive: true, force: true });
+      }
+    },
+  );
+});

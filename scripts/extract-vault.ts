@@ -454,8 +454,6 @@ const LINK_PLATFORMS: readonly string[] = [
 
 function buildProfile(main: Note): unknown {
   const identity = fieldTable(main.body, 'Identity');
-  const education = fieldTable(main.body, 'Education');
-  const locations = fieldTable(main.body, 'Locations');
   const links = fieldTable(main.body, 'Links and profiles');
 
   const profileLinks: { platform: string; url: string }[] = [];
@@ -479,14 +477,14 @@ function buildProfile(main: Note): unknown {
   }
 
   return {
-    name: requireField(identity, 'Full legal name', main.file, 'Identity'),
-    goes_by: requireField(identity, 'Goes by', main.file, 'Identity'),
+    // Explicit public projection. Never fall back to private reference tables.
+    display_name: main.data['display_name'],
+    display_role: main.data['display_role'],
+    display_graduation: main.data['display_graduation'],
+    display_location: main.data['display_location'],
+    display_relocation: main.data['display_relocation'],
+    stack_headline: main.data['stack_headline'],
     email: requireField(identity, 'Email (applications)', main.file, 'Identity'),
-    school: requireField(education, 'School', main.file, 'Education'),
-    degree: requireField(education, 'Degree', main.file, 'Education'),
-    expected_graduation: requireField(education, 'Expected graduation', main.file, 'Education'),
-    location: requireField(locations, 'Term-time', main.file, 'Locations'),
-    hometown: requireField(locations, 'Hometown', main.file, 'Locations'),
     links: profileLinks,
   };
 }
@@ -771,6 +769,8 @@ for (const note of projectNotes) {
     team_size: team.team_size,
     team_size_note: team.team_size_note,
     stack: fm.stack,
+    stack_primary: fm.stack_primary,
+    index_order: fm.index_order,
     domains: fm.domains,
     repo: fm.repo,
     demo_video: fm.demo_video,
@@ -1046,6 +1046,8 @@ console.log('');
 console.log('Vault extract');
 console.log('---------------------------------------------');
 console.log(`  projects:     ${counts.projects}`);
+const curated = projectNotes.filter((note) => note.data['stack_primary'] !== undefined).length;
+console.log(`  index stacks: ${curated} curated / ${projectNotes.length - curated} fallback`);
 console.log(`  experiences:  ${counts.experiences}`);
 console.log(`  hackathons:   ${counts.hackathons}  (derived from context: hackathon)`);
 console.log(`  awards:       ${counts.awards}`);

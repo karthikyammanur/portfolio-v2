@@ -35,6 +35,10 @@ import {
   statSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { loadEnvFile } from 'node:process';
+
+// Native loading preserves process-level overrides and adds no dependency.
+if (existsSync('.env.local')) loadEnvFile('.env.local');
 
 const ROOT = resolve(process.cwd());
 const DEST = join(ROOT, 'content', 'vault');

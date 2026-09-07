@@ -25,6 +25,12 @@
         "clsx",
         "tailwind-merge"
       ],
+      "stack_primary": [
+        "Next.js",
+        "TypeScript",
+        "Tailwind"
+      ],
+      "index_order": null,
       "domains": [
         "frontend"
       ],
@@ -49,7 +55,7 @@
         },
         {
           "item": "Independently deployed",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
@@ -99,6 +105,13 @@
         "NumPy",
         "scikit-learn"
       ],
+      "stack_primary": [
+        "TensorFlow",
+        "ChromaDB",
+        "Gemini",
+        "Flask"
+      ],
+      "index_order": null,
       "domains": [
         "ml",
         "rag",
@@ -130,17 +143,17 @@
         },
         {
           "item": "Forecast accuracy (MAE / RMSE / MAPE)",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Training dataset for the LSTM",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Demonstrated cost savings",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
@@ -182,6 +195,13 @@
         "Gmail API",
         "Jira Cloud"
       ],
+      "stack_primary": [
+        "LangGraph",
+        "Next.js",
+        "Gemini",
+        "Auth0"
+      ],
+      "index_order": 2,
       "domains": [
         "agents",
         "llm",
@@ -202,6 +222,11 @@
           "tag": "verified"
         },
         {
+          "item": "Participants",
+          "value": "1200+",
+          "tag": "verified"
+        },
+        {
           "item": "Agents",
           "value": "8 named and described",
           "tag": "verified"
@@ -218,7 +243,7 @@
         },
         {
           "item": "Latency, cost, or token figures",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ],
@@ -245,6 +270,12 @@
         "Matplotlib",
         "Google Colab"
       ],
+      "stack_primary": [
+        "TensorFlow",
+        "Python",
+        "Colab"
+      ],
+      "index_order": 5,
       "domains": [
         "ml",
         "generative-models",
@@ -292,12 +323,12 @@
         },
         {
           "item": "Detector used to measure Recall/F1/ROC-AUC",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Training compute and time per model",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ],
@@ -320,6 +351,10 @@
       "stack": [
         "MATLAB"
       ],
+      "stack_primary": [
+        "MATLAB"
+      ],
+      "index_order": null,
       "domains": [
         "numerical-methods",
         "linear-algebra",
@@ -364,6 +399,12 @@
         "Llama 3.3 70B",
         "Wrangler"
       ],
+      "stack_primary": [
+        "Cloudflare Workers",
+        "Durable Objects",
+        "Llama 3.3"
+      ],
+      "index_order": 4,
       "domains": [
         "agents",
         "tool-calling",
@@ -411,12 +452,12 @@
         },
         {
           "item": "Measured p50 / p95 latency",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Users besides the author",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ],
@@ -441,6 +482,10 @@
         "g++",
         "MSVC"
       ],
+      "stack_primary": [
+        "C++"
+      ],
+      "index_order": null,
       "domains": [
         "data-structures",
         "systems",
@@ -523,6 +568,13 @@
         "Gemini",
         "Google Cloud Storage"
       ],
+      "stack_primary": [
+        "TwelveLabs",
+        "Gemini",
+        "Fastify",
+        "React"
+      ],
+      "index_order": null,
       "domains": [
         "llm",
         "video-understanding",
@@ -559,7 +611,7 @@
         },
         {
           "item": "Search quality, indexing time, video length limits",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
@@ -594,6 +646,12 @@
         "Python",
         "pandas"
       ],
+      "stack_primary": [
+        "Palantir Foundry",
+        "AIP",
+        "Claude Sonnet 4.5"
+      ],
+      "index_order": null,
       "domains": [
         "llm",
         "healthcare",
@@ -670,6 +728,13 @@
         "Nodemailer",
         "MongoDB Atlas"
       ],
+      "stack_primary": [
+        "Gemini",
+        "Selenium",
+        "Flask",
+        "React"
+      ],
+      "index_order": null,
       "domains": [
         "llm",
         "web-scraping",
@@ -701,12 +766,12 @@
         },
         {
           "item": "Match quality evaluation",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Participants scraped / matches made",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
@@ -741,6 +806,13 @@
         "MongoDB",
         "JWT"
       ],
+      "stack_primary": [
+        "FastAPI",
+        "ChromaDB",
+        "Gemini",
+        "React"
+      ],
+      "index_order": null,
       "domains": [
         "llm",
         "rag",
@@ -777,7 +849,7 @@
         },
         {
           "item": "News sources or ingestion API",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
@@ -787,7 +859,7 @@
         },
         {
           "item": "Summaries generated, sources ingested",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ],
@@ -816,6 +888,13 @@
         "Google Auth",
         "Figma"
       ],
+      "stack_primary": [
+        "Flutter",
+        "Gemini",
+        "Supabase",
+        "Google Calendar"
+      ],
+      "index_order": null,
       "domains": [
         "mobile",
         "llm",
@@ -852,17 +931,17 @@
         },
         {
           "item": "Parsing accuracy on ambiguous inputs",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Published to an app store",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Users",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ],
@@ -907,6 +986,13 @@
         "Google Calendar API",
         "YouTube Data API v3"
       ],
+      "stack_primary": [
+        "React",
+        "FastAPI",
+        "XGBoost",
+        "MongoDB"
+      ],
+      "index_order": 1,
       "domains": [
         "ml",
         "edtech",
@@ -948,7 +1034,7 @@
         },
         {
           "item": "Real-user validation",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
@@ -997,6 +1083,12 @@
         "Cloudinary",
         "Vercel"
       ],
+      "stack_primary": [
+        "Next.js",
+        "Three.js",
+        "Cloudinary"
+      ],
+      "index_order": null,
       "domains": [
         "full-stack",
         "3d",
@@ -1038,12 +1130,12 @@
         },
         {
           "item": "Lighthouse / performance scores",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Traffic",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ],
@@ -1076,6 +1168,13 @@
         "Gemini 2.5 Flash",
         "Vercel"
       ],
+      "stack_primary": [
+        "Next.js",
+        "Cloudinary",
+        "MongoDB",
+        "Resend"
+      ],
+      "index_order": 3,
       "domains": [
         "full-stack",
         "client-work",
@@ -1117,12 +1216,12 @@
         },
         {
           "item": "Lighthouse scores",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Traffic, contact submissions, chatbot usage",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
@@ -1148,10 +1247,16 @@
       "team_size": 2,
       "team_size_note": null,
       "stack": [
+        "Google Teachable Machine",
         "Python",
-        "TensorFlow",
         "OpenCV"
       ],
+      "stack_primary": [
+        "TensorFlow",
+        "OpenCV",
+        "Python"
+      ],
+      "index_order": null,
       "domains": [
         "computer-vision",
         "ml",
@@ -1163,7 +1268,7 @@
       "backup_url": null,
       "devpost": null,
       "featured": false,
-      "resume_ready": true,
+      "resume_ready": false,
       "overview": "Real-time American Sign Language alphabet translation from a webcam feed. Built at HackUTD 2024 by Karthik and one collaborator.",
       "metrics": [
         {
@@ -1183,27 +1288,32 @@
         },
         {
           "item": "Model architecture",
-          "value": "—",
-          "tag": "missing"
+          "value": "None built; Google Teachable Machine",
+          "tag": "verified"
         },
         {
           "item": "Training dataset",
-          "value": "—",
-          "tag": "missing"
+          "value": "None; self-photographed hand images",
+          "tag": "verified"
         },
         {
           "item": "Classification accuracy",
-          "value": "—",
+          "value": "Never measured",
           "tag": "missing"
         },
         {
+          "item": "Contribution split",
+          "value": "50/50",
+          "tag": "verified"
+        },
+        {
           "item": "Frame rate / inference latency",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         },
         {
           "item": "Placement",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ],
@@ -1239,6 +1349,13 @@
         "Vercel",
         "Render"
       ],
+      "stack_primary": [
+        "React",
+        "Express",
+        "Prisma",
+        "PostgreSQL"
+      ],
+      "index_order": null,
       "domains": [
         "full-stack",
         "auth",
@@ -1295,7 +1412,7 @@
         },
         {
           "item": "Users / tests taken",
-          "value": "—",
+          "value": "Not recorded",
           "tag": "missing"
         }
       ],
@@ -1309,8 +1426,8 @@
       "context": "coursework",
       "event": "UTD Electrical and Computer Engineering coursework",
       "award": null,
-      "dates": null,
-      "date_start": null,
+      "dates": "2025-03",
+      "date_start": "2025-03",
       "date_end": null,
       "is_current": false,
       "team_size": 2,
@@ -1321,6 +1438,12 @@
         "LiquidCrystal_I2C",
         "I2C"
       ],
+      "stack_primary": [
+        "Arduino",
+        "C++",
+        "I2C"
+      ],
+      "index_order": null,
       "domains": [
         "embedded",
         "hardware",

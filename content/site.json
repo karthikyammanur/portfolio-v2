@@ -1,0 +1,50 @@
+{
+  "edition": "01",
+  "edition_date": "SEP 2026",
+  "shell": {
+    "education": "Education",
+    "location": "Location",
+    "edition": "Edition",
+    "primary_navigation": "Primary",
+    "navigation": {
+      "work": "Work",
+      "experience": "Experience",
+      "hackathons": "Hackathons",
+      "archive": "Archive",
+      "contact": "Contact"
+    },
+    "exposure": { "legend": "Exposure", "paper": "Paper", "plate": "Plate" },
+    "contact_links": "Contact and links",
+    "stack_inventory": "Stack inventory",
+    "technical_colophon": "Technical colophon",
+    "colophon_link": "Colophon",
+    "new_tab": "(opens in a new tab)",
+    "palettes": {
+      "paper": "Paper stock {stock}, ink {ink}",
+      "plate": "Plate stock {stock}, ink {ink}"
+    }
+  },
+  "hero": ["I build systems", "that run", "models."],
+  "hero_subline": "Currently working one layer down: kernels, memory, and how fast a token actually arrives.",
+  "index_labels": {
+    "statement": "01 / Statement",
+    "selected_work": "02 / Selected work",
+    "current": "03 / Current",
+    "figure": "Fig. 01"
+  },
+  "index_plate": {
+    "public_id": "IMG_4992",
+    "caption": "Birds beneath an overcast sky",
+    "alt": "Birds in flight beneath layered clouds."
+  },
+  "statement": [
+    "An application is a system around a model: the data it receives, the tools it can reach, and the interface people use to make sense of its output.",
+    "The work below is organized as an index. Each record keeps its implementation, results, and limits together, with claims tied to the evidence behind them."
+  ],
+  "colophon": [
+    "Set in Archivo and Georgia italic",
+    "Twelve columns, 12px gutters",
+    "Built with Astro, deployed on Vercel"
+  ],
+  "colophon_italic": "Every number on this site is traceable to something that was actually measured."
+}

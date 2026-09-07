@@ -1,0 +1,16 @@
+/** Routing structure; portfolio facts never live here. */
+import { site } from './site.ts';
+
+export const navigation = [
+  { href: '/work', label: site.shell.navigation.work },
+  { href: '/experience', label: site.shell.navigation.experience },
+  { href: '/hackathons', label: site.shell.navigation.hackathons },
+  { href: '/archive', label: site.shell.navigation.archive },
+  { href: '/contact', label: site.shell.navigation.contact },
+] as const;
+
+export function currentNavigation(pathname: string): string | undefined {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (path.startsWith('/work/')) return '/work';
+  return navigation.find((item) => item.href === path)?.href;
+}
