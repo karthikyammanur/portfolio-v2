@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import projectData from '../../content/projects.json' with { type: 'json' };
 
 /**
  * The styleguide harness: six captures, an axe pass, and the interaction states
@@ -312,6 +313,22 @@ test.describe('interaction states the page cannot draw', () => {
     expect(measured.rowGrid / measured.list).toBeGreaterThan(0.99);
     // Guards against everything collapsing together at some tiny width.
     expect(measured.row).toBeGreaterThan(300);
+  });
+
+  test('renders only primary stack entries and keeps the plain specimen free of notes', async ({ page }) => {
+    await openStyleguide(page, 'light');
+    const rows = page.locator('ol.index-list .row');
+    expect(await rows.count()).toBeGreaterThan(0);
+    for (const row of await rows.all()) {
+      const title = (await row.locator('h3').innerText()).replace(/\s*\(opens in a new tab\)/, '').trim();
+      const project = projectData.projects.find((entry) => entry.name === title);
+      expect(project, title).toBeDefined();
+      const primary = project?.stack_primary ?? [];
+      expect(primary.length).toBeLessThanOrEqual(4);
+      await expect(row.locator('.details > .meta').first()).toHaveText(primary.join(' · '));
+    }
+    const plain = rows.filter({ has: page.getByRole('heading', { name: 'Sai Meghna Dance School' }) });
+    await expect(plain.locator('.details > .meta')).toHaveCount(1);
   });
 
   test('gives every disabled control a real disabled semantic', async ({ page }) => {

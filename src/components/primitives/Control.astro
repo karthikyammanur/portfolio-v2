@@ -22,6 +22,8 @@
  * never be removed with outline: none." Rejection item 16 fails the build for
  * it, and the site's Lighthouse accessibility budget is 100.
  */
+import { site } from '../../lib/site.ts';
+
 interface Props {
   /** Renders an <a>. Mutually exclusive with `type`. */
   readonly href?: string;
@@ -36,6 +38,8 @@ interface Props {
   readonly disabled?: boolean;
   /** Overrides the accessible name when the visible text is not enough on its own. */
   readonly ariaLabel?: string;
+  /** The active navigation destination; square and semantics share this state. */
+  readonly current?: boolean;
   readonly class?: string;
 }
 
@@ -47,6 +51,7 @@ const {
   external = false,
   disabled = false,
   ariaLabel,
+  current = false,
   class: className,
 }: Props = Astro.props;
 
@@ -65,11 +70,14 @@ if (href === undefined && type === undefined) {
 if (href !== undefined && type !== undefined) {
   throw new Error('<Control>: pass href or type, not both. It is either a link or a button.');
 }
+if (current && (href === undefined || external)) {
+  throw new Error('<Control>: current applies only to an internal link.');
+}
 
 const Tag = href === undefined ? 'button' : 'a';
 // External links get the arrow whether or not the caller asked, so the
 // vocabulary stays consistent: every link that leaves the site is marked.
-const resolvedGlyph = external && glyph === 'none' ? 'arrow' : glyph;
+const resolvedGlyph = external ? 'arrow' : glyph;
 ---
 
 <Tag
@@ -77,13 +85,15 @@ const resolvedGlyph = external && glyph === 'none' ? 'arrow' : glyph;
   href={href}
   type={type}
   aria-label={ariaLabel}
+  aria-current={current ? 'page' : undefined}
   aria-disabled={disabled ? 'true' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
   target={external ? '_blank' : undefined}
   disabled={Tag === 'button' && disabled ? true : undefined}
 >
+  {current && <span class="current-marker" aria-hidden="true" />}
   <span class="label"><slot /></span>
-  {external && <span class="sr-only"> (opens in a new tab)</span>}
+  {external && <span class="sr-only"> {site.shell.new_tab}</span>}
 </Tag>
 
 <style>
@@ -113,6 +123,14 @@ const resolvedGlyph = external && glyph === 'none' ? 'arrow' : glyph;
   .label {
     display: inline-flex;
     align-items: center;
+  }
+
+  .current-marker {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    background: var(--ink);
+    margin-inline-end: var(--space-2);
   }
 
   .bordered {

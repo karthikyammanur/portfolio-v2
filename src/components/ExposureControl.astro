@@ -8,6 +8,7 @@
  * header-rule registration signature.
  */
 import { gridStyle, type Span } from './primitives/grid.ts';
+import { site } from '../lib/site.ts';
 
 interface Props {
   readonly span?: Span;
@@ -23,14 +24,14 @@ const style = gridStyle(span);
   data-exposure-control
   style={style}
 >
-  <legend class="label">Exposure</legend>
+  <legend class="label">{site.shell.exposure.legend}</legend>
 
   <div class="options">
     <label class="stop paper">
       <input type="radio" name="exposure" value="light" checked />
       <span class="option">
         <span class="marker" aria-hidden="true"></span>
-        <span>Paper</span>
+        <span>{site.shell.exposure.paper}</span>
       </span>
     </label>
 
@@ -38,7 +39,7 @@ const style = gridStyle(span);
       <input type="radio" name="exposure" value="dark" />
       <span class="option">
         <span class="marker" aria-hidden="true"></span>
-        <span>Plate</span>
+        <span>{site.shell.exposure.plate}</span>
       </span>
     </label>
   </div>

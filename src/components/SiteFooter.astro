@@ -1,0 +1,41 @@
+---
+import profile from '../../content/profile.json';
+import { site } from '../lib/site.ts';
+import { readColorTokens } from '../lib/tokens.ts';
+import Band from './primitives/Band.astro';
+import Container from './primitives/Container.astro';
+import MetaGroup from './primitives/MetaGroup.astro';
+import EditorialSerif from './primitives/EditorialSerif.astro';
+import Rule from './primitives/Rule.astro';
+
+const tokens = readColorTokens();
+const stock = tokens.find((token) => token.name === 'paper');
+const ink = tokens.find((token) => token.name === 'ink');
+if (stock === undefined || ink === undefined) throw new Error('Colophon requires paper and ink tokens.');
+const paletteLines = [
+  site.shell.palettes.paper.replace('{stock}', stock.paper.hex).replace('{ink}', ink.paper.hex),
+  site.shell.palettes.plate.replace('{stock}', stock.plate.hex).replace('{ink}', ink.plate.hex),
+];
+const links = [
+  { text: profile.email, href: `mailto:${profile.email}`, external: true },
+  ...profile.links.map((link) => ({
+    text: link.platform,
+    href: link.platform === 'Personal site' ? '/' : link.url,
+    external: link.platform !== 'Personal site',
+  })),
+  { text: site.shell.colophon_link, href: '/colophon' },
+];
+---
+
+<Rule tone="registered" />
+<Band as="footer" rhythm="footer">
+  <Container>
+    <MetaGroup label={site.shell.contact_links} span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }} lines={links} />
+    {/* Brief 2.3: the full skills.json inventory belongs on /experience, not in this shell. */}
+    <MetaGroup label={site.shell.stack_inventory} span={{ base: [1, 5], md: [5, 9], wide: [5, 9] }} lines={profile.stack_headline} />
+    <MetaGroup label={site.shell.technical_colophon} span={{ base: [1, 5], md: [1, 7], wide: [9, -1] }} lines={[...site.colophon, ...paletteLines]} />
+    {/* Phase 3: the measured instrument line belongs here. No placeholder output. */}
+    <slot name="instrument" />
+    <EditorialSerif text={site.colophon_italic} span={{ base: [1, 4], md: [1, 7], wide: [1, 9] }} />
+  </Container>
+</Band>

@@ -50,7 +50,9 @@ import Meta from '../components/primitives/Meta.astro';
 import Control from '../components/primitives/Control.astro';
 import ImagePlate from '../components/primitives/ImagePlate.astro';
 import IndexRow from '../components/primitives/IndexRow.astro';
-import ExposureControl from '../components/ExposureControl.astro';
+import EditorialSerif from '../components/primitives/EditorialSerif.astro';
+import MetaGroup from '../components/primitives/MetaGroup.astro';
+import { site } from '../lib/site.ts';
 import {
   aaVerdict,
   contrast,
@@ -119,26 +121,30 @@ const bySlug = (slug: string) => projects.find((p) => p.slug === slug);
 
 const indexCases = [
   {
-    note: '5-char title, longest stack in the content (280 chars, 23 items), award line',
+    note: '5-char title, up to four primary technologies, award line',
     project: bySlug('pondr'),
     href: true,
+    showNote: true,
   },
   {
     note: '42-char title, single-item stack, status line instead of an award',
     project: bySlug('ct-scan-reconstruction'),
     href: false,
+    showNote: true,
   },
   {
     note: '4-char title, the shortest in the content',
     project: projects.find((p) => p.name.length === 4),
     href: false,
+    showNote: true,
   },
   {
     note: '23-char title, no award and no status -- the plainest row the layout has to hold',
     project: bySlug('sai-meghna-dance-school') ?? projects.find((p) => p.name.length === 23),
     href: false,
+    showNote: false,
   },
-].filter((c): c is { note: string; project: NonNullable<typeof c.project>; href: boolean } =>
+].filter((c): c is { note: string; project: NonNullable<typeof c.project>; href: boolean; showNote: boolean } =>
   c.project !== undefined,
 );
 
@@ -170,16 +176,16 @@ const gridCells = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2,
   */}
   <div data-x-styleguide="dev-only" hidden></div>
 
-  <Band as="header" rhythm="loose">
+  <Band rhythm="loose">
     <Container>
       <Meta span={{ base: [1, 5], md: [1, 5], wide: [1, 7] }}>
         Development instrument / not part of the site / absent from dist
       </Meta>
-      <ExposureControl span={{ base: [1, 5], md: [5, 9], wide: [8, -1] }} />
+      <MetaGroup label="Bounded metadata cluster" span={{ base: [1, 5], md: [5, 9], wide: [8, -1] }} lines={['Required label', 'Metadata lines only']} />
     </Container>
   </Band>
 
-  <Rule signature />
+  <Rule />
 
   <Band flush>
     <Container>
@@ -193,6 +199,7 @@ const gridCells = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2,
         out of the token stylesheet when this page is built, not copied into it, so they cannot
         disagree with what the site actually renders.
       </Body>
+      <EditorialSerif text={site.hero_subline} span={{ base: [1, 4], md: [2, 7], wide: [2, 8] }} />
     </Container>
   </Band>
 
@@ -341,7 +348,7 @@ const gridCells = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2,
     <div class="rule-case">
       <Container>
         <Meta as="div" span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}>
-          tone registered / accent line offset three pixels / two to four per page
+          tone registered / accent line offset three pixels / two to four across the site
         </Meta>
       </Container>
       <Rule tone="registered" />
@@ -485,8 +492,8 @@ const gridCells = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2,
         Index rows
       </SectionTitle>
       <Body span={{ base: [1, 5], md: [1, 6], wide: [2, 8] }}>
-        The hard cases, using real project records rather than invented ones: the longest stack
-        string in the content, the longest and shortest titles, a row with an award, a row carrying
+        The hard cases, using real project records rather than invented ones: curated stacks of
+        at most four technologies, the longest and shortest titles, a row with an award, a row carrying
         a status instead, and a row with neither.
       </Body>
     </Container>
@@ -516,9 +523,9 @@ const gridCells = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2,
             index={String(i + 1).padStart(2, '0')}
             title={entry.project.name}
             description={entry.project.tagline}
-            stack={entry.project.stack}
-            award={entry.project.award}
-            status={entry.project.award === null ? entry.project.status : null}
+            stack_primary={entry.project.stack_primary}
+            award={entry.showNote ? entry.project.award : null}
+            status={entry.showNote && entry.project.award === null ? entry.project.status : null}
             year={entry.project.dates ?? 'undated'}
             href={entry.href ? entry.project.repo ?? undefined : undefined}
             external={entry.href}
@@ -573,7 +580,7 @@ const gridCells = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2,
 
   <Rule />
 
-  <Band as="footer">
+  <Band>
     <Container>
       <Meta as="div" span={{ base: [1, 5], md: [1, 5], wide: [1, 6] }}>
         {`${colorTokens.length} color tokens / ${spacingTokens.length} spacing steps / ${typeScale.length} type steps`}

@@ -1,0 +1,38 @@
+---
+import { gridStyle, type Span } from './grid.ts';
+
+interface Props {
+  readonly text: string;
+  readonly as?: 'p' | 'span';
+  readonly span?: Span;
+}
+const { text, as: Tag = 'p', span }: Props = Astro.props;
+if (!['p', 'span'].includes(Tag) || typeof text !== 'string' || !text.trim()) {
+  throw new Error('<EditorialSerif>: requires plain text and p or span semantics.');
+}
+if (Astro.slots.has('default')) throw new Error('<EditorialSerif>: use text, not arbitrary markup.');
+---
+
+<Tag data-editorial-serif class:list={['editorial-serif', { placed: span !== undefined }]} style={gridStyle(span)}>{text}</Tag>
+
+<style>
+  .editorial-serif {
+    margin: 0;
+    min-width: 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    font-weight: var(--weight-body);
+    letter-spacing: var(--tracking-body);
+    color: var(--ink);
+    max-width: var(--measure-body);
+  }
+  .placed { grid-column: var(--cs) / var(--ce); }
+  @media (width >= 768px) {
+    .placed { grid-column: var(--cs-md) / var(--ce-md); }
+  }
+  @media (width >= 1200px) {
+    .placed { grid-column: var(--cs-wide) / var(--ce-wide); }
+  }
+</style>

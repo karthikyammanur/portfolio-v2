@@ -18,8 +18,8 @@
  */
 interface Props {
   readonly as?: 'section' | 'header' | 'footer' | 'article' | 'div';
-  /** `tight` is --space-9 (96px), the default band. `loose` is --space-10 (128px), the hero. */
-  readonly rhythm?: 'tight' | 'loose';
+  /** Content uses tight/loose; shared chrome uses the compact header/footer rhythms. */
+  readonly rhythm?: 'tight' | 'loose' | 'header' | 'footer';
   /**
    * Drop the bottom padding to --space-5 for a band whose own content ends at a
    * rule -- a section header immediately above index rows. The mockup's
@@ -59,11 +59,17 @@ const {
     padding-block: var(--space-8);
   }
 
+  .header { padding-block: var(--space-5); }
+  .footer { padding-block: var(--space-7); }
+
   .flush {
     padding-block-end: var(--space-5);
   }
 
   @media (width >= 768px) {
+    .header { padding-block: var(--space-6) var(--space-5); }
+    .footer { padding-block: var(--space-8); }
+
     .tight {
       padding-block: var(--space-9);
     }

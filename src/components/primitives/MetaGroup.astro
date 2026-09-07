@@ -1,0 +1,43 @@
+---
+import Meta from './Meta.astro';
+import Control from './Control.astro';
+import { gridStyle, type Span } from './grid.ts';
+
+interface Props {
+  readonly label: string;
+  readonly lines: readonly (string | { readonly text: string; readonly href: string; readonly external?: boolean })[];
+  readonly span?: Span;
+}
+const { label, lines, span }: Props = Astro.props;
+if (!label?.trim() || !Array.isArray(lines) || lines.length === 0) {
+  throw new Error('<MetaGroup>: requires a label and a nonempty list of metadata lines.');
+}
+if (Astro.slots.has('default')) throw new Error('<MetaGroup>: use lines, not arbitrary markup.');
+---
+
+<dl class:list={['meta-group', { placed: span !== undefined }]} style={gridStyle(span)} aria-label={label}>
+  <Meta as="dt">{label}</Meta>
+  {lines.map((line) => (
+    <Meta as="dd">{typeof line === 'string' ? line : <Control href={line.href} external={line.external}>{line.text}</Control>}</Meta>
+  ))}
+</dl>
+
+<style>
+  .meta-group {
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    gap: var(--space-2);
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .meta-group > :global(*) { margin: 0; }
+  .placed { grid-column: var(--cs) / var(--ce); }
+  @media (width >= 768px) {
+    .placed { grid-column: var(--cs-md) / var(--ce-md); }
+  }
+  @media (width >= 1200px) {
+    .placed { grid-column: var(--cs-wide) / var(--ce-wide); }
+  }
+</style>

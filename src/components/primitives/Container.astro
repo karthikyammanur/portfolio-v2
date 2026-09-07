@@ -13,16 +13,25 @@
  * it eats 128px of a 375px screen. The doc's rule is what ships; the 64px
  * optical inset appears on its own once the viewport passes about 1504px.
  */
+import { gridStyle, type Span } from './grid.ts';
+
 interface Props {
   /** `li` is here because an index row is a grid AND a list item -- see IndexRow. */
   readonly as?: 'div' | 'header' | 'footer' | 'nav' | 'ul' | 'ol' | 'li' | 'article';
   readonly class?: string;
+  readonly span?: Span;
+  readonly ariaLabel?: string;
+  /** Continue an ordered index after an image plate, preserving native list semantics. */
+  readonly start?: number;
 }
 
-const { as: Tag = 'div', class: className }: Props = Astro.props;
+const { as: Tag = 'div', class: className, span, ariaLabel, start }: Props = Astro.props;
+if (start !== undefined && (Tag !== 'ol' || !Number.isInteger(start) || start < 1)) {
+  throw new Error('<Container>: start is a positive integer for ordered lists only.');
+}
 ---
 
-<Tag class:list={['container', className]} data-container><slot /></Tag>
+<Tag class:list={['container', { placed: span !== undefined }, className]} style={gridStyle(span)} aria-label={ariaLabel} start={start} data-container><slot /></Tag>
 
 <style>
   .container {
@@ -31,6 +40,9 @@ const { as: Tag = 'div', class: className }: Props = Astro.props;
      * spacing -- no --space-* token expresses a page maximum or a breakpoint --
      * and tokens.css is ask-first, so they are not invented into it. */
     width: min(100% - var(--space-6), 1440px);
+    /* Tailwind also emits a .container utility with breakpoint max-widths.
+     * This primitive owns its measure; that utility must not narrow it. */
+    max-width: none;
     margin-inline: auto;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -99,5 +111,13 @@ const { as: Tag = 'div', class: className }: Props = Astro.props;
   :global(ol.container) > :global(*),
   :global(ul.container) > :global(*) {
     grid-column: 1 / -1;
+  }
+
+  .container.placed { grid-column: var(--cs) / var(--ce); }
+  @media (width >= 768px) {
+    .container.placed { grid-column: var(--cs-md) / var(--ce-md); }
+  }
+  @media (width >= 1200px) {
+    .container.placed { grid-column: var(--cs-wide) / var(--ce-wide); }
   }
 </style>

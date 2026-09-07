@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/primitives/Band.astro';
+import Container from '../components/primitives/Container.astro';
+import SectionTitle from '../components/primitives/SectionTitle.astro';
+import Body from '../components/primitives/Body.astro';
+import EditorialSerif from '../components/primitives/EditorialSerif.astro';
+import { site } from '../lib/site.ts';
+import { currentNavigation, navigation } from '../lib/navigation.ts';
+
+const title = navigation.find((item) => item.href === currentNavigation(Astro.url.pathname))?.label ?? 'Colophon';
+---
+
+<Base title={`${title} / shell fixture`}>
+  <Band>
+    <Container>
+      <SectionTitle as="h1" span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}>{title}</SectionTitle>
+      {site.statement.map((paragraph) => <Body span={{ base: [1, 4], md: [3, 9], wide: [6, 12] }}>{paragraph}</Body>)}
+      <EditorialSerif text={site.hero_subline} span={{ base: [1, 4], md: [3, 9], wide: [8, -1] }} />
+    </Container>
+  </Band>
+</Base>

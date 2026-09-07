@@ -40,13 +40,17 @@ import Meta from './Meta.astro';
 import RowTitle from './RowTitle.astro';
 import Body from './Body.astro';
 import Container from './Container.astro';
+import { site } from '../../lib/site.ts';
 
 interface Props {
+  readonly headingLevel?: 'h2' | 'h3';
+  readonly divided?: boolean;
   /** The enumerator, e.g. "01". A string, so the caller controls zero padding. */
   readonly index: string;
   readonly title: string;
   readonly description: string;
-  readonly stack: readonly string[];
+  /** Editorial index inventory; the full project stack belongs on the record page. */
+  readonly stack_primary: readonly string[];
   /** Award. `null` is the real shape in content/projects.json. */
   readonly award?: string | null;
   /** Status, used instead of an award when that is the relevant technical note. */
@@ -59,10 +63,12 @@ interface Props {
 }
 
 const {
+  headingLevel = 'h3',
+  divided = false,
   index,
   title,
   description,
-  stack,
+  stack_primary,
   award,
   status,
   year,
@@ -72,7 +78,7 @@ const {
 }: Props = Astro.props;
 
 // Joined at build time. U+00B7, which is in the shipped font subset.
-const stackLine = stack.join(' \u00b7 ');
+const stackLine = stack_primary.slice(0, 4).join(' \u00b7 ');
 const notes = [award, status].filter(
   (value): value is string => value !== undefined && value !== null && value !== '',
 );
@@ -82,14 +88,14 @@ if (notes.length > 1) {
 const note = notes[0];
 ---
 
-<li class:list={['row', className]}>
+<li class:list={['row', { divided }, className]}>
   <Container>
   <Meta as="span" span={{ base: [1, 2], md: [1, 2], wide: [1, 2] }}>
     {index}
   </Meta>
 
   <RowTitle
-    as="h3"
+    as={headingLevel}
     span={{ base: [1, 4], md: [2, 5], wide: [2, 6] }}
   >
     {
@@ -103,7 +109,7 @@ const note = notes[0];
           target={external ? '_blank' : undefined}
         >
           {title}
-          {external && <span class="sr-only"> (opens in a new tab)</span>}
+          {external && <span class="sr-only"> {site.shell.new_tab}</span>}
         </a>
       )
     }
@@ -145,6 +151,7 @@ const note = notes[0];
     list-style: none;
     padding-block: var(--space-5);
   }
+  .divided { border-top: 1px solid var(--gray-300); }
 
   /*
    * Explicit grid rows at the two narrow widths. Without them the number, year,
@@ -218,7 +225,7 @@ const note = notes[0];
 
   @media (width >= 1200px) {
     /* 12 columns, one row. Everything returns to the baseline together. */
-    .row > :global(.container) > :global(*) {
+    .row > :global(.container) > :global(*:nth-child(n)) {
       grid-row: 1;
     }
 

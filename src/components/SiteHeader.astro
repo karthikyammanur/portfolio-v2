@@ -1,0 +1,42 @@
+---
+import profile from '../../content/profile.json';
+import { site } from '../lib/site.ts';
+import { currentNavigation, navigation } from '../lib/navigation.ts';
+import Band from './primitives/Band.astro';
+import Container from './primitives/Container.astro';
+import RowTitle from './primitives/RowTitle.astro';
+import Meta from './primitives/Meta.astro';
+import MetaGroup from './primitives/MetaGroup.astro';
+import Control from './primitives/Control.astro';
+import Rule from './primitives/Rule.astro';
+import ExposureControl from './ExposureControl.astro';
+import type { Span } from './primitives/grid.ts';
+
+const metadata: Span = { base: [1, 5], md: [5, 9], wide: [8, -1] };
+const current = currentNavigation(Astro.url.pathname);
+---
+
+<Band as="header" rhythm="header">
+  <Container>
+    <RowTitle as="div" span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}>{profile.display_name}</RowTitle>
+    <Container span={metadata}>
+      <MetaGroup label={site.shell.education} span={{ base: [1, 5], md: [1, 4], wide: [1, 5] }} lines={[
+        profile.display_role, profile.display_graduation,
+      ]} />
+      <MetaGroup label={site.shell.location} span={{ base: [1, 5], md: [4, 7], wide: [5, 9] }} lines={[profile.display_location, profile.display_relocation]} />
+      <MetaGroup label={site.shell.edition} span={{ base: [1, 5], md: [7, 9], wide: [9, -1] }} lines={[`${site.edition} / ${site.edition_date}`]} />
+    </Container>
+    <Container as="nav" span={metadata} ariaLabel={site.shell.primary_navigation}>
+      <Meta as="div" align="end" span={{ base: [1, -1] }}>
+        {navigation.map((item, i) => (
+          <Fragment>
+            {i > 0 && <Meta> / </Meta>}
+            <Control href={item.href} current={current === item.href}>{item.label}</Control>
+          </Fragment>
+        ))}
+      </Meta>
+    </Container>
+    <ExposureControl span={metadata} />
+  </Container>
+</Band>
+<Rule signature />
