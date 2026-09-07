@@ -1,0 +1,133 @@
+---
+import Image from './Image.astro';
+import Control from './primitives/Control.astro';
+import Meta from './primitives/Meta.astro';
+import { archiveSizePreset, archiveSpans, type GalleryImage } from '../lib/gallery.ts';
+import { ARCHIVE_PREVIEW, ARCHIVE_PREVIEW_ID } from '../lib/archive-preview.ts';
+
+interface Props {
+  readonly image: GalleryImage;
+  readonly caption: string;
+  readonly href?: string;
+  readonly priority?: boolean;
+}
+
+const { image, caption, href, priority = false }: Props = Astro.props;
+const spans = archiveSpans(image);
+const style = [
+  `--archive-columns:${spans.base.columns}`,
+  `--archive-rows:${spans.base.rows}`,
+  `--archive-columns-md:${spans.md.columns}`,
+  `--archive-rows-md:${spans.md.rows}`,
+  `--archive-columns-wide:${spans.wide.columns}`,
+  `--archive-rows-wide:${spans.wide.rows}`,
+].join(';');
+const sizes = archiveSizePreset(image);
+---
+
+<figure class="archive-tile" style={style} data-archive-tile>
+  <Control
+    href={href}
+    type={href === undefined ? 'button' : undefined}
+    ariaLabel={caption}
+    class="archive-trigger"
+  >
+    <span class="archive-frame">
+      <Image
+        publicId={image.public_id}
+        width={image.width}
+        height={image.height}
+        alt=""
+        sizes={sizes}
+        priority={priority}
+        blur={image.blur}
+        inlineAvif={priority && image.public_id === ARCHIVE_PREVIEW_ID ? ARCHIVE_PREVIEW : undefined}
+      />
+    </span>
+  </Control>
+  <Meta as="figcaption" class="archive-caption">{caption}</Meta>
+</figure>
+
+<style>
+  .archive-tile {
+    grid-column: span var(--archive-columns);
+    grid-row: span var(--archive-rows);
+    align-self: start;
+    min-width: 0;
+    margin: 0;
+  }
+
+  :global(.archive-trigger) {
+    display: block;
+    width: 100%;
+    padding: 0;
+    text-align: start;
+  }
+
+  :global(.archive-trigger .label) {
+    display: block;
+    width: 100%;
+  }
+
+  :global(.archive-trigger:hover) {
+    color: var(--ink);
+  }
+
+  .archive-frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  .archive-frame :global(picture),
+  .archive-frame :global(img) {
+    display: block;
+    width: 100%;
+  }
+
+  .archive-frame :global(img) {
+    height: auto;
+    filter: var(--image-filter);
+  }
+
+  .archive-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--noise);
+    opacity: var(--noise-opacity);
+    mix-blend-mode: var(--noise-blend);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .archive-frame :global(img) {
+      transition: filter 120ms linear;
+    }
+  }
+
+  :global(.archive-trigger:hover) .archive-frame :global(img),
+  :global(.archive-trigger:focus-visible) .archive-frame :global(img) {
+    filter: var(--archive-image-color-filter);
+  }
+
+  :global(.archive-caption) {
+    display: block;
+    margin-block-start: var(--space-2);
+    text-align: start;
+  }
+
+  @media (width >= 768px) {
+    .archive-tile {
+      grid-column: span var(--archive-columns-md);
+      grid-row: span var(--archive-rows-md);
+    }
+  }
+
+  @media (width >= 1200px) {
+    .archive-tile {
+      grid-column: span var(--archive-columns-wide);
+      grid-row: span var(--archive-rows-wide);
+    }
+  }
+</style>

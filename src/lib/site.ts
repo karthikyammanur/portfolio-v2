@@ -26,6 +26,14 @@ function prose(technical = false) {
   });
 }
 
+function template(placeholders: readonly string[]) {
+  return z.string().trim().min(1).refine((value) => {
+    const expected = placeholders.map((name) => `{${name}}`).sort();
+    const actual = [...value.matchAll(/\{[^{}]+\}/g)].map((match) => match[0]).sort();
+    return actual.length === expected.length && actual.every((entry, index) => entry === expected[index]);
+  }, `Use exactly these placeholders: ${placeholders.map((name) => `{${name}}`).join(', ')}.`);
+}
+
 /** Edition and the grid specification describe the site, not portfolio metrics. */
 export const SiteSchema = z.object({
   edition: z.string().regex(/^\d{2}$/),
@@ -86,6 +94,15 @@ export const SiteSchema = z.object({
     result_value: prose(),
     result_basis: prose(),
     estimated_value: prose().refine(validValueTemplate, 'Use exactly one {value} placeholder.'),
+  }).strict(),
+  archive: z.object({
+    location_navigation: prose(),
+    location_count: template(['location', 'count']),
+    image_caption: template(['location', 'date', 'id']),
+    date_unknown: prose(),
+    previous: prose(),
+    next: prose(),
+    close: prose(),
   }).strict(),
   statement: z.array(prose()).length(2),
   colophon: z.array(prose(true)).length(3),

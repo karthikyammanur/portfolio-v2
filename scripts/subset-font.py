@@ -58,6 +58,23 @@ EXPECTED_METRICS = {"upem": 1000, "ascent": 878, "descent": -210, "lineGap": 0}
 
 
 def main() -> int:
+    if '--archive' in sys.argv:
+        # A delivery subset of the committed face, not a different typeface.
+        # The archive's JSON-owned record vocabulary is ASCII. The full Latin
+        # face remains available as a same-family fallback for future glyphs.
+        font = TTFont(OUT)
+        options = subset.Options()
+        options.hinting = False
+        subsetter = subset.Subsetter(options=options)
+        subsetter.populate(unicodes=[*range(0x20, 0x7F), 0x2192])
+        subsetter.subset(font)
+        font = instantiateVariableFont(font, {'wght': (400, 700)}, inplace=True)
+        font.flavor = 'woff2'
+        archive_out = Path('public/fonts/archivo-archive.woff2')
+        font.save(archive_out)
+        print(f'wrote {archive_out}: {archive_out.stat().st_size} bytes')
+        return 0
+
     codepoints = sorted({cp for lo, hi in RANGES for cp in range(lo, hi + 1)})
 
     print(f"fetching {UPSTREAM}")

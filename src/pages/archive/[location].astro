@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArchiveGrid, { type ArchiveEntry } from '../../components/ArchiveGrid.astro';
+import ArchiveLightbox from '../../components/ArchiveLightbox.astro';
+import ArchiveLocationNav from '../../components/ArchiveLocationNav.astro';
+import Band from '../../components/primitives/Band.astro';
+import Container from '../../components/primitives/Container.astro';
+import Meta from '../../components/primitives/Meta.astro';
+import SectionTitle from '../../components/primitives/SectionTitle.astro';
+import gallery from '../../../content/gallery.json';
+import { site } from '../../lib/site.ts';
+import { groupGallery, imageCaption, type ArchiveLocation } from '../../lib/gallery.ts';
+
+export function getStaticPaths() {
+  return groupGallery(gallery.images).map((location) => ({
+    params: { location: location.slug },
+    props: { location },
+  }));
+}
+
+interface Props {
+  readonly location: ArchiveLocation;
+}
+
+const { location }: Props = Astro.props;
+const locations = groupGallery(gallery.images);
+const entries: ArchiveEntry[] = location.images.map((image) => ({
+  image,
+  caption: imageCaption(site.archive.image_caption, image, site.archive.date_unknown),
+}));
+---
+
+<Base
+  title={`${location.label} / ${site.shell.navigation.archive}`}
+  archive
+>
+  <Band rhythm="tight" labelledBy="archive-location-title">
+    <Container>
+      <SectionTitle as="h1" id="archive-location-title" span={{ base: [1, 4], md: [1, 6], wide: [1, 8] }}>
+        {location.label}
+      </SectionTitle>
+      <Meta as="div" align="end" span={{ base: [4, 5], md: [8, 9], wide: [12, -1] }}>
+        {String(location.images.length).padStart(2, '0')}
+      </Meta>
+      <ArchiveLocationNav locations={locations} currentSlug={location.slug} label={site.archive.location_navigation} />
+      <ArchiveGrid entries={entries} />
+    </Container>
+  </Band>
+  <ArchiveLightbox />
+</Base>

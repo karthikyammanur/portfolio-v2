@@ -62,6 +62,15 @@
     "result_basis": "Basis",
     "estimated_value": "Approximately {value}"
   },
+  "archive": {
+    "location_navigation": "Archive locations",
+    "location_count": "{location} / {count} photographs",
+    "image_caption": "{location} / {date} / {id}",
+    "date_unknown": "Date unknown",
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close"
+  },
   "statement": [
     "An application is a system around a model: the data it receives, the tools it can reach, and the interface people use to make sense of its output.",
     "The work below is organized as an index. Each record keeps its implementation, results, and limits together, with claims tied to the evidence behind them."

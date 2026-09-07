@@ -3,8 +3,11 @@
     "collect": {
       "staticDistDir": "./dist",
       "url": [
+        "http://localhost/",
         "http://localhost/work/",
-        "http://localhost/work/icd-10-coding-assistant/"
+        "http://localhost/work/icd-10-coding-assistant/",
+        "http://localhost/archive/",
+        "http://localhost/archive/dallas/"
       ],
       "numberOfRuns": 3,
       "settings": {
@@ -20,6 +23,7 @@
       }
     },
     "assert": {
+      "aggregationMethod": "pessimistic",
       "assertions": {
         "categories:performance": ["error", { "minScore": 0.98 }],
         "categories:accessibility": ["error", { "minScore": 1 }],

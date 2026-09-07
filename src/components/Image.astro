@@ -42,6 +42,8 @@ interface Props {
   readonly blur?: string;
   readonly class?: string;
   readonly loading?: 'lazy' | 'eager';
+  /** Optional existing 400px AVIF candidate, embedded for a measured LCP slot. */
+  readonly inlineAvif?: string;
 }
 
 const {
@@ -54,6 +56,7 @@ const {
   blur,
   class: className,
   loading,
+  inlineAvif,
 } = Astro.props;
 
 /**
@@ -89,7 +92,9 @@ const loadingAttr = loading ?? (priority ? 'eager' : 'lazy');
     FORMATS.map((format) => (
       <source
         type={MIME_TYPES[format]}
-        srcset={srcSet(publicId, format, width)}
+        srcset={format === 'avif' && inlineAvif !== undefined
+          ? srcSet(publicId, format, width).replace(imageUrl(publicId, { width: 400, format }), inlineAvif)
+          : srcSet(publicId, format, width)}
         sizes={sizesAttr}
       />
     ))

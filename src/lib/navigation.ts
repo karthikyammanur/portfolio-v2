@@ -12,5 +12,6 @@ export const navigation = [
 export function currentNavigation(pathname: string): string | undefined {
   const path = pathname.replace(/\/+$/, '') || '/';
   if (path.startsWith('/work/')) return '/work';
+  if (path.startsWith('/archive/')) return '/archive';
   return navigation.find((item) => item.href === path)?.href;
 }

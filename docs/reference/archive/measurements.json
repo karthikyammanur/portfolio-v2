@@ -1,0 +1,158 @@
+{
+  "measuredOn": "2026-09-07",
+  "commands": {
+    "verify": 0,
+    "shots": 0,
+    "lh": 0
+  },
+  "environment": {
+    "node": "24.20.0",
+    "lighthouse": "12.6.1",
+    "chromium": "151.0.7922.34",
+    "viewport": {
+      "width": 375,
+      "height": 812,
+      "deviceScaleFactor": 1
+    },
+    "throttlingMethod": "simulate",
+    "rttMs": 150,
+    "throughputKbps": 1638.4,
+    "cpuSlowdownMultiplier": 4,
+    "aggregationMethod": "pessimistic"
+  },
+  "layoutShift": {
+    "archive": {
+      "images": 8,
+      "decoded": 8,
+      "cls": 0
+    },
+    "dallas": {
+      "images": 57,
+      "decoded": 57,
+      "cls": 0
+    },
+    "stress": {
+      "images": 184,
+      "decoded": 184,
+      "cls": 0,
+      "productionRoute": false
+    }
+  },
+  "clientJavaScriptGzipKB": {
+    "archiveIndex": 0.67,
+    "locationPage": 1.12,
+    "lightbox": 0.55,
+    "siteTotal": 1.12,
+    "kilobyteBytes": 1024
+  },
+  "lighthouse": [
+    {
+      "url": "/index.html",
+      "fetchedAt": "2026-09-07T20:12:15.638Z",
+      "performance": 1,
+      "accessibility": 1,
+      "lcpMs": 1134.796,
+      "cls": 0,
+      "tbtMs": 0,
+      "firstViewBytes": 51310,
+      "failedImageRequests": 0,
+      "report": ".lighthouseci\\lhr-1788811945197.json"
+    },
+    {
+      "url": "/index.html",
+      "fetchedAt": "2026-09-07T20:12:29.145Z",
+      "performance": 1,
+      "accessibility": 1,
+      "lcpMs": 1133.4964999999997,
+      "cls": 0,
+      "tbtMs": 0,
+      "firstViewBytes": 51033,
+      "failedImageRequests": 0,
+      "report": ".lighthouseci\\lhr-1788811958690.json"
+    },
+    {
+      "url": "/index.html",
+      "fetchedAt": "2026-09-07T20:12:41.252Z",
+      "performance": 1,
+      "accessibility": 1,
+      "lcpMs": 1134.0666499999998,
+      "cls": 0,
+      "tbtMs": 0,
+      "firstViewBytes": 51034,
+      "failedImageRequests": 0,
+      "report": ".lighthouseci\\lhr-1788811970565.json"
+    },
+    {
+      "url": "/archive/index.html",
+      "fetchedAt": "2026-09-07T20:12:53.075Z",
+      "performance": 1,
+      "accessibility": 1,
+      "lcpMs": 1059.646,
+      "cls": 0,
+      "tbtMs": 0,
+      "firstViewBytes": 222151,
+      "failedImageRequests": 0,
+      "report": ".lighthouseci\\lhr-1788811982839.json"
+    },
+    {
+      "url": "/archive/index.html",
+      "fetchedAt": "2026-09-07T20:13:05.286Z",
+      "performance": 1,
+      "accessibility": 1,
+      "lcpMs": 1059.1605,
+      "cls": 0,
+      "tbtMs": 0,
+      "firstViewBytes": 221880,
+      "failedImageRequests": 0,
+      "report": ".lighthouseci\\lhr-1788811994957.json"
+    },
+    {
+      "url": "/archive/index.html",
+      "fetchedAt": "2026-09-07T20:13:17.281Z",
+      "performance": 1,
+      "accessibility": 1,
+      "lcpMs": 1057.342,
+      "cls": 0,
+      "tbtMs": 0,
+      "firstViewBytes": 221846,
+      "failedImageRequests": 0,
+      "report": ".lighthouseci\\lhr-1788812006873.json"
+    },
+    {
+      "url": "/archive/dallas/index.html",
+      "fetchedAt": "2026-09-07T20:13:29.375Z",
+      "performance": 1,
+      "accessibility": 1,
+      "lcpMs": 1133.35425,
+      "cls": 0,
+      "tbtMs": 0,
+      "firstViewBytes": 168357,
+      "failedImageRequests": 0,
+      "report": ".lighthouseci\\lhr-1788812020512.json"
+    },
+    {
+      "url": "/archive/dallas/index.html",
+      "fetchedAt": "2026-09-07T20:13:43.060Z",
+      "performance": 1,
+      "accessibility": 1,
+      "lcpMs": 1132.87585,
+      "cls": 0,
+      "tbtMs": 0,
+      "firstViewBytes": 168356,
+      "failedImageRequests": 0,
+      "report": ".lighthouseci\\lhr-1788812034218.json"
+    },
+    {
+      "url": "/archive/dallas/index.html",
+      "fetchedAt": "2026-09-07T20:13:56.768Z",
+      "performance": 1,
+      "accessibility": 1,
+      "lcpMs": 1133.68235,
+      "cls": 0,
+      "tbtMs": 0,
+      "firstViewBytes": 168328,
+      "failedImageRequests": 0,
+      "report": ".lighthouseci\\lhr-1788812047833.json"
+    }
+  ]
+}

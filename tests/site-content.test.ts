@@ -56,9 +56,25 @@ it('requires the work record labels and the one estimated-value placeholder', ()
 it.each([
   ['/work', '/work'], ['/work/', '/work'], ['/work/pondr', '/work'],
   ['/experience/', '/experience'], ['/hackathons', '/hackathons'], ['/archive', '/archive'],
+  ['/archive/dallas', '/archive'], ['/archive/san-antonio/', '/archive'],
   ['/contact', '/contact'], ['/', undefined], ['/colophon', undefined], ['/workshop', undefined],
 ])('marks the right navigation destination for %s', (path, expected) => {
   expect(currentNavigation(path)).toBe(expected);
+});
+
+it('keeps archive copy strict and requires every documented placeholder exactly once', () => {
+  expect(SiteSchema.safeParse({ ...site, archive: { ...site.archive, extra: 'No' } }).success).toBe(false);
+  for (const location_count of [
+    '{location} photographs',
+    '{location} / {count} / {count}',
+    '{location} / {count} / {unknown}',
+  ]) {
+    expect(SiteSchema.safeParse({ ...site, archive: { ...site.archive, location_count } }).success).toBe(false);
+  }
+  expect(SiteSchema.safeParse({
+    ...site,
+    archive: { ...site.archive, image_caption: '{location} / {date} / {id} / {unknown}' },
+  }).success).toBe(false);
 });
 
 it('accepts synced private coordination fields without making them public schema fields', () => {

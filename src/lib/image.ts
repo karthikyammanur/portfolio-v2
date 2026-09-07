@@ -110,6 +110,10 @@ export const SIZES = {
   full: '100vw',
   /** The archive grid: one column on phones, two on tablets, three above. */
   grid: '(max-width: 39.999rem) 100vw, (max-width: 63.999rem) 50vw, 33vw',
+  /** A portrait archive tile: one across, then two, then three. */
+  archivePortrait: '(max-width: 767px) calc(100vw - 32px), (max-width: 1199px) 50vw, 33vw',
+  /** A landscape archive tile: one across, then the width of two portrait tiles. */
+  archiveLandscape: '(max-width: 767px) calc(100vw - 32px), (max-width: 1199px) calc(100vw - 32px), 66vw',
   /** A half-width figure inside body text. */
   half: '(max-width: 39.999rem) 100vw, 50vw',
 } as const;

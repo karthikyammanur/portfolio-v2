@@ -2,12 +2,22 @@
 import '../styles/tokens.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { readFileSync } from 'node:fs';
 
 interface Props {
   readonly title: string;
+  readonly archive?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, archive = false } = Astro.props;
+// The archive has a real photographic LCP. Keep its existing Archivo outlines
+// in the document alongside the small first-image candidate, saving two cold
+// connections. The committed subset is reproducible with subset-font.py
+// --archive; the full Latin face in tokens.css remains a glyph fallback.
+const fontUrl = archive
+  ? `data:font/woff2;base64,${readFileSync('public/fonts/archivo-archive.woff2').toString('base64')}`
+  : '/fonts/archivo-latin-variable.woff2';
+const archiveFontFace = `@font-face{font-family:Archivo;font-style:normal;font-weight:400 700;font-display:swap;src:url("${fontUrl}") format("woff2")}`;
 ---
 
 <!doctype html>
@@ -34,7 +44,7 @@ const { title } = Astro.props;
          are CORS-mode fetches, and omitting it causes a second download. -->
     <link
       rel="preload"
-      href="/fonts/archivo-latin-variable.woff2"
+      href={fontUrl}
       as="font"
       type="font/woff2"
       crossorigin
@@ -42,6 +52,7 @@ const { title } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
+    <style is:inline set:html={archive ? archiveFontFace : ''}></style>
     <SiteHeader />
     <main><slot /></main>
     <SiteFooter />
