@@ -36,13 +36,16 @@ running `fnm use` by hand, because the manual step is exactly what gets forgotte
     pnpm build            astro build (runs extract first)
     pnpm budget           fail if any page or the site total exceeds the JS budget
     pnpm lh               lighthouse CI against the built site
-    pnpm shots            styleguide screenshots + axe, 375/768/1440 x paper/plate.
+    pnpm shots            production index + styleguide screenshots and axe, 375/768/1440 x paper/plate.
                           Runs against `pnpm dev`, NOT preview: /styleguide is dev-only
                           and absent from dist/ by design. Separate playwright config.
 
-`pnpm verify` runs lint, typecheck, test, build, test:e2e, budget. That is the gate. Every task
+`pnpm verify` runs extract, lint, typecheck, build, test, check:serif, test:e2e, test:shell, budget. That is the gate. Every task
 ends with it. `pnpm shots` is deliberately NOT in it: both playwright configs bind port 4321, so
 running the two suites concurrently collides.
+
+`pnpm test:shell` builds isolated fixtures into `.astro/shell-dist` and serves port 4322.
+Those routes never enter the production output. Shell screenshots live in `docs/reference/shell/`.
 
 ## Design authority
 
@@ -69,6 +72,8 @@ more. Both are build gates, not suggestions.
     src/styles/tokens.css the ONLY file permitted to contain a color
     src/components/primitives/   Container, Rule, Meta, SectionTitle, RowTitle, Body, Control,
                                  ImagePlate, IndexRow, Band
+                                 EditorialSerif (plain text only, two uses maximum),
+                                 MetaGroup (required label and metadata lines only)
     src/components/       composed components
     src/lib/tokens.ts     Parses src/styles/tokens.css at BUILD time into typed tokens with
                           hex values and WCAG contrast ratios. Exists so the styleguide can
@@ -87,6 +92,24 @@ more. Both are build gates, not suggestions.
 Pages and MCP tools read the same JSON. They can never disagree, and that is deliberate. Do not add
 a second content path.
 
+`content/site.json` is the one hand-authored exception: editorial site copy and edition metadata,
+not portfolio facts. Extraction never writes it; `src/lib/site.ts` and the content-boundary tests
+enforce its schema. Portfolio dates, metrics, awards, names, and role claims stay in generated data.
+Colophon palette strings are derived from `src/lib/tokens.ts`, never authored into the JSON.
+`Base` owns the single header, main landmark, and footer. Pages must not render their own shell.
+Shell UI and accessibility labels also live in `site.json`; route identifiers stay in code.
+The template-copy and rendered-copy gates enforce that distinction. Shared chrome uses Band's
+named `header` and `footer` rhythms; content bands keep `tight` and `loose`.
+
+`profile.json` publishes only the explicit `display_*` projection and five `stack_headline`
+lines from the vault, plus allowlisted email/links. Never fall back to Identity, Education, or
+Locations reference prose. Brief 2.3: render the complete `skills.json` inventory on `/experience`.
+
+`HeroTitle` owns the sole hover aberration and exactly one `h1` with three authored lines.
+Its visual layer (including `data-text` copies) is aria-hidden; the heading has one sentence
+as its accessible name. The post-build `check:serif` command also enforces at most one hero
+and one hover-aberrating element per page. The header rule's activation-only signature is separate.
+
 ## Conventions
 
 - Astro components render to HTML with no client JS by default. Keep it that way.
@@ -101,6 +124,8 @@ a second content path.
 - Every interactive element has a visible focus state. `outline: none` without a replacement is a
   hard failure.
 - `content/*.json` is generated. Fix the vault or the extractor, never the JSON.
+- Except for the hand-authored site-copy file described above. No published content string may
+  contain an em dash; the JSON boundary gate reports exact fields to fix in the local vault.
 
 ## Performance budget
 
