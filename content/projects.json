@@ -1,68 +1,6 @@
 {
   "projects": [
     {
-      "slug": "agentflow",
-      "name": "AgentFlow",
-      "tagline": "AI agent deployment platform",
-      "status": "prototype",
-      "context": "personal",
-      "event": null,
-      "award": null,
-      "dates": "2025-10",
-      "date_start": "2025-10",
-      "date_end": null,
-      "is_current": false,
-      "team_size": 1,
-      "team_size_note": null,
-      "stack": [
-        "Next.js 14",
-        "TypeScript",
-        "Tailwind CSS",
-        "Framer Motion",
-        "Lucide React",
-        "Headless UI",
-        "Recharts",
-        "clsx",
-        "tailwind-merge"
-      ],
-      "stack_primary": [
-        "Next.js",
-        "TypeScript",
-        "Tailwind"
-      ],
-      "index_order": null,
-      "domains": [
-        "frontend"
-      ],
-      "repo": "https://github.com/karthikyammanur/agentflow",
-      "demo_video": null,
-      "live_url": null,
-      "backup_url": null,
-      "devpost": null,
-      "featured": false,
-      "resume_ready": false,
-      "overview": "A Next.js 14 frontend for an AI agent deployment platform. The demo ran locally. It remains listed on the live portfolio site.",
-      "body_sections": [],
-      "metrics": [
-        {
-          "item": "Local demo functioned",
-          "value": "Yes",
-          "tag": "verified"
-        },
-        {
-          "item": "Listed on the live portfolio site",
-          "value": "Yes",
-          "tag": "verified"
-        },
-        {
-          "item": "Backend, database, or auth",
-          "value": "Not implemented per the README",
-          "tag": "verified"
-        }
-      ],
-      "experience_slug": null
-    },
-    {
       "slug": "arkos",
       "name": "Arkos",
       "tagline": "AI-powered energy analytics and advisory platform",
@@ -1573,7 +1511,11 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "(not yet recorded)"
+              "text": "Partially resolved 2026-09-07, during the TEL Automation Developer/Analyst tailoring run."
+            },
+            {
+              "kind": "paragraph",
+              "text": "This matters beyond Matcha: it is the only browser-automation artifact in the vault, and therefore the only legitimate adjacency to RPA / UiPath, which is the named platform on most process-automation and IT-automation job descriptions. Reach for it on those applications."
             }
           ]
         }
@@ -1763,6 +1705,11 @@
       "metrics": [
         {
           "item": "Flutter cross-platform app",
+          "value": "Yes",
+          "tag": "verified"
+        },
+        {
+          "item": "Built and run on Android",
           "value": "Yes",
           "tag": "verified"
         },
@@ -2312,6 +2259,15 @@
             {
               "kind": "paragraph",
               "text": "app/layout.tsx sets full metadata (Open Graph, Twitter cards, canonical URLs) plus JSON-LD PerformingArtsTheater structured data. app/sitemap.ts and app/robots.ts generate the sitemap and robots rules."
+            }
+          ]
+        },
+        {
+          "heading": "Documentation",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Recorded 2026-09-07. This was previously buried in the project-structure listing and captured nowhere as an accomplishment, which meant it never reached a resume. It is the only written documentation deliverable anywhere in the vault, so reach for it whenever a job description names documentation, user guides, runbooks, or \"explain software to others\" as a responsibility. Those appear on most IT, internal-tools, and automation postings."
             }
           ]
         }

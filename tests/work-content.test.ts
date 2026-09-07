@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import projects from '../content/projects.json';
 import experiences from '../content/experiences.json';
 import { isMissingTag, isUnverifiedTag, ProjectSchema } from '../scripts/schema.ts';
@@ -15,12 +16,27 @@ const publishedProse = typedProjects.flatMap((project) => [
 ]).filter((text): text is string => text !== null);
 
 describe('work content boundary', () => {
-  it('publishes all eighteen typed project records with a result table', () => {
-    expect(projects.projects).toHaveLength(18);
+  it('publishes seventeen typed project records with a result table', () => {
+    expect(projects.projects).toHaveLength(17);
     for (const project of typedProjects) {
       expect(ProjectSchema.safeParse(project).success, project.slug).toBe(true);
       expect(project.metrics.length, `${project.slug} has no publishable result rows`).toBeGreaterThan(0);
     }
+  });
+
+  it('excludes the unpublished project from every generated JSON and built page', () => {
+    const contentFiles = readdirSync('content').filter((file) => file.endsWith('.json'))
+      .map((file) => join('content', file));
+    expect(existsSync('dist'), 'Run the static build before the publication gate').toBe(true);
+    const pages = readdirSync('dist', { recursive: true })
+      .map(String).filter((file) => file.endsWith('.html')).map((file) => join('dist', file));
+    expect(pages.length).toBeGreaterThan(0);
+    expect(existsSync('dist/work/agentflow')).toBe(false);
+    for (const file of [...contentFiles, ...pages]) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/agentflow/i);
+    }
+    const records = readdirSync('dist/work', { withFileTypes: true }).filter((entry) => entry.isDirectory());
+    expect(records).toHaveLength(17);
   });
 
   it('drops missing and unverified metric rows from projects and experiences', () => {

@@ -212,6 +212,7 @@ export const ProjectBodySectionSchema = z
 export const ProjectFrontmatterSchema = z
   .object({
     type: z.literal('project'),
+    publish: z.boolean().default(true),
     name: z.string().min(1),
     tagline: z.string().min(1),
     status: z.enum(['shipped', 'prototype', 'in-progress']),

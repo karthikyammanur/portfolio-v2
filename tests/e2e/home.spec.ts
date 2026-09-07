@@ -48,8 +48,13 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('main > section')).toHaveCount(4);
     const rows = page.locator('main .row');
     await expect(rows).toHaveCount(5);
+    await expect(page.locator('main .row .details .accent')).toHaveText(
+      selected.filter((project) => project.award).map((project) => project.award!),
+    );
     for (const [i, project] of selected.entries()) {
       await expect(rows.nth(i).getByRole('link')).toHaveAttribute('href', `/work/${project.slug}`);
+      await expect(rows.nth(i).locator('.details > span').last())
+        .toHaveClass(new RegExp(project.award ? '\\baccent\\b' : '\\bdefault\\b'));
       await expect(rows.nth(i).locator('.details > span').first()).toHaveText(project.stack_primary.join(' · '));
       if (page.viewportSize()!.width >= 1200) {
         expect(await rows.nth(i).locator('[data-container] > *').evaluateAll((elements) => elements.map((element) => getComputedStyle(element).gridRowStart))).toEqual(['1', '1', '1', '1', '1']);
@@ -102,11 +107,11 @@ test('hero hover is decorative, bounded, and absent under reduced motion', async
   await expect.poll(() => hero.locator('[data-text]').evaluate((element) => getComputedStyle(element, '::before').opacity)).toBe('0');
 });
 
-test('touch has no hover aberration', async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } });
+test('touch has no hover aberration', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } });
   try {
     const page = await context.newPage();
-    await page.goto('http://localhost:4321/');
+    await page.goto('/');
     await page.locator('h1').tap();
     expect(await page.locator('[data-text]').evaluate((element) => getComputedStyle(element, '::before').opacity)).toBe('0');
   } finally { await context.close(); }

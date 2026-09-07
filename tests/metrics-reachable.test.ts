@@ -28,6 +28,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 import { slugify } from '../scripts/schema.ts';
+import matter from 'gray-matter';
 
 const ROOT = resolve(process.cwd());
 const CONTENT = join(ROOT, 'content');
@@ -80,7 +81,9 @@ describe.skipIf(!hasVault)('metrics are reachable', () => {
 
       for (const entry of readdirSync(noteDir).sort()) {
         if (!entry.endsWith('.md')) continue;
-        const tables = metricsTableCount(readFileSync(join(noteDir, entry), 'utf8'));
+        const source = readFileSync(join(noteDir, entry), 'utf8');
+        if (matter(source).data['publish'] === false) continue;
+        const tables = metricsTableCount(source);
         if (tables === 0) continue;
         notesWithTables += 1;
 

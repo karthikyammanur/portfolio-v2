@@ -933,6 +933,8 @@ for (const note of [...projectNotes, ...experienceNotes]) {
 }
 
 const projectSlugs = new Set(projectNotes.map((note) => note.slug));
+const unpublishedProjectSlugs = new Set(projectNotes
+  .filter((note) => note.data['publish'] === false).map((note) => note.slug));
 const experienceSlugs = new Set(experienceNotes.map((note) => note.slug));
 
 /** Resolve an emitted wikilink, or fail the build naming the source. */
@@ -953,6 +955,8 @@ function resolveLink(
     fail(file, `${field}: wikilink [[${target}]] resolves to "${slug}", which is the wrong kind of note`);
     return null;
   }
+  // Keep private projects in vault integrity checks, but never emit a link to one.
+  if (unpublishedProjectSlugs.has(slug)) return null;
   return slug;
 }
 
@@ -967,6 +971,7 @@ for (const note of projectNotes) {
     continue;
   }
   const fm = parsed.data;
+  if (!fm.publish) continue;
   const team = parseTeamSize(fm.team_size);
   const dates = parseDates(fm.dates);
   const overviewSource = firstParagraph(note.body, 'Overview');
@@ -1266,8 +1271,9 @@ console.log('');
 console.log('Vault extract');
 console.log('---------------------------------------------');
 console.log(`  projects:     ${counts.projects}`);
-const curated = projectNotes.filter((note) => note.data['stack_primary'] !== undefined).length;
-console.log(`  index stacks: ${curated} curated / ${projectNotes.length - curated} fallback`);
+const publishedNotes = projectNotes.filter((note) => !unpublishedProjectSlugs.has(note.slug));
+const curated = publishedNotes.filter((note) => note.data['stack_primary'] !== undefined).length;
+console.log(`  index stacks: ${curated} curated / ${publishedNotes.length - curated} fallback`);
 console.log(`  experiences:  ${counts.experiences}`);
 console.log(`  hackathons:   ${counts.hackathons}  (derived from context: hackathon)`);
 console.log(`  awards:       ${counts.awards}`);

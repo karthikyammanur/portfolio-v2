@@ -122,9 +122,9 @@ test('route marker and aria-current move together', async ({ page }) => {
     ['/', null], ['/colophon', null], ['/unlisted', null],
   ] as const) {
     await page.goto(path);
-    const current = page.locator('nav [aria-current="page"]');
+    const current = page.locator('header nav [aria-current="page"]');
     await expect(current).toHaveCount(active === null ? 0 : 1);
-    await expect(page.locator('nav .current-marker')).toHaveCount(active === null ? 0 : 1);
+    await expect(page.locator('header nav .current-marker')).toHaveCount(active === null ? 0 : 1);
     if (active !== null) {
       await expect(current).toHaveAttribute('href', active);
       const marker = await current.locator('.current-marker').evaluate((element) => ({
@@ -170,7 +170,7 @@ test('colophon palettes come from the current token values', async ({ page }) =>
 
 test('every fixture retains the pre-shell script bodies', async () => {
   const files = [
-    'work', 'work/pondr', 'experience', 'hackathons', 'archive', 'archive/dallas',
+    'experience', 'hackathons',
     'contact', 'colophon', 'unlisted',
   ].map((route) => join(SHELL_DIST, route, 'index.html'));
   expect(files.length, 'no shell fixtures were built').toBeGreaterThan(0);

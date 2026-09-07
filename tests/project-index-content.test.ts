@@ -17,6 +17,12 @@ const record = {
 };
 
 describe('project index content', () => {
+  it('defaults to public and accepts only boolean publication decisions', () => {
+    expect(ProjectFrontmatterSchema.parse(record).publish).toBe(true);
+    expect(ProjectFrontmatterSchema.parse({ ...record, publish: false }).publish).toBe(false);
+    expect(ProjectFrontmatterSchema.parse({ ...record, publish: true }).publish).toBe(true);
+    expect(ProjectFrontmatterSchema.safeParse({ ...record, publish: 'false' }).success).toBe(false);
+  });
   it('falls back to the first four full-stack entries when the curated field is absent', () => {
     const project = ProjectFrontmatterSchema.parse(record);
     expect(project.stack_primary).toEqual(['React', 'Vite', 'React Flow', 'Zustand']);
@@ -49,7 +55,7 @@ describe('project index content', () => {
 
   it('validates every generated record with the four-item output cap', () => {
     const data = JSON.parse(readFileSync(join(root, 'content/projects.json'), 'utf8'));
-    expect(data.projects).toHaveLength(18);
+    expect(data.projects).toHaveLength(17);
     for (const project of data.projects) expect(ProjectSchema.safeParse(project).success).toBe(true);
     expect(data.projects.filter((project: { featured: boolean }) => project.featured)).toHaveLength(11);
     const selected = data.projects
@@ -100,6 +106,16 @@ describe('project index content', () => {
           expect(experience).not.toHaveProperty('team');
           expect(experience).not.toHaveProperty('manager');
           expect(experience).not.toHaveProperty('can_vouch');
+        }
+
+        // Hide a different, otherwise publishable project: this proves the
+        // extractor follows the field rather than a particular project's slug.
+        note.data['publish'] = false;
+        writeFileSync(notePath, matter.stringify(note.content, note.data));
+        execFileSync(process.execPath, [join(root, 'scripts/extract-vault.ts')], { cwd: fixture });
+        for (const [file, key] of [['projects.json', 'projects'], ['hackathons.json', 'hackathons']]) {
+          const hidden = JSON.parse(readFileSync(join(fixture, 'content', file!), 'utf8'));
+          expect(hidden[key!].some((project: { slug: string }) => project.slug === 'pondr')).toBe(false);
         }
       } finally {
         // fixture is the exact directory allocated by mkdtempSync above.
