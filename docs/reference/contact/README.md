@@ -102,10 +102,28 @@ password. Gmail sends as `GMAIL_USER`; `CONTACT_FORM_SECRET` must be a long rand
 secret. `pnpm dev` and `pnpm preview` load the local file; automated tests supply
 fake credentials and mock provider transport independently.
 
-Live inbox receipt and received-message inspection require the preview deployment.
 The required variable names are present in ignored `.env.local`; their values are
 never copied into source or build output. Mock delivery proves the application
 flow, while preview acceptance proves Gmail SMTP from the serverless environment.
+
+## Deployed preview acceptance
+
+The protected Vercel preview for commit `1d27b6e` was exercised through Vercel's
+authenticated request path at
+`https://portfolio-v2-iaq3wa1ru-karthik-yammanurs-projects.vercel.app`.
+
+- Honeypot: HTTP 400 with `{"ok":false,"error":"rejected"}`.
+- Invalid signed timing token: HTTP 400 with `{"ok":false,"error":"rejected"}`.
+- Invalid Turnstile token after a valid timing token: HTTP 400 with
+  `{"ok":false,"error":"challenge"}`.
+- Native form delivery: HTTP 303 to `/contact#contact-sent` in 1.113743 seconds.
+- Gmail delivered `Contact form: Vercel SMTP acceptance 20260908-183154` from
+  the authenticated account. The received message was plain text and displayed
+  `<script>alert("inert")</script>` literally.
+
+The configured credential values matched zero tracked files and zero files in
+the local built output. GitHub Actions passed both the full verification job and
+the Lighthouse job for the deployed commit.
 
 ## Spam evidence
 
@@ -170,6 +188,5 @@ all routes was 1134.10 ms, below the 1200 ms limit.
 See [all measurements](lighthouse-metrics.json). Full local Lighthouse reports
 remain in `.lighthouseci/reports/`; the log is `.astro/contact-lighthouse.log`.
 
-The remaining live checks are inbox receipt, received MIME inspection, and the
-real Turnstile integration with the owner's keys. They have not been represented
-as completed.
+The live inbox, received-message rendering, serverless SMTP, and real Turnstile
+rejection checks are complete.
