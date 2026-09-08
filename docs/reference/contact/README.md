@@ -61,6 +61,7 @@ The agent connection block remains a labelled source comment with nothing visibl
 | `content/site.json` | Contact labels, states and actionable errors. |
 | `src/lib/site.ts` | Strict schema for the contact copy. |
 | `.env.example` | Runtime configuration names and local setup notes; no credentials. |
+| `.vercelignore` | Excludes local environment credentials and Vercel metadata from deployment uploads. |
 | `package.json` | Nodemailer, runtime-aware preview, local env loading, snapshot gate and contact screenshots. |
 | `pnpm-lock.yaml` | Approved Nodemailer dependency lock entries; Resend removed. |
 | `scripts/built-server.ts` | Loads the actual Vercel build handler. |
