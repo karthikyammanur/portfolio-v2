@@ -95,6 +95,18 @@ export const SiteSchema = z.object({
     result_basis: prose(),
     estimated_value: prose().refine(validValueTemplate, 'Use exactly one {value} placeholder.'),
   }).strict(),
+  experience: z.object({
+    title: prose(),
+    roles_label: prose(),
+    roles: prose(),
+    community_label: prose(),
+    skills_label: prose(),
+    current: prose(),
+    dates: prose(),
+    location: prose(),
+    arrangement: prose(),
+    stack: prose(),
+  }).strict(),
   archive: z.object({
     location_navigation: prose(),
     location_count: template(['location', 'count']),

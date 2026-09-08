@@ -195,7 +195,7 @@ specification for `/`. The following extends it to a multi-page site.
 | `/`            | Index      | Header band, hero, statement, selected work (five rows), one full-bleed image plate, current status. Exactly as section 13.         |
 | `/work`        | Work       | Enumerated index of all sixteen projects. Rows only. No cards. Optional filter by context.                                          |
 | `/work/[slug]` | Record     | One project. Metadata block, body, stack string, results table, links, images. Sixteen static pages.                                |
-| `/experience`  | Experience | Eight roles reverse-chronological, plus the two research entries, plus the skills inventory as a dense metadata band at the foot.   |
+| `/experience`  | Experience | Three bands. Seven research and professional roles reverse-chronological, then leadership and community, then the full skills inventory. No numbering: the roles overlap in time. |
 | `/hackathons`  | Hackathons | Every hackathon with event, date, placement, team size, and the project produced. Genuinely enumerated, so numbering is legitimate. |
 | `/archive`     | Archive    | The photo archive, organised by location.                                                                                           |
 | `/contact`     | Contact    | Email form, links, and the agent connection block.                                                                                  |
@@ -327,8 +327,13 @@ Revised order for `/`:
 5. `03 / CURRENT`
 6. Colophon footer
 
-**Research moves off the index** to `/experience`, where the two entries sit alongside the eight
-roles rather than competing with the work index for the same reader.
+**Research moves off the index** to `/experience`, where the research entries sit alongside the
+other roles rather than competing with the work index for the same reader.
+
+The roles are split across two bands there, professional and research in one and leadership and
+community in the other, because they are different kinds of thing and one list flattens both.
+Neither band is numbered. Two research roles run concurrently, so an index number would assert a
+sequence the content does not have; `CURRENT` in the metadata column carries that instead.
 
 **`03 / CURRENT` is new and load-bearing.** It exists to keep two things apart that the site would
 otherwise blur: what has been built, and where the work is going. Karthik's evidence is in applied

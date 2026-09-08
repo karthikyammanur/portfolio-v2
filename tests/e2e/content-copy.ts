@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import site from '../../content/site.json' with { type: 'json' };
 import projects from '../../content/projects.json' with { type: 'json' };
+import experiences from '../../content/experiences.json' with { type: 'json' };
 import direction from '../../content/direction.json' with { type: 'json' };
 import gallery from '../../content/gallery.json' with { type: 'json' };
 import { readColorTokens } from '../../src/lib/tokens.ts';
@@ -31,7 +32,11 @@ sources.push(normalize(site.hero.join(' ')), `${site.edition} / ${site.edition_d
     ...project.metrics.filter((metric) => metric.tag.toLowerCase().startsWith('estimated'))
       .map((metric) => site.work.estimated_value.replace('{value}', metric.value)),
   ]),
-  ...projects.projects.map((_, index) => `${site.work.record_label} / ${String(index + 1).padStart(2, '0')}`));
+  ...projects.projects.map((_, index) => `${site.work.record_label} / ${String(index + 1).padStart(2, '0')}`),
+  // /experience: the role count and the per-role stack string. Both are
+  // formatting of generated values, the same shape as the project lines above.
+  `${experiences.experiences.length} ${site.experience.roles}`,
+  ...experiences.experiences.map((experience) => experience.stack.join(' · ')));
 for (const location of groupGallery(gallery.images)) {
   sources.push(location.label, locationCount(site.archive.location_count, location),
     `${location.label} / ${site.shell.navigation.archive}`);

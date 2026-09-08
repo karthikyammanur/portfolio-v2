@@ -1,0 +1,192 @@
+---
+/**
+ * Experience. Nine roles and the full skills inventory.
+ *
+ * Three bands, and the split between the first two is editorial rather than
+ * cosmetic. Research and professional roles are one kind of thing; the
+ * foundation and the volunteering are another, and docs/design-addendum.md
+ * section 3 lists them together only because it was written when there were
+ * eight roles and no such split. Mixing them flattens both.
+ *
+ * NO NUMBERING on the rows, which is why this page does not use IndexRow.
+ * design-system.md section 13 item 5: "Two entries, label plus body across the
+ * grid. No numbering (this is not a sequence)." The roles overlap in time --
+ * two research posts run concurrently right now -- so an index number would
+ * assert an order the content does not have. /work and /hackathons are
+ * genuinely enumerated and keep their numbers.
+ *
+ * The label/body split is the research section's: label in columns 1 to 3,
+ * body across 6 to 11, matching the statement band on the index.
+ */
+import Base from '../layouts/Base.astro';
+import Band from '../components/primitives/Band.astro';
+import Body from '../components/primitives/Body.astro';
+import Container from '../components/primitives/Container.astro';
+import Meta from '../components/primitives/Meta.astro';
+import MetaGroup from '../components/primitives/MetaGroup.astro';
+import RowTitle from '../components/primitives/RowTitle.astro';
+import Rule from '../components/primitives/Rule.astro';
+import SectionTitle from '../components/primitives/SectionTitle.astro';
+import { site } from '../lib/site.ts';
+import type { Experience } from '../../scripts/schema.ts';
+import experiences from '../../content/experiences.json';
+import skills from '../../content/skills.json';
+
+const all = experiences.experiences as Experience[];
+// Reverse chronological. Community Involvement carries no start date and is
+// ongoing, so it sorts to the top of its own band rather than the bottom.
+const byRecency = (a: Experience, b: Experience) =>
+  (b.start ?? '9999').localeCompare(a.start ?? '9999') || a.slug.localeCompare(b.slug);
+const roles = all.filter((entry) => entry.category === 'research' || entry.category === 'internship').sort(byRecency);
+const community = all.filter((entry) => entry.category === 'leadership' || entry.category === 'volunteer').sort(byRecency);
+
+const labelPlacement = { base: [1, 4], md: [1, 3], wide: [1, 4] } as const;
+const bodyPlacement = { base: [1, -1], md: [3, 8], wide: [6, 12] } as const;
+
+/**
+ * The metadata lines for one role, in a fixed order so every entry reads the
+ * same way down the page. CURRENT leads where it applies: two research roles
+ * run concurrently, and the design brief is explicit that the page must not
+ * make a reader compare dates to notice that.
+ *
+ * Every line is a value straight out of experiences.json, or the one label
+ * site.experience.current. Nothing is composed, so nothing needs registering
+ * in the rendered-copy gate.
+ */
+function metaLines(entry: Experience): string[] {
+  return [
+    ...(entry.current ? [site.experience.current] : []),
+    ...(entry.start === null ? [] : [entry.start]),
+    ...(entry.end === null ? [] : [entry.end]),
+    ...(entry.location === null ? [] : [entry.location]),
+    ...(entry.arrangement === null ? [] : [entry.arrangement]),
+  ];
+}
+---
+
+<Base title={site.experience.title}>
+  <Band rhythm="loose" labelledBy="experience-title">
+    <Container>
+      <Meta span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>
+        {`${all.length} ${site.experience.roles}`}
+      </Meta>
+      <SectionTitle as="h1" id="experience-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>
+        {site.experience.title}
+      </SectionTitle>
+    </Container>
+  </Band>
+  <Rule />
+
+  <Band labelledBy="experience-roles">
+    <Container>
+      <Meta as="h2" id="experience-roles" span={labelPlacement}>{site.experience.roles_label}</Meta>
+      <Meta span={{ base: [4, 5], md: [8, 9], wide: [12, -1] }} align="end">
+        {String(roles.length).padStart(2, '0')}
+      </Meta>
+    </Container>
+    {roles.map((entry) => (
+      <div class="entry"><Container>
+        <MetaGroup label={site.experience.dates} lines={metaLines(entry)} span={labelPlacement} />
+        <Container span={bodyPlacement} class="gap-y-4!">
+          <RowTitle as="h3" span={{ base: [1, -1] }}>{entry.role}</RowTitle>
+          <Meta span={{ base: [1, -1] }}>{entry.org}</Meta>
+          {entry.overview === null ? null : <Body span={{ base: [1, -1] }}>{entry.overview}</Body>}
+          {entry.award === null ? null : <Meta span={{ base: [1, -1] }} tone="accent">{entry.award}</Meta>}
+          {entry.stack.length === 0 ? null : (
+            <Meta span={{ base: [1, -1] }}>{entry.stack.join(' · ')}</Meta>
+          )}
+        </Container>
+      </Container></div>
+    ))}
+  </Band>
+  <Rule />
+
+  <Band labelledBy="experience-community">
+    <Container>
+      <Meta as="h2" id="experience-community" span={labelPlacement}>{site.experience.community_label}</Meta>
+      <Meta span={{ base: [4, 5], md: [8, 9], wide: [12, -1] }} align="end">
+        {String(community.length).padStart(2, '0')}
+      </Meta>
+    </Container>
+    {community.map((entry) => (
+      <div class="entry"><Container>
+        <MetaGroup label={site.experience.dates} lines={metaLines(entry)} span={labelPlacement} />
+        <Container span={bodyPlacement} class="gap-y-4!">
+          <RowTitle as="h3" span={{ base: [1, -1] }}>{entry.role}</RowTitle>
+          <Meta span={{ base: [1, -1] }}>{entry.org}</Meta>
+          {entry.overview === null ? null : <Body span={{ base: [1, -1] }}>{entry.overview}</Body>}
+        </Container>
+      </Container></div>
+    ))}
+  </Band>
+  <Rule />
+
+  {/*
+    Brief 2.3: the complete skills.json inventory, all nine groups. It was a
+    wall in the colophon footer because it sat under content nobody came for.
+    Here it is the thing someone navigated to, and MetaGroup gives each group a
+    dl with its own heading, so it reads as a reference block in columns rather
+    than one undifferentiated list. The column flow is in the stylesheet below,
+    and the reason it is columns rather than a grid is recorded there.
+  */}
+  <Band labelledBy="experience-skills">
+    <Container>
+      <Meta as="h2" id="experience-skills" span={labelPlacement}>{site.experience.skills_label}</Meta>
+      <Container span={{ base: [1, -1], md: [3, -1], wide: [5, -1] }}>
+        <div class="skills">
+          {skills.categories.map((category) => (
+            <div class="skill-group">
+              <MetaGroup label={category.name} lines={category.skills} />
+            </div>
+          ))}
+        </div>
+      </Container>
+    </Container>
+  </Band>
+</Base>
+
+<style>
+  /*
+   * Rows are separated by space, not rules. The bands are already ruled, and
+   * design-system.md's rejection checklist item 3 fails content "chopped into
+   * repeated bordered cards" -- a rule per role on a nine-role page reads as
+   * exactly that.
+   */
+  .entry {
+    margin-block-start: var(--space-8);
+  }
+
+  /*
+   * The inventory is ninety-odd entries across nine groups of very uneven size
+   * -- thirty under "ML, AI, and data", three under "Currently learning".
+   *
+   * CSS Grid was the wrong tool and measurably so: it locks every cell in a row
+   * to the tallest, which made row two 696px tall to fit one group and left the
+   * other three columns mostly empty, then stranded the last group alone on a
+   * third row. That is the same wall this content made in the colophon footer,
+   * just moved.
+   *
+   * Multi-column flows the groups by height instead, so the band ends level and
+   * the reader scans four short columns rather than one long one. The groups
+   * stay in document order, break-inside keeps a group whole, and the column
+   * count steps down with the breakpoints.
+   */
+  .skills {
+    grid-column: 1 / -1;
+    columns: 1;
+    column-gap: var(--space-5);
+  }
+
+  .skill-group {
+    break-inside: avoid;
+    margin-block-end: var(--space-6);
+  }
+
+  @media (width >= 768px) {
+    .skills { columns: 2; }
+  }
+
+  @media (width >= 1200px) {
+    .skills { columns: 4; }
+  }
+</style>

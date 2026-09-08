@@ -13,7 +13,7 @@ const SHELL_DIST = '.astro/shell-dist';
 const SCRIPT_SRC = /<script\b[^>]*\bsrc=/;
 const SCRIPT_BODY = /<script[^>]*>([\s\S]*?)<\/script>/g;
 
-async function open(page: Page, theme: 'light' | 'dark', path = '/experience') {
+async function open(page: Page, theme: 'light' | 'dark', path = '/hackathons') {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
   await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
   await page.goto(path);
@@ -175,9 +175,9 @@ test('every fixture retains the pre-shell script bodies', async () => {
    * FIXTURES sharing one script set, so a real page with its own behaviour is
    * out of scope -- and the assertion below keeps that from becoming a hole,
    * by requiring the real page to still contain every shared script.
-   */
+  */
   const files = [
-    'experience', 'hackathons',
+    'hackathons',
     'colophon', 'unlisted',
   ].map((route) => join(SHELL_DIST, route, 'index.html'));
   expect(files.length, 'no shell fixtures were built').toBeGreaterThan(0);

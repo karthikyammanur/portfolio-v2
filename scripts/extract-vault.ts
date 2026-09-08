@@ -317,7 +317,7 @@ const INTERNAL_PROJECT_SECTIONS = new Set([
 ]);
 
 /** Markdown emphasis and links become plain editorial text in generated JSON. */
-function plainProjectText(raw: string): string {
+function plainVaultText(raw: string): string {
   return raw
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
@@ -335,9 +335,16 @@ function plainProjectText(raw: string): string {
  * Convert the safe, grammatical author references in the vault to first
  * person. Anything else naming the author, using third-person pronouns, or
  * carrying an internal confidence tag is rejected rather than rewritten.
+ *
+ * This guards BOTH project and experience prose. It was project-only until an
+ * experience note (IRVL) published its "## Role" section verbatim: an
+ * authoring instruction that named a PhD student and hedged the reporting
+ * structure. Rejecting rather than rewriting is what makes that safe -- there
+ * is no partial cleanup that leaves half an internal note on the page.
+ * tests/work-content.test.ts asserts the result over both record types.
  */
-function publicProjectText(raw: string): string | null {
-  const text = plainProjectText(raw)
+function publicVaultText(raw: string): string | null {
+  const text = plainVaultText(raw)
     .replace(/\bKarthik Sai Yammanur's\b/gi, 'my')
     .replace(/\bKarthik Yammanur's\b/gi, 'my')
     .replace(/\bKarthik's\b/gi, 'my')
@@ -369,7 +376,7 @@ function extractProjectBody(body: string): ProjectBodySection[] {
 
   const flushParagraph = (): void => {
     if (paragraph.length === 0) return;
-    const text = publicProjectText(paragraph.join(' '));
+    const text = publicVaultText(paragraph.join(' '));
     if (text !== null) blocks.push({ kind: 'paragraph', text });
     paragraph = [];
   };
@@ -399,7 +406,7 @@ function extractProjectBody(body: string): ProjectBodySection[] {
     const levelTwo = /^## ([^#].*)$/.exec(trimmed)?.[1]?.trim();
     if (levelTwo !== undefined) {
       flushSection();
-      const heading = plainProjectText(levelTwo);
+      const heading = plainVaultText(levelTwo);
       sectionHeading = INTERNAL_PROJECT_SECTIONS.has(heading) ? null : heading;
       inTable = false;
       continue;
@@ -423,7 +430,7 @@ function extractProjectBody(body: string): ProjectBodySection[] {
     if (subheading !== undefined) {
       flushParagraph();
       flushList();
-      const text = publicProjectText(subheading);
+      const text = publicVaultText(subheading);
       if (text !== null) blocks.push({ kind: 'subheading', text });
       continue;
     }
@@ -435,7 +442,7 @@ function extractProjectBody(body: string): ProjectBodySection[] {
       const isOrdered = ordered !== undefined;
       if (listItems.length > 0 && listOrdered !== isOrdered) flushList();
       listOrdered = isOrdered;
-      const item = publicProjectText(ordered ?? unordered ?? '');
+      const item = publicVaultText(ordered ?? unordered ?? '');
       if (item !== null) listItems.push(item);
       continue;
     }
@@ -446,7 +453,7 @@ function extractProjectBody(body: string): ProjectBodySection[] {
       continue;
     }
     if (listItems.length > 0) {
-      const continued = publicProjectText(`${listItems.at(-1) ?? ''} ${trimmed}`);
+      const continued = publicVaultText(`${listItems.at(-1) ?? ''} ${trimmed}`);
       if (continued === null) listItems.pop();
       else listItems[listItems.length - 1] = continued;
       continue;
@@ -489,13 +496,13 @@ function extractProjectMetrics(body: string): Metric[] {
     if (isSeparatorRow(cells)) continue;
     if (cells.length !== headers.length) break;
 
-    const item = publicProjectText(cells[0] ?? '');
+    const item = publicVaultText(cells[0] ?? '');
     const details = cells.slice(1).map((cell, index) => {
-      const label = plainProjectText(headers[index + 1] ?? '');
-      const value = plainProjectText(cell);
+      const label = plainVaultText(headers[index + 1] ?? '');
+      const value = plainVaultText(cell);
       return `${label}: ${value}`;
     }).join('. ');
-    const value = publicProjectText(details);
+    const value = publicVaultText(details);
     if (item !== null && value !== null) out.push({ item, value, tag });
   }
   return out;
@@ -975,7 +982,7 @@ for (const note of projectNotes) {
   const team = parseTeamSize(fm.team_size);
   const dates = parseDates(fm.dates);
   const overviewSource = firstParagraph(note.body, 'Overview');
-  const overview = overviewSource === null ? null : publicProjectText(overviewSource);
+  const overview = overviewSource === null ? null : publicVaultText(overviewSource);
   if (overview === null) fail(note.file, 'no "## Overview" section with a paragraph');
 
   const project = {
@@ -1062,11 +1069,17 @@ for (const note of experienceNotes) {
     resume_ready: fm.resume_ready,
     link: fm.link,
     project_slug: resolveLink(fm.project, note.file, 'project', projectSlugs),
-    // No experience note has an "## Overview". Seven of the eight use
-    // "## Organization" then "## Role"; Role is the one that describes the
-    // work, so it is the analogue of a project's Overview. The eighth
-    // (Community Involvement) has neither and emits null.
-    overview: firstParagraph(note.body, 'Role'),
+    // No experience note has an "## Overview". The notes use "## Organization"
+    // then "## Role"; Role is the one that describes the work, so it is the
+    // analogue of a project's Overview.
+    //
+    // Sanitized through the same gate as a project overview, and for the same
+    // reason. A "## Role" section is authored prose, so it can carry an
+    // internal note the way IRVL's did. publicVaultText REJECTS rather than
+    // rewrites, so a note whose Role section is not publishable emits null and
+    // the page renders that role without prose. That is the intended outcome:
+    // a thin entry is honest, a half-scrubbed internal note is not.
+    overview: publicVaultText(firstParagraph(note.body, 'Role') ?? ''),
     metrics: extractMetrics(note.body),
   };
 
