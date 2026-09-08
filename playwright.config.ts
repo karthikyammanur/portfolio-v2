@@ -31,8 +31,8 @@ export default defineConfig({
     command: 'pnpm exec node --import ./tests/contact-provider.ts scripts/preview.ts',
     env: {
       PORT: String(PORT), CONTACT_FORM_SECRET: 'contact-test-secret',
-      RESEND_API_KEY: 're_test_fake', CONTACT_TO: 'inbox@example.com',
-      CONTACT_FROM: 'form@example.com', TURNSTILE_SECRET_KEY: 'test-secret',
+      GMAIL_USER: 'form@gmail.com', GMAIL_APP_PASSWORD: 'test-app-password',
+      CONTACT_TO: 'inbox@example.com', TURNSTILE_SECRET_KEY: 'test-secret',
       PUBLIC_TURNSTILE_SITE_KEY: 'test-site-key',
     },
     url: `http://localhost:${PORT}`,

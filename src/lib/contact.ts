@@ -279,8 +279,6 @@ export function headerSafe(value: string): string {
 }
 
 export interface MailPayload {
-  readonly from: string;
-  readonly to: string;
   readonly replyTo: string;
   readonly subject: string;
   readonly text: string;
@@ -297,7 +295,6 @@ export interface MailPayload {
  */
 export function buildMail(
   input: ContactInput,
-  options: { readonly from: string; readonly to: string },
 ): MailPayload {
   const organisation = input.organisation !== undefined && input.organisation !== '' ? input.organisation : '-';
 
@@ -318,8 +315,6 @@ export function buildMail(
   ].join('\n');
 
   return {
-    from: options.from,
-    to: options.to,
     replyTo: headerSafe(input.email),
     subject: headerSafe(`Contact form: ${input.name}`),
     text,

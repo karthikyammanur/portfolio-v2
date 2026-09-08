@@ -9,7 +9,8 @@ transferred between trees.
 ## Behavior
 
 `/contact` renders per request with `Cache-Control: private, no-store`, issuing a
-fresh HMAC-signed timing token. `/api/contact` validates and sends through Resend.
+fresh HMAC-signed timing token. `/api/contact` validates and sends through the
+provider-neutral mail seam in `src/lib/contact-mail.ts`.
 The other production pages remain static. The form supports native POST without
 JavaScript; redirects select authored result panels using a fragment. Submitted
 values never enter those panels or redirect URLs.
@@ -20,8 +21,8 @@ are disabled. Invalid fields receive associated error text and focus. Success
 retires the controls and provides a link to a fresh form. Reserved space keeps
 asynchronous results and the widget from shifting the page.
 
-Resend receives a `text` payload with no `html` property. The confirmation says
-the service accepted the message for delivery; it does not claim inbox arrival.
+Gmail SMTP receives a `text` payload with no `html` property. The confirmation
+says the service accepted the message for delivery; it does not claim inbox arrival.
 The agent connection block remains a labelled source comment with nothing visible.
 
 ## Decisions and limits
@@ -56,11 +57,12 @@ The agent connection block remains a labelled source comment with nothing visibl
 | `src/components/ContactForm.astro` | Native form, accessible states, lazy widget, retry handling, vanilla enhancement. |
 | `src/pages/api/contact.ts` | Bounded POST parsing, origin check, spam checks, validation, plain-text send and stable responses. |
 | `src/lib/contact.ts` | Shared schema, signed timing, hashed-IP limiter, Turnstile verifier, mail construction. |
+| `src/lib/contact-mail.ts` | Single transport seam and its Gmail SMTP implementation. |
 | `content/site.json` | Contact labels, states and actionable errors. |
 | `src/lib/site.ts` | Strict schema for the contact copy. |
 | `.env.example` | Runtime configuration names and local setup notes; no credentials. |
-| `package.json` | Resend, runtime-aware preview, local env loading, snapshot gate and contact screenshots. |
-| `pnpm-lock.yaml` | Approved Resend dependency lock entries. |
+| `package.json` | Nodemailer, runtime-aware preview, local env loading, snapshot gate and contact screenshots. |
+| `pnpm-lock.yaml` | Approved Nodemailer dependency lock entries; Resend removed. |
 | `scripts/built-server.ts` | Loads the actual Vercel build handler. |
 | `scripts/preview.ts` | Serves built static pages and runtime routes locally, negotiates gzip, and isolates shell output. |
 | `scripts/render-contact.ts` | Non-deployed contact HTML evidence after each build. |
@@ -72,15 +74,13 @@ The agent connection block remains a labelled source comment with nothing visibl
 | `tests/contact-content.test.ts` | Copy strictness and error-code coverage. |
 | `tests/contact-endpoint.test.ts` | Shared validation and spam-rule tests. |
 | `tests/contact-handler.test.ts` | Actual handler delivery, rejections, missing configuration and inert markup. |
-| `tests/contact-provider.ts` | Test-only Resend capture and single-use Turnstile transport. Never imported by application code. |
+| `tests/contact-mail.test.ts` | Gmail SMTP settings, missing configuration, failure handling and plain-text delivery. |
+| `tests/contact-provider.ts` | Test-only mail capture and single-use Turnstile transport. Never imported by application code. |
 | `tests/e2e/archive.spec.ts` | Additional unavailable-image regression test; original alignment and real-image decode assertions retained. |
 | `tests/e2e/contact.spec.ts` | Browser flows, native submission, fresh tokens, axe, CLS and screenshots. |
 | `tests/e2e-shell/shell.spec.ts` | Fixture script parity plus shared-script presence on the real contact page. |
 | `tests/work-content.test.ts` | Publication gate includes hybrid output and rendered contact. |
 | `docs/reference/contact/` | Initial, error and success screenshots plus verbatim spam responses. |
-
-The pre-existing `content/experiences.json` diff was retained. Extraction reports
-it already matches the local vault; no generated portfolio data was hand-edited.
 
 ## Live configuration
 
@@ -88,21 +88,23 @@ Set these in ignored `.env.local` for local testing, and in Vercel's environment
 for production:
 
 ```
-RESEND_API_KEY
+GMAIL_USER
+GMAIL_APP_PASSWORD
 CONTACT_TO
-CONTACT_FROM
 CONTACT_FORM_SECRET
 PUBLIC_TURNSTILE_SITE_KEY
 TURNSTILE_SECRET_KEY
 ```
 
-`CONTACT_FROM` must use a Resend-verified sender. `CONTACT_FORM_SECRET` must be a
-long random secret. `pnpm dev` and `pnpm preview` load the local file; automated
-tests supply fake credentials and mock provider transport independently.
+`GMAIL_APP_PASSWORD` is Google's generated app password, never the account
+password. Gmail sends as `GMAIL_USER`; `CONTACT_FORM_SECRET` must be a long random
+secret. `pnpm dev` and `pnpm preview` load the local file; automated tests supply
+fake credentials and mock provider transport independently.
 
-Live inbox receipt and the received MIME body still require the real credentials.
-At handoff inspection, `.env.local` contained Cloudinary and vault configuration
-only. Mock delivery is evidence of the application flow, not real inbox delivery.
+Live inbox receipt and received-message inspection require the preview deployment.
+The required variable names are present in ignored `.env.local`; their values are
+never copied into source or build output. Mock delivery proves the application
+flow, while preview acceptance proves Gmail SMTP from the serverless environment.
 
 ## Spam evidence
 
@@ -114,7 +116,7 @@ timing:    {"ok":false,"error":"too_fast"}
 Turnstile: {"ok":false,"error":"challenge"}
 ```
 
-The provider transport was mocked for these checks. The raw responses and their
+The mail transport was mocked for these checks. The raw responses and their
 test environment are recorded in [spam-evidence.json](spam-evidence.json).
 
 ## Screenshot index
@@ -132,7 +134,7 @@ test environment are recorded in [spam-evidence.json](spam-evidence.json).
 
 - `pnpm verify`: exit 0 with `SHELL_PORT=4334` and `PREVIEW_PORT=4331`, avoiding
   other worktrees and test processes on default ports. Lint and type checking passed with no errors. There were
-  277 passing unit tests, 130 passing browser tests, two existing archive skips,
+  287 passing unit tests, 136 passing browser tests, two existing archive skips,
   and 18 passing shell tests.
 - The contact suite covers all three widths and both registers. Axe reports no
   violations, and the observed contact CLS is exactly zero for initial load,

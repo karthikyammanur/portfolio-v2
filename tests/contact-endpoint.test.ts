@@ -220,8 +220,6 @@ describe('rate limit', () => {
 /* -------------------------------------------------------------------------- */
 
 describe('the message', () => {
-  const options = { from: 'form@example.com', to: 'inbox@example.com' };
-
   /*
    * The property that makes a submitted <script> inert: there is no html part
    * for a mail client to interpret. Not escaping, which can be got wrong -- the
@@ -233,9 +231,9 @@ describe('the message', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
 
-    const mail = buildMail(result.data, options);
+    const mail = buildMail(result.data);
     expect(mail).not.toHaveProperty('html');
-    expect(Object.keys(mail).sort()).toEqual(['from', 'replyTo', 'subject', 'text', 'to']);
+    expect(Object.keys(mail).sort()).toEqual(['replyTo', 'subject', 'text']);
     // The markup survives verbatim as text, which is exactly right: it is
     // readable, and it is not executable.
     expect(mail.text).toContain(script);
@@ -245,7 +243,7 @@ describe('the message', () => {
     for (const message of ['<img src=x onerror=alert(1)>', '<b>bold</b>', 'plain text here']) {
       const result = validate({ ...valid, message: `${message} and some more words` });
       if (!result.ok) continue;
-      expect(buildMail(result.data, options)).not.toHaveProperty('html');
+      expect(buildMail(result.data)).not.toHaveProperty('html');
     }
   });
 
@@ -258,7 +256,7 @@ describe('the message', () => {
     const result = validate({ ...valid, name: 'Ada\r\nBcc: attacker@example.com' });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    const mail = buildMail(result.data, options);
+    const mail = buildMail(result.data);
     expect(mail.subject).not.toContain('\n');
     expect(mail.subject).not.toContain('\r');
   });
@@ -266,13 +264,13 @@ describe('the message', () => {
   it('replies to the submitted address', () => {
     const result = validate(valid);
     if (!result.ok) return;
-    expect(buildMail(result.data, options).replyTo).toBe(valid.email);
+    expect(buildMail(result.data).replyTo).toBe(valid.email);
   });
 
   it('marks an absent organisation rather than leaving a blank line', () => {
     const result = validate({ ...valid, organisation: undefined });
     if (!result.ok) return;
-    expect(buildMail(result.data, options).text).toContain('Organisation: -');
+    expect(buildMail(result.data).text).toContain('Organisation: -');
   });
 });
 

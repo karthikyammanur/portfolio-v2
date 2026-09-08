@@ -5,12 +5,11 @@ mkdirSync('.astro', { recursive: true });
 writeFileSync('.astro/contact-test-mail.jsonl', '');
 const networkFetch = globalThis.fetch;
 const consumedTokens = new Set<string>();
+Reflect.set(globalThis, Symbol.for('karthikyammanur.contact.test-mail-transport'), async (mail: unknown) => {
+  appendFileSync('.astro/contact-test-mail.jsonl', `${JSON.stringify(mail)}\n`);
+});
 globalThis.fetch = async (input, init) => {
   const url = input instanceof Request ? input.url : String(input);
-  if (url === 'https://api.resend.com/emails') {
-    appendFileSync('.astro/contact-test-mail.jsonl', `${String(init?.body)}\n`);
-    return Response.json({ id: 'test-message' });
-  }
   if (url === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
     const body = new URLSearchParams(String(init?.body));
     const token = body.get('response') ?? '';

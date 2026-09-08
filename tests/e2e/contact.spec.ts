@@ -8,7 +8,7 @@ import site from '../../content/site.json' with { type: 'json' };
 const copy = site.contact;
 const shots = join(process.cwd(), 'docs/reference/contact');
 
-// Browser widget and server provider transport are independently mocked. The
+// Browser widget and server mail transport are independently mocked. The
 // browser still submits to the built endpoint, which must verify and send.
 test.beforeEach(async ({ page }) => {
   await page.setExtraHTTPHeaders({ 'x-forwarded-for': crypto.randomUUID() });
@@ -340,6 +340,6 @@ test('records each spam rejection from the built endpoint', async ({ request, ba
     evidence.push({ layer: attempt.label, status: response.status(), body });
   }
   writeFileSync(join(shots, 'spam-evidence.json'), JSON.stringify({
-    environment: 'Built endpoint; Cloudflare and Resend transport mocked', rejections: evidence,
+    environment: 'Built endpoint; Cloudflare and mail transport mocked', rejections: evidence,
   }, null, 2) + '\n');
 });

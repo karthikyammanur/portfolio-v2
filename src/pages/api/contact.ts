@@ -7,7 +7,7 @@
  *
  * ORDER OF CHECKS IS DELIBERATE: cheapest and least forgeable first, so an
  * abusive request is refused before it costs a network call to Cloudflare or a
- * message to Resend.
+ * message to the configured mail transport.
  *
  *   1. method and shape
  *   2. rate limit          (no I/O)
@@ -20,7 +20,6 @@
  * request whether or not the browser ran anything.
  */
 import type { APIRoute } from 'astro';
-import { Resend } from 'resend';
 import {
   validate,
   honeypotTripped,
@@ -34,6 +33,7 @@ import {
   type ErrorCode,
   type FieldErrors,
 } from '../../lib/contact.ts';
+import { sendContactMail } from '../../lib/contact-mail.ts';
 
 export const prerender = false;
 
@@ -74,10 +74,7 @@ function reply(
 
 export const POST: APIRoute = async ({ request }) => {
   const secret = formSecret();
-  const resendKey = process.env['RESEND_API_KEY'];
   const turnstileSecret = process.env['TURNSTILE_SECRET_KEY'];
-  const to = process.env['CONTACT_TO'];
-  const from = process.env['CONTACT_FROM'];
 
   if (!secret) return reply(request, 503, { ok: false, error: 'unavailable' });
   const origin = request.headers.get('origin');
@@ -159,33 +156,14 @@ export const POST: APIRoute = async ({ request }) => {
     return reply(request, 422, { ok: false, error: result.first, errors: result.errors });
   }
 
-  if (!resendKey || !to || !from) {
+  // Plain text only. No `html` field is ever set, which makes submitted markup
+  // inert on arrival structurally rather than relying on escaping.
+  const delivery = await sendContactMail(buildMail(result.data));
+  if (!delivery.ok) {
     // Misconfiguration is a server fault, and the visitor is told to email
     // directly rather than being left believing the message was sent.
-    console.error('contact: RESEND_API_KEY, CONTACT_TO, or CONTACT_FROM is not configured.');
-    return reply(request, 500, { ok: false, error: 'unavailable' });
-  }
-
-  const mail = buildMail(result.data, { from, to });
-
-  try {
-    const resend = new Resend(resendKey);
-    // text only. No `html` field is ever set, which is what makes a submitted
-    // <script> inert on arrival -- structurally, not by escaping.
-    const sent = await resend.emails.send({
-      from: mail.from,
-      to: mail.to,
-      replyTo: mail.replyTo,
-      subject: mail.subject,
-      text: mail.text,
-    });
-    if (sent.error !== null) {
-      console.error('contact: resend rejected the message', sent.error);
-      return reply(request, 502, { ok: false, error: 'unavailable' });
-    }
-  } catch (error) {
-    console.error('contact: resend threw', error instanceof Error ? error.name : 'unknown');
-    return reply(request, 502, { ok: false, error: 'unavailable' });
+    const status = delivery.reason === 'configuration' ? 500 : 502;
+    return reply(request, status, { ok: false, error: 'unavailable' });
   }
 
   return reply(request, 200, { ok: true });

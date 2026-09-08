@@ -1,5 +1,5 @@
 {
-  "environment": "Built endpoint; Cloudflare and Resend transport mocked",
+  "environment": "Built endpoint; Cloudflare and mail transport mocked",
   "rejections": [
     {
       "layer": "honeypot",
