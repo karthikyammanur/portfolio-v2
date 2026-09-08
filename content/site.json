@@ -62,6 +62,18 @@
     "result_basis": "Basis",
     "estimated_value": "Approximately {value}"
   },
+  "experience": {
+    "title": "Experience",
+    "roles_label": "Roles",
+    "roles": "roles",
+    "community_label": "Leadership and community",
+    "skills_label": "Skills",
+    "current": "Current",
+    "dates": "Dates",
+    "location": "Location",
+    "arrangement": "Arrangement",
+    "stack": "Stack"
+  },
   "archive": {
     "location_navigation": "Archive locations",
     "location_count": "{location} / {count} photographs",

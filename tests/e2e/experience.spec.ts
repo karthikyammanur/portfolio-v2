@@ -1,0 +1,102 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import site from '../../content/site.json' with { type: 'json' };
+import experiences from '../../content/experiences.json' with { type: 'json' };
+import skills from '../../content/skills.json' with { type: 'json' };
+import { expectJsonCopy } from './content-copy.ts';
+
+const all = experiences.experiences;
+const roles = all.filter((entry) => entry.category === 'research' || entry.category === 'internship');
+const community = all.filter((entry) => entry.category === 'leadership' || entry.category === 'volunteer');
+const currentResearch = all.filter((entry) => entry.current && entry.category === 'research');
+
+async function prepare(page: Page, path: string, theme: 'light' | 'dark'): Promise<void> {
+  await page.emulateMedia({ colorScheme: theme, reducedMotion: 'no-preference' });
+  await page.addInitScript((value) => {
+    localStorage.setItem('theme', value);
+    Reflect.set(window, '__layoutShift', 0);
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { hadRecentInput: boolean; value: number };
+        if (!shift.hadRecentInput) {
+          Reflect.set(window, '__layoutShift', Reflect.get(window, '__layoutShift') + shift.value);
+        }
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  }, theme);
+  await page.goto(path);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+  await expectJsonCopy(page);
+}
+
+async function verifyCommon(page: Page): Promise<void> {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(await page.evaluate(() => Reflect.get(window, '__layoutShift'))).toBe(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  const html = await page.content();
+  expect(html).not.toMatch(/\[(?:missing|unverified)\]/i);
+  expect(html).not.toMatch(/LINKBANK/i);
+  // The IRVL note's internal reference language, in every form it took.
+  expect(html).not.toMatch(/can[_\s]vouch/i);
+  expect(html).not.toMatch(/jishnu|padalunkal/i);
+  expect(html).not.toMatch(/not a formal(?:ly)? (?:supervisor|appointed)/i);
+  expect(html).not.toMatch(/affiliation status|roster entry|read this before writing/i);
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`/experience ${theme}: nine roles, current markers, skills, CLS, axe, screenshot`, async ({ page }, info) => {
+    await prepare(page, '/experience', theme);
+    await expect(page.locator('h1')).toHaveText(site.experience.title);
+
+    // Nine roles across the two bands, and no numbering on any of them: these
+    // positions overlap in time, so an index would assert an order the content
+    // does not have.
+    const entries = page.locator('main .entry');
+    await expect(entries).toHaveCount(all.length);
+    await expect(page.locator('main h3')).toHaveCount(all.length);
+    await expect(entries.first().locator('.row')).toHaveCount(0);
+
+    // Both concurrent research roles say so on their face.
+    expect(currentResearch).toHaveLength(2);
+    for (const entry of currentResearch) {
+      const row = page.locator('main .entry').filter({ hasText: entry.role }).first();
+      await expect(row).toContainText(site.experience.current);
+    }
+    const currentCount = all.filter((entry) => entry.current).length;
+    await expect(page.getByText(site.experience.current, { exact: true })).toHaveCount(currentCount);
+
+    // The three bands, and the split between roles and community.
+    await expect(page.getByRole('heading', { name: site.experience.roles_label })).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: site.experience.community_label })).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: site.experience.skills_label })).toHaveCount(1);
+    for (const entry of community) {
+      await expect(page.locator('main .entry').filter({ hasText: entry.org }).first()).toBeVisible();
+    }
+    expect(roles).toHaveLength(7);
+    expect(community).toHaveLength(2);
+
+    // The complete skills inventory, every group and every entry.
+    for (const category of skills.categories) {
+      const group = page.locator('main .skill-group').filter({ hasText: category.name }).first();
+      await expect(group).toBeVisible();
+      for (const skill of category.skills) {
+        await expect(group.getByText(skill, { exact: true }).first()).toBeVisible();
+      }
+    }
+
+    // The hero and its aberration belong to the index alone.
+    await expect(page.locator('[data-hero-title]')).toHaveCount(0);
+    await expect(page.locator('[data-hover-aberration]')).toHaveCount(0);
+
+    await verifyCommon(page);
+    const path = join(process.cwd(), 'docs/reference/experience');
+    mkdirSync(path, { recursive: true });
+    await page.screenshot({
+      path: join(path, `${info.project.name}-${theme === 'light' ? 'paper' : 'plate'}.png`),
+      fullPage: true,
+    });
+  });
+}

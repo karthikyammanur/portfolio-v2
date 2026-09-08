@@ -13,7 +13,7 @@ const SHELL_DIST = '.astro/shell-dist';
 const SCRIPT_SRC = /<script\b[^>]*\bsrc=/;
 const SCRIPT_BODY = /<script[^>]*>([\s\S]*?)<\/script>/g;
 
-async function open(page: Page, theme: 'light' | 'dark', path = '/experience') {
+async function open(page: Page, theme: 'light' | 'dark', path = '/hackathons') {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
   await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
   await page.goto(path);
@@ -170,7 +170,7 @@ test('colophon palettes come from the current token values', async ({ page }) =>
 
 test('every fixture retains the pre-shell script bodies', async () => {
   const files = [
-    'experience', 'hackathons',
+    'hackathons',
     'contact', 'colophon', 'unlisted',
   ].map((route) => join(SHELL_DIST, route, 'index.html'));
   expect(files.length, 'no shell fixtures were built').toBeGreaterThan(0);

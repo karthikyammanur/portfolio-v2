@@ -7,13 +7,29 @@ import { isMissingTag, isUnverifiedTag, ProjectSchema } from '../scripts/schema.
 import type { Project } from '../scripts/schema.ts';
 
 const typedProjects = projects.projects as Project[];
-const publishedProse = typedProjects.flatMap((project) => [
-  project.overview,
-  ...project.body_sections.flatMap((section) => [
-    section.heading,
-    ...section.blocks.flatMap((block) => block.kind === 'list' ? block.items : [block.text]),
+/*
+ * Experience overviews belong here, not only project prose.
+ *
+ * They were absent until an experience note (IRVL) published its "## Role"
+ * section verbatim: an authoring instruction that named a PhD student and
+ * hedged the reporting structure. The regex below would have caught it on
+ * three counts the day it landed. It never ran, because this array was built
+ * from projects alone while the extractor sanitized only the project path.
+ *
+ * Both halves are fixed now -- scripts/extract-vault.ts routes an experience
+ * overview through publicVaultText -- and this is the half that keeps it
+ * fixed, because the gate outlives any one record.
+ */
+const publishedProse = [
+  ...typedProjects.flatMap((project) => [
+    project.overview,
+    ...project.body_sections.flatMap((section) => [
+      section.heading,
+      ...section.blocks.flatMap((block) => block.kind === 'list' ? block.items : [block.text]),
+    ]),
   ]),
-]).filter((text): text is string => text !== null);
+  ...experiences.experiences.map((experience) => experience.overview),
+].filter((text): text is string => text !== null);
 
 describe('work content boundary', () => {
   it('publishes seventeen typed project records with a result table', () => {
@@ -48,7 +64,7 @@ describe('work content boundary', () => {
     expect(isUnverifiedTag('unverified, audit pending')).toBe(true);
   });
 
-  it('keeps internal annotations and third-person author prose out of public records', () => {
+  it('keeps internal annotations and third-person author prose out of projects and experiences', () => {
     const violations = publishedProse.filter((text) =>
       /\[(?:missing|unverified)\]|\bKarthik\b|\b(?:he|him|his)\b|DO NOT USE|Unresolved|Metadata resolved|—/i.test(text),
     );
