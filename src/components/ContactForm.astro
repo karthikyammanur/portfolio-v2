@@ -1,0 +1,529 @@
+---
+/** Progressive enhancement of a native POST form. Fields and states follow
+ * the existing grid and neutral tokens; form styling is an uncovered decision. */
+import { site } from '../lib/site.ts';
+import { formSecret, signTimestamp, HONEYPOT_FIELD, LIMITS, ERROR_CODES } from '../lib/contact.ts';
+import Meta from './primitives/Meta.astro';
+import Body from './primitives/Body.astro';
+import Control from './primitives/Control.astro';
+import { gridStyle, type Span } from './primitives/grid.ts';
+
+interface Props {
+  readonly span?: Span;
+}
+
+const { span }: Props = Astro.props;
+const copy = site.contact;
+
+const secret = formSecret();
+const issued = secret ? signTimestamp(Date.now(), secret) : '';
+const siteKey = process.env['PUBLIC_TURNSTILE_SITE_KEY'] ?? '';
+
+const fields = [
+  {
+    name: 'name', label: copy.name_label, type: 'text',
+    autocomplete: 'name', required: true, max: LIMITS.name,
+  },
+  {
+    name: 'email', label: copy.email_label, type: 'email',
+    autocomplete: 'email', required: true, max: LIMITS.email,
+  },
+  {
+    name: 'organisation', label: copy.organisation_label, type: 'text',
+    autocomplete: 'organization', required: false, max: LIMITS.organisation,
+  },
+] as const;
+
+/*
+ * Every outcome, rendered with each request. The endpoint redirects to the
+ * fragment naming one of these ids and CSS reveals the match, so the no-JS path
+ * does not need script execution or reflected submitted values.
+ */
+const outcomes = [
+  { id: 'contact-sent', title: copy.success_title, body: copy.success_body, failed: false },
+  ...ERROR_CODES.map((code) => ({
+    id: `contact-${code}`,
+    title: copy.error_title,
+    body: copy.errors[code],
+    failed: true,
+  })),
+];
+---
+
+<div class:list={['contact-form', { placed: span !== undefined }]} style={gridStyle(span)}>
+  {/*
+    The result panels.
+
+    All of them exist in the HTML and all are hidden until either :target names
+    one (no JavaScript) or the script unhides one (enhanced). role="status"
+    announces politely on success; role="alert" interrupts on failure, because a
+    failed send is the one thing a visitor must not walk away believing worked.
+  */}
+  <div class="results" data-contact-results>
+    {outcomes.map((outcome) => (
+      <div
+        class:list={['result', { failed: outcome.failed }]}
+        id={outcome.id}
+        role={outcome.failed ? 'alert' : 'status'}
+        tabindex="-1"
+        data-contact-result
+        data-outcome={outcome.id}
+      >
+        <Meta class="result-title">{outcome.title}</Meta>
+        <Body measure={false}>{outcome.body}</Body>
+        {!outcome.failed && <Control href="/contact">{copy.another}</Control>}
+      </div>
+    ))}
+  </div>
+
+  <form
+    class="form"
+    data-contact-form
+    method="POST"
+    action="/api/contact"
+  >
+    <input type="hidden" name="issued" value={issued} />
+
+    {/*
+      Honeypot. Clipped to zero size for people, hidden from assistive
+      technology by aria-hidden on this wrapper, and kept out of the tab order by
+      tabindex -1, so it is neither seen, reachable, nor announced. It remains a
+      real input in the DOM, which is what a bot filling every field will trip.
+    */}
+    <div class="decoy" aria-hidden="true">
+      <label for="contact-company-website">{copy.decoy_label}</label>
+      {/* aria-hidden on the input itself, not only on the wrapper: an input is
+          a focusable control, and some accessibility trees keep it reachable
+          through the forms rotor even when an ancestor is hidden. */}
+      <input
+        id="contact-company-website"
+        type="text"
+        name={HONEYPOT_FIELD}
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+      />
+    </div>
+
+    {fields.map((field) => (
+      <p class="field" data-field={field.name}>
+        <label class="field-label" for={`contact-${field.name}`}>
+          <span class="field-name">{field.label}</span>
+          {!field.required && <span class="field-note">{copy.optional}</span>}
+        </label>
+        <input
+          class="field-input"
+          id={`contact-${field.name}`}
+          name={field.name}
+          type={field.type}
+          maxlength={field.max}
+          required={field.required}
+          autocomplete={field.autocomplete}
+          aria-describedby={`contact-${field.name}-error`}
+        />
+        {/* Filled by the enhancement script. The no-JS path states the problem
+            in the result panel instead, which the redirect targets. */}
+        <span class="field-error" id={`contact-${field.name}-error`} data-field-error></span>
+      </p>
+    ))}
+
+    <p class="field" data-field="message">
+      <label class="field-label" for="contact-message">
+        <span class="field-name">{copy.message_label}</span>
+      </label>
+      <textarea
+        class="field-input field-textarea"
+        id="contact-message"
+        name="message"
+        rows="6"
+        minlength={LIMITS.messageMin}
+        maxlength={LIMITS.messageMax}
+        required
+        aria-describedby="contact-message-error"
+      />
+      <span class="field-error" id="contact-message-error" data-field-error></span>
+    </p>
+
+    {/*
+      Turnstile mounts here. The box reserves its height up front so injecting
+      the widget later shifts nothing: the CLS budget for this site is 0.000, and
+      a third-party iframe appearing mid-layout is the classic way to lose it.
+    */}
+    <div class="challenge" data-contact-challenge data-sitekey={siteKey}></div>
+
+    <div class="actions">
+      {/* Control forwards `class` but not arbitrary data-* attributes, so the
+          script hooks this class. Changing the shared primitive to spread props
+          would be a wider change than this page is entitled to make. */}
+      <Control type="submit" bordered class="submit contact-submit">{copy.submit}</Control>
+    </div>
+  </form>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const results = document.querySelector<HTMLElement>('[data-contact-results]');
+  const challenge = document.querySelector<HTMLElement>('[data-contact-challenge]');
+  const submit = document.querySelector<HTMLButtonElement>('.contact-submit');
+
+  interface Reply {
+    readonly ok?: boolean;
+    readonly error?: string;
+    readonly errors?: Record<string, string>;
+  }
+
+  if (form !== null && results !== null && challenge !== null && submit !== null) {
+    const copy: Record<string, string> = JSON.parse(
+      document.querySelector<HTMLScriptElement>('#contact-copy')?.textContent ?? '{}',
+    );
+    const label = submit.querySelector<HTMLElement>('.label') ?? submit;
+    const idle = label.textContent ?? '';
+    let loaded = false;
+    type Turnstile = { render: (node: HTMLElement, options: Record<string, string>) => string;
+      reset: (id: string) => void };
+    const api = () => (window as Window & { turnstile?: Turnstile }).turnstile;
+    let widget: string | undefined;
+
+    // Turnstile costs ~50KB of third-party JavaScript. Loading it on first
+    // interaction keeps a cold page load at zero third-party bytes, which is
+    // what protects the performance and CLS budgets.
+    const loadChallenge = (): void => {
+      if (loaded || challenge.dataset.sitekey === '') return;
+      loaded = true;
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.addEventListener('load', () => {
+        widget = api()?.render(challenge, {
+          sitekey: challenge.dataset.sitekey ?? '', size: 'flexible',
+          theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+        });
+      });
+      script.addEventListener('error', () => { loaded = false; });
+      document.head.append(script);
+    };
+    form.addEventListener('focusin', loadChallenge);
+
+    /*
+     * Reveal one of the panels already in the document. Nothing is constructed
+     * from a response, so there is no string from the network that could become
+     * markup -- the enhanced path shows exactly what the no-JS path would.
+     */
+    const show = (outcome: string): void => {
+      history.replaceState(null, '', location.pathname);
+      let shown = false;
+      for (const panel of results.querySelectorAll<HTMLElement>('[data-contact-result]')) {
+        const match = panel.dataset.outcome === outcome;
+        panel.classList.toggle('shown', match);
+        if (match) shown = true;
+      }
+      if (!shown) return;
+      const panel = results.querySelector<HTMLElement>(`[data-outcome="${outcome}"]`);
+      panel?.focus();
+    };
+
+    const clearFieldErrors = (): void => {
+      for (const node of form.querySelectorAll<HTMLElement>('[data-field-error]')) {
+        node.textContent = '';
+      }
+      for (const input of form.querySelectorAll<HTMLElement>('.field-input')) {
+        input.removeAttribute('aria-invalid');
+      }
+    };
+
+    form.addEventListener('submit', (event) => {
+      // Let the browser handle its own constraint messages first; only take
+      // over once the form is natively valid.
+      if (!form.checkValidity()) return;
+      event.preventDefault();
+      if (submit.disabled) return;
+      loadChallenge();
+
+      clearFieldErrors();
+      submit.disabled = true;
+      submit.setAttribute('aria-disabled', 'true');
+      label.textContent = copy['sending'] ?? idle;
+
+      const data = new FormData(form);
+      data.set('enhanced', '1');
+      fetch('/api/contact', {
+        method: 'POST',
+        headers: { accept: 'application/json' },
+        body: data,
+      })
+        .then((response) => response.json().then((body: Reply) => ({ response, body })))
+        .then(({ response, body }) => {
+          if (response.ok && body.ok === true) {
+            form.style.height = `${form.getBoundingClientRect().height}px`;
+            form.classList.add('sent');
+            form.inert = true;
+            show('contact-sent');
+            return;
+          }
+
+          let first: HTMLElement | null = null;
+          for (const [field, code] of Object.entries(body.errors ?? {})) {
+            const node = form.querySelector<HTMLElement>(`[data-field="${field}"] [data-field-error]`);
+            const input = form.querySelector<HTMLElement>(`[data-field="${field}"] .field-input`);
+            if (node === null || input === null) continue;
+            node.textContent = copy[code] ?? '';
+            input.setAttribute('aria-invalid', 'true');
+            first ??= input;
+          }
+
+          show(`contact-${body.error ?? 'unavailable'}`);
+          // A field-level failure is fixed in the field, so focus goes there
+          // rather than to the summary the visitor cannot act on.
+          first?.focus();
+        })
+        .catch(() => {
+          show('contact-unavailable');
+        })
+        .finally(() => {
+          if (widget !== undefined) api()?.reset(widget);
+          submit.disabled = false;
+          submit.removeAttribute('aria-disabled');
+          label.textContent = idle;
+        });
+    });
+  }
+</script>
+
+{/*
+  Copy for the enhancement script, as data rather than code.
+  budget.ts skips application/json blocks when counting client JS, correctly:
+  this is content the script reads, not script itself. It keeps authored copy in
+  site.json rather than duplicating strings into the bundle.
+*/}
+<script type="application/json" id="contact-copy" is:inline set:html={JSON.stringify({
+  sending: copy.sending,
+  success_title: copy.success_title,
+  success_body: copy.success_body,
+  error_title: copy.error_title,
+  ...copy.errors,
+}).replaceAll('<', '\\u003c')} />
+
+<style>
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin: 0;
+  }
+
+  /*
+   * A field is a label, a control, and a rule. design-system.md section 5:
+   * structure comes from horizontal rules, and nothing is boxed into a card --
+   * so the input carries a single bottom rule rather than four borders.
+   */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    min-width: 0;
+  }
+
+  .field-label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: uppercase;
+  }
+
+  /*
+   * The label sits at --ink, not --gray-500. design-system.md section 2 forbids
+   * --gray-500 "for anything a user needs to act on", and a form label is
+   * exactly that. The optional note stays at --gray-500 because it is a remark
+   * about the field, not the field's name.
+   */
+  .field-name {
+    color: var(--ink);
+  }
+
+  .field-note {
+    @apply text-(--gray-500);
+  }
+
+  .field-input {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+    color: var(--ink);
+    background: none;
+    border: 0;
+    border-block-end: 1px solid var(--gray-300);
+    /* Section 11: border-radius 0 everywhere. */
+    border-radius: 0;
+    padding: var(--space-2) 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .field-input {
+      transition: border-color 120ms linear;
+    }
+  }
+
+  .field-input:hover {
+    border-block-end-color: var(--ink);
+  }
+
+  /* Section 11, verbatim: a visible 1px accent outline offset 2px. */
+  .field-input:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+    border-block-end-color: var(--ink);
+  }
+
+  .field-textarea {
+    resize: vertical;
+    /* A fixed rows count plus a floor means the field never reflows the page
+     * as it gains content. CLS budget is 0.000. */
+    min-height: calc(var(--space-10) + var(--space-6));
+  }
+
+  /*
+   * The error state is structural, not chromatic. There is no error token in
+   * tokens.css, and --artifact-b red is misregistration-only: rejection item 5
+   * fails the build if red appears with nothing hovered. So an invalid field
+   * states its rule at full --ink weight and says what to do beneath it.
+   */
+  .field-input[aria-invalid='true'] {
+    border-block-end-color: var(--ink);
+  }
+
+  /*
+   * --gray-700 through Tailwind's parenthesis form, not the colour longhand.
+   * The colour gate matches that longhand followed by a neutral token's name
+   * and cannot tell a token from the CSS named colour -- same workaround, and
+   * same reason, as Meta.astro and Body.astro.
+   */
+  .field-error {
+    min-height: calc(var(--text-meta) * var(--leading-meta) * 3);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: uppercase;
+    @apply text-(--gray-700);
+  }
+
+  /* Reserve the error lines so an asynchronous validation reply cannot shift fields. */
+  .field-error:empty {
+    visibility: hidden;
+  }
+
+  /*
+   * Reserve the challenge's height before it exists. An iframe appearing in
+   * flow after load is the standard way to lose a CLS budget.
+   */
+  .challenge {
+    min-height: var(--space-9);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  /*
+   * Every outcome is in the document; none is shown until the URL fragment
+   * names one (no JavaScript) or the script adds .shown (enhanced). Hidden by
+   * `display: none` so hidden panels are out of the accessibility tree too --
+   * thirteen simultaneously announced alerts would be worse than no panel.
+   */
+  .results {
+    min-height: calc(var(--space-10) + var(--space-6));
+  }
+
+  .form.sent > * {
+    visibility: hidden;
+  }
+
+  .result {
+    display: none;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .result:target,
+  .result.shown {
+    display: flex;
+  }
+
+  .result:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /*
+   * A failed submission leaves the form on screen to be corrected. A successful
+   * one has nothing left to do, so the form goes away and the confirmation is
+   * the only thing left -- the no-JS equivalent of the script hiding it.
+   */
+  .results:has(#contact-sent:target) ~ .form {
+    display: none;
+  }
+
+  .result-title {
+    color: var(--ink);
+  }
+
+  /*
+   * The honeypot.
+   *
+   * Clipped to nothing rather than moved off-screen. Off-screen still counts as
+   * visible to a layout engine -- and to some assistive technology -- whereas a
+   * zero-size clipped box with no pointer events is genuinely unreachable by a
+   * person while remaining a real, fillable input in the DOM for a bot that
+   * populates every field it can find.
+   *
+   * aria-hidden on the wrapper keeps it out of the accessibility tree and
+   * tabindex -1 keeps it out of the tab order, so it is unreachable by keyboard,
+   * pointer, and screen reader alike.
+   */
+  .decoy,
+  .decoy input,
+  .decoy label {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+    opacity: 0;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .placed {
+    grid-column: var(--cs) / var(--ce);
+  }
+
+  @media (width >= 768px) {
+    .placed {
+      grid-column: var(--cs-md) / var(--ce-md);
+    }
+  }
+
+  @media (width >= 1200px) {
+    .placed {
+      grid-column: var(--cs-wide) / var(--ce-wide);
+    }
+  }
+</style>

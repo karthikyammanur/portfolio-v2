@@ -104,6 +104,55 @@ export const SiteSchema = z.object({
     next: prose(),
     close: prose(),
   }).strict(),
+  /*
+   * Contact copy. Every string is prose(), which forbids digits -- so the field
+   * limits are never named in copy. "Longer than the form accepts" is the
+   * digit-free way to say the same thing, and the actual numbers live in
+   * src/lib/contact.ts where they belong.
+   *
+   * The error keys match ERROR_CODES in src/lib/contact.ts exactly. A code with
+   * no copy string would render an empty message, so the two are asserted
+   * against each other in tests/contact-content.test.ts.
+   */
+  contact: z.object({
+    title: prose(),
+    intro: prose(),
+    form_label: prose(),
+    name_label: prose(),
+    email_label: prose(),
+    organisation_label: prose(),
+    optional: prose(),
+    message_label: prose(),
+    required: prose(),
+    submit: prose(),
+    sending: prose(),
+    success_title: prose(),
+    success_body: prose(),
+    another: prose(),
+    error_title: prose(),
+    summary: prose(),
+    direct_label: prose(),
+    links_label: prose(),
+    agent_label: prose(),
+    /* The honeypot's label. Never shown and never announced, but it is a
+       published string in the markup, so it lives here like the rest. */
+    decoy_label: prose(),
+    errors: z.object({
+      name_required: prose(),
+      name_long: prose(),
+      email_required: prose(),
+      email_invalid: prose(),
+      organisation_long: prose(),
+      message_required: prose(),
+      message_short: prose(),
+      message_long: prose(),
+      rejected: prose(),
+      too_fast: prose(),
+      challenge: prose(),
+      too_many: prose(),
+      unavailable: prose(),
+    }).strict(),
+  }).strict(),
   statement: z.array(prose()).length(2),
   colophon: z.array(prose(true)).length(3),
   colophon_italic: prose(),

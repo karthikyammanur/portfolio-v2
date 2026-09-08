@@ -15,8 +15,18 @@ import { join, resolve, dirname, posix, sep } from 'node:path';
 const PER_PAGE_LIMIT = 15 * 1024;
 const SITE_LIMIT = 40 * 1024;
 const LIGHTBOX_LIMIT = 2 * 1024;
+const CONTACT_LIMIT = 2 * 1024;
 
-const DIST = resolve(process.cwd(), 'dist');
+/*
+ * Adding a server endpoint (src/pages/api/contact.ts) puts the adapter in
+ * hybrid mode, and the static pages move from dist/ to dist/client/. This gate
+ * must follow them: pointed at the wrong root it still finds the HTML, resolves
+ * none of the assets those pages reference, and reports a comfortable "0
+ * asset(s)" for every page. A budget that passes while measuring nothing is
+ * worse than one that fails.
+ */
+const ROOT = resolve(process.cwd(), 'dist');
+const DIST = existsSync(join(ROOT, 'client')) ? join(ROOT, 'client') : ROOT;
 
 function walk(dir: string): string[] {
   const out: string[] = [];
@@ -91,6 +101,11 @@ if (!existsSync(DIST)) {
 
 const allFiles = walk(DIST);
 const pages = allFiles.filter((f) => f.endsWith('.html'));
+const contactSnapshot = resolve('.astro/server-pages/contact/index.html');
+if (existsSync(contactSnapshot)) pages.push(join(DIST, 'contact/index.html'));
+else if (existsSync('src/pages/contact.astro')) {
+  throw new Error('Contact render missing: run pnpm build before the budget gate.');
+}
 
 const siteAssets = new Set<string>();
 const siteInline = new Set<string>();
@@ -104,7 +119,7 @@ const rows: {
 }[] = [];
 
 for (const page of pages) {
-  const html = readFileSync(page, 'utf8');
+  const html = readFileSync(page === join(DIST, 'contact/index.html') && existsSync(contactSnapshot) ? contactSnapshot : page, 'utf8');
   const seen = new Set<string>();
   const queue: { file: string; from: string }[] = referencesIn(html)
     .map((r) => ({ file: r, from: page }));
@@ -187,10 +202,22 @@ if (archiveIndex !== undefined && archiveLocation !== undefined) {
   }
   console.log(`  Lightbox:    ${kb(lightboxBytes)} / ${kb(LIGHTBOX_LIMIT)} limit`);
 }
+const contact = rows.find((row) => row.page === '/contact/index.html');
+const baseline = rows.find((row) => row.page === '/work/index.html');
+let contactBytes = 0;
+if (contact && baseline) {
+  for (const asset of contact.assetFiles) {
+    if (!baseline.assetFiles.has(asset)) contactBytes += gzipLen(readFileSync(asset));
+  }
+  const extra = contact.inlineBodies.filter((body) => !baseline.inlineBodies.includes(body));
+  if (extra.length) contactBytes += gzipLen(Buffer.from(extra.join(''), 'utf8'));
+  console.log(`  Contact form: ${kb(contactBytes)} / ${kb(CONTACT_LIMIT)} limit`);
+}
 console.log('');
 
 const overPages = rows.filter((r) => r.bytes > PER_PAGE_LIMIT);
-let failed = false;
+let failed = contactBytes > CONTACT_LIMIT;
+if (failed) console.error('budget: contact form exceeds its 2 KB limit.');
 
 for (const row of overPages) {
   console.error(

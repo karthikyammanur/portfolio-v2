@@ -1,0 +1,74 @@
+---
+// Each visit needs a fresh signed timestamp, including when JavaScript is off.
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+import Base from '../layouts/Base.astro';
+import Band from '../components/primitives/Band.astro';
+import Container from '../components/primitives/Container.astro';
+import SectionTitle from '../components/primitives/SectionTitle.astro';
+import Meta from '../components/primitives/Meta.astro';
+import Body from '../components/primitives/Body.astro';
+import MetaGroup from '../components/primitives/MetaGroup.astro';
+import Rule from '../components/primitives/Rule.astro';
+import ContactForm from '../components/ContactForm.astro';
+import profile from '../../content/profile.json';
+import { site } from '../lib/site.ts';
+const copy = site.contact;
+
+// The same projection SiteFooter builds, minus the colophon link: this page is
+// where the links live in full, so it reads them from the same allowlisted data.
+const links = profile.links.map((link) => ({
+  text: link.platform,
+  href: link.platform === 'Personal site' ? '/' : link.url,
+  external: link.platform !== 'Personal site',
+}));
+---
+
+<Base title={copy.title}>
+  <Band rhythm="loose" labelledBy="contact-title">
+    <Container>
+      <Meta span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>{copy.direct_label}</Meta>
+      <SectionTitle as="h1" id="contact-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 9] }}>
+        {copy.title}
+      </SectionTitle>
+      <Body span={{ base: [1, 5], md: [1, 7], wide: [1, 7] }}>{copy.intro}</Body>
+    </Container>
+  </Band>
+
+  <Rule />
+
+  <Band rhythm="tight" labelledBy="contact-form-label">
+    <Container>
+      <Meta as="h2" id="contact-form-label" span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>
+        {copy.form_label}
+      </Meta>
+      <ContactForm span={{ base: [1, -1], md: [4, 9], wide: [5, 11] }} />
+    </Container>
+  </Band>
+
+  <Rule />
+
+  <Band rhythm="tight">
+    <Container>
+      <MetaGroup
+        label={copy.direct_label}
+        span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}
+        lines={[{ text: profile.email, href: `mailto:${profile.email}`, external: true }]}
+      />
+      <MetaGroup
+        label={copy.links_label}
+        span={{ base: [1, 5], md: [5, 9], wide: [5, 9] }}
+        lines={links}
+      />
+      {/*
+        Phase 4 reserves this slot for the agent connection block: the public MCP
+        endpoint URL, the tool list, and a copyable client config.
+
+        Nothing is rendered here yet, and nothing should be. A placeholder that
+        looks like a feature is worse than an absence -- it promises a capability
+        that does not exist. The label copy (contact.agent_label) is already
+        authored in site.json and waiting.
+      */}
+    </Container>
+  </Band>
+</Base>

@@ -1,0 +1,20 @@
+{
+  "environment": "Built endpoint; Cloudflare and Resend transport mocked",
+  "rejections": [
+    {
+      "layer": "honeypot",
+      "status": 400,
+      "body": "{\"ok\":false,\"error\":\"rejected\"}"
+    },
+    {
+      "layer": "timing",
+      "status": 400,
+      "body": "{\"ok\":false,\"error\":\"too_fast\"}"
+    },
+    {
+      "layer": "turnstile",
+      "status": 400,
+      "body": "{\"ok\":false,\"error\":\"challenge\"}"
+    }
+  ]
+}

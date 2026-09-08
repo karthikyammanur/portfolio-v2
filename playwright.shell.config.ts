@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const PORT = Number(process.env['SHELL_PORT'] ?? 4322);
+
 export default defineConfig({
   testDir: './tests/e2e-shell',
   fullyParallel: false,
@@ -7,7 +9,7 @@ export default defineConfig({
   forbidOnly: Boolean(process.env['CI']),
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4322',
+    baseURL: `http://localhost:${PORT}`,
     browserName: 'chromium',
     trace: 'retain-on-failure',
   },
@@ -17,8 +19,15 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    command: 'pnpm build:shell && pnpm exec astro preview --config astro.shell.config.mjs --port 4322',
-    url: 'http://localhost:4322/work',
+    /*
+     * `astro preview` needs an adapter to SERVE, and this fixture build
+     * deliberately has none (see astro.shell.config.mjs). scripts/preview.ts
+     * serves the built directory directly, which is all these static fixtures
+     * need -- the shell suite never exercises an endpoint.
+     */
+    command: 'pnpm build:shell && pnpm exec node scripts/preview.ts',
+    env: { PORT: String(PORT), PREVIEW_CLIENT: '.astro/shell-dist' },
+    url: `http://localhost:${PORT}/work`,
     reuseExistingServer: false,
     timeout: 120_000,
   },

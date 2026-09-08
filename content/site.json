@@ -71,6 +71,43 @@
     "next": "Next",
     "close": "Close"
   },
+  "contact": {
+    "title": "Contact",
+    "intro": "For work, collaboration, or a question about anything in the index. The form sends to the same address listed below.",
+    "form_label": "Send a message",
+    "name_label": "Name",
+    "email_label": "Email",
+    "organisation_label": "Organisation",
+    "optional": "Optional",
+    "message_label": "Message",
+    "required": "Required",
+    "submit": "Send message",
+    "sending": "Sending",
+    "success_title": "Message sent",
+    "success_body": "The mail service accepted your message for delivery. I reply from the address below, so add it to your contacts if your filter is strict.",
+    "another": "Send another message",
+    "error_title": "Message not sent",
+    "summary": "The form was not sent. Fix the fields marked below and send it again.",
+    "direct_label": "Direct",
+    "links_label": "Elsewhere",
+    "agent_label": "Agent access",
+    "decoy_label": "Company website",
+    "errors": {
+      "name_required": "Enter your name so I know who is writing.",
+      "name_long": "That name is longer than the form accepts. Shorten it and send again.",
+      "email_required": "Enter an email address so I can reply.",
+      "email_invalid": "That email address is missing an at sign or a domain. Check it and send again.",
+      "organisation_long": "That organisation name is longer than the form accepts. Shorten it and send again.",
+      "message_required": "Enter a message so I know what you are writing about.",
+      "message_short": "That message is too short to act on. Add a sentence about what you need.",
+      "message_long": "That message is longer than the form accepts. Shorten it and send again.",
+      "rejected": "That submission looked automated. Reload the page and send it again.",
+      "too_fast": "That was submitted faster than the form allows. Take a moment and send it again.",
+      "challenge": "The verification check did not complete. Reload the page and send it again.",
+      "too_many": "Too many messages have come from this connection. Wait a few minutes, or email me directly.",
+      "unavailable": "The mail service did not accept the message. Email me directly at the address below."
+    }
+  },
   "statement": [
     "An application is a system around a model: the data it receives, the tools it can reach, and the interface people use to make sense of its output.",
     "The work below is organized as an index. Each record keeps its implementation, results, and limits together, with claims tied to the evidence behind them."

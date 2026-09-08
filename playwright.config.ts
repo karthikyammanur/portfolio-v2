@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// The port is overridable because this repo is worked on in several worktrees at
+// once, and a preview server from another one answering on the shared port is
+// exactly the wrong-site readiness check the note below warns about.
+const PORT = Number(process.env['PREVIEW_PORT'] ?? 4323);
+
 /**
  * Screenshot and end-to-end harness. Keep one worker: the full-page capture
  * matrix can otherwise overwhelm Astro preview on Windows. A dedicated port
@@ -14,7 +19,7 @@ export default defineConfig({
   retries: process.env['CI'] !== undefined ? 2 : 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4323',
+    baseURL: `http://localhost:${PORT}`,
     trace: 'on-first-retry',
   },
   projects: [
@@ -23,8 +28,14 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    command: 'pnpm exec astro preview --port 4323',
-    url: 'http://localhost:4323',
+    command: 'pnpm exec node --import ./tests/contact-provider.ts scripts/preview.ts',
+    env: {
+      PORT: String(PORT), CONTACT_FORM_SECRET: 'contact-test-secret',
+      RESEND_API_KEY: 're_test_fake', CONTACT_TO: 'inbox@example.com',
+      CONTACT_FROM: 'form@example.com', TURNSTILE_SECRET_KEY: 'test-secret',
+      PUBLIC_TURNSTILE_SITE_KEY: 'test-site-key',
+    },
+    url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 120_000,
   },

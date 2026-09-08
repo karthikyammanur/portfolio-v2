@@ -27,15 +27,21 @@ describe('work content boundary', () => {
   it('excludes the unpublished project from every generated JSON and built page', () => {
     const contentFiles = readdirSync('content').filter((file) => file.endsWith('.json'))
       .map((file) => join('content', file));
-    expect(existsSync('dist'), 'Run the static build before the publication gate').toBe(true);
-    const pages = readdirSync('dist', { recursive: true })
-      .map(String).filter((file) => file.endsWith('.html')).map((file) => join('dist', file));
+    // A server endpoint puts the adapter in hybrid mode and the static pages
+    // move to dist/client. This gate follows them rather than silently finding
+    // no pages and passing.
+    const root = existsSync('dist/client') ? 'dist/client' : 'dist';
+    expect(existsSync(root), 'Run the static build before the publication gate').toBe(true);
+    const pages = readdirSync(root, { recursive: true })
+      .map(String).filter((file) => file.endsWith('.html')).map((file) => join(root, file));
     expect(pages.length).toBeGreaterThan(0);
-    expect(existsSync('dist/work/agentflow')).toBe(false);
+    expect(existsSync('.astro/server-pages/contact/index.html')).toBe(true);
+    pages.push('.astro/server-pages/contact/index.html');
+    expect(existsSync(join(root, 'work/agentflow'))).toBe(false);
     for (const file of [...contentFiles, ...pages]) {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/agentflow/i);
     }
-    const records = readdirSync('dist/work', { withFileTypes: true }).filter((entry) => entry.isDirectory());
+    const records = readdirSync(join(root, 'work'), { withFileTypes: true }).filter((entry) => entry.isDirectory());
     expect(records).toHaveLength(17);
   });
 

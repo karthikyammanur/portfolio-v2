@@ -112,6 +112,11 @@ import { site } from '../lib/site.ts';
     filter: none;
   }
 
+  /* Resolve the image's percentage width before its remote source has loaded. */
+  .archive-lightbox-media :global(picture) {
+    width: 100%;
+  }
+
   .archive-lightbox-bar {
     display: grid;
     gap: var(--space-3);

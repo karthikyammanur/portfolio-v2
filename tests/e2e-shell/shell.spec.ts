@@ -169,9 +169,16 @@ test('colophon palettes come from the current token values', async ({ page }) =>
 });
 
 test('every fixture retains the pre-shell script bodies', async () => {
+  /*
+   * /contact is no longer here: it is a real page now, and it carries the
+   * contact form script on top of the shared chrome. The parity rule is about
+   * FIXTURES sharing one script set, so a real page with its own behaviour is
+   * out of scope -- and the assertion below keeps that from becoming a hole,
+   * by requiring the real page to still contain every shared script.
+   */
   const files = [
     'experience', 'hackathons',
-    'contact', 'colophon', 'unlisted',
+    'colophon', 'unlisted',
   ].map((route) => join(SHELL_DIST, route, 'index.html'));
   expect(files.length, 'no shell fixtures were built').toBeGreaterThan(0);
 
@@ -190,5 +197,18 @@ test('every fixture retains the pre-shell script bodies', async () => {
       .map((match) => createHash('sha256').update(match[1]!).digest('hex')).sort();
     baseline ??= hashes;
     expect(hashes, file).toEqual(baseline);
+  }
+
+  /*
+   * The real /contact must still carry the whole shared chrome. It is allowed
+   * to add its own script -- the contact form -- and nothing else may go
+   * missing.
+   */
+  const contact = readFileSync(join(SHELL_DIST, 'contact', 'index.html'), 'utf8');
+  expect(contact, 'contact').not.toMatch(SCRIPT_SRC);
+  const contactHashes = [...contact.matchAll(SCRIPT_BODY)]
+    .map((match) => createHash('sha256').update(match[1]!).digest('hex'));
+  for (const shared of baseline ?? []) {
+    expect(contactHashes, 'contact is missing a shared chrome script').toContain(shared);
   }
 });

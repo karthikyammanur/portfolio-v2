@@ -8,22 +8,23 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node --env-file-if-exists=.env.local node_modules/astro/bin/astro.mjs dev",
     "sync:vault": "node scripts/sync-vault.ts",
     "extract": "node scripts/extract-vault.ts",
     "check:content": "pnpm extract && git diff --exit-code -- content/",
     "export:cloudinary": "node scripts/export-cloudinary.ts",
     "prebuild": "pnpm extract",
     "build": "astro build",
-    "preview": "astro preview",
+    "postbuild": "node scripts/render-contact.ts",
+    "preview": "node --env-file-if-exists=.env.local scripts/preview.ts",
     "lint": "eslint . && stylelint \"**/*.css\"",
     "typecheck": "astro check",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "build:shell": "astro build --config astro.shell.config.mjs",
     "test:shell": "playwright test --config playwright.shell.config.ts",
-    "check:serif": "node scripts/check-serif.ts",
-    "shots": "pnpm build && playwright test tests/e2e/home.spec.ts tests/e2e/work.spec.ts tests/e2e/archive.spec.ts --workers=1 && playwright test --config playwright.styleguide.config.ts",
+    "check:serif": "node scripts/check-serif.ts dist/client && node scripts/check-serif.ts .astro/server-pages",
+    "shots": "pnpm build && playwright test tests/e2e/home.spec.ts tests/e2e/work.spec.ts tests/e2e/archive.spec.ts tests/e2e/contact.spec.ts --workers=1 && playwright test --config playwright.styleguide.config.ts",
     "budget": "node scripts/budget.ts",
     "lh": "node scripts/lighthouse.ts",
     "verify": "pnpm extract && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm check:serif && pnpm test:e2e && pnpm test:shell && pnpm budget"
@@ -32,6 +33,7 @@
     "@astrojs/vercel": "^11.0.9",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "7.0.9",
+    "resend": "^6.26.0",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {

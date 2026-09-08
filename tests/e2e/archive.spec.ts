@@ -186,6 +186,20 @@ test(`Dallas lightbox ${theme} is native, circular, keyboard-operable, and resto
 });
 }
 
+test('lightbox retains image width and caption alignment when an image cannot load', async ({ page }) => {
+  // Exercise the unavailable-image state separately; the normal lightbox tests
+  // above still require every selected image to download and decode.
+  await page.route('https://res.cloudinary.com/**', (route) => route.abort());
+  await page.goto('/archive/dallas');
+  await page.locator('[data-archive-tile] button').first().click();
+  const dialog = page.locator('dialog[open]');
+  await expect(dialog).toBeVisible();
+  const image = await dialog.locator('img').boundingBox();
+  const caption = await dialog.locator('.archive-lightbox-caption').boundingBox();
+  expect(image!.width).toBeGreaterThan(0);
+  expect(Math.abs(image!.x - caption!.x)).toBeLessThan(1);
+});
+
 test('production archive index and Dallas remain CLS 0.000 after every lazy image decodes', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'The mobile documents have the longest, most shift-sensitive grids.');
   test.setTimeout(180_000);

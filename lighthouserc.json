@@ -1,13 +1,15 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./dist",
+      "startServerCommand": "pnpm exec node scripts/preview.ts",
+      "startServerReadyPattern": "preview: serving",
       "url": [
-        "http://localhost/",
-        "http://localhost/work/",
-        "http://localhost/work/icd-10-coding-assistant/",
-        "http://localhost/archive/",
-        "http://localhost/archive/dallas/"
+        "http://localhost:4323/",
+        "http://localhost:4323/work/",
+        "http://localhost:4323/work/icd-10-coding-assistant/",
+        "http://localhost:4323/archive/",
+        "http://localhost:4323/archive/dallas/",
+        "http://localhost:4323/contact/"
       ],
       "numberOfRuns": 3,
       "settings": {
@@ -25,11 +27,36 @@
     "assert": {
       "aggregationMethod": "pessimistic",
       "assertions": {
-        "categories:performance": ["error", { "minScore": 0.98 }],
-        "categories:accessibility": ["error", { "minScore": 1 }],
-        "largest-contentful-paint": ["error", { "maxNumericValue": 1200 }],
-        "cumulative-layout-shift": ["error", { "maxNumericValue": 0 }],
-        "total-blocking-time": ["error", { "maxNumericValue": 50 }]
+        "categories:performance": [
+          "error",
+          {
+            "minScore": 0.98
+          }
+        ],
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 1
+          }
+        ],
+        "largest-contentful-paint": [
+          "error",
+          {
+            "maxNumericValue": 1200
+          }
+        ],
+        "cumulative-layout-shift": [
+          "error",
+          {
+            "maxNumericValue": 0
+          }
+        ],
+        "total-blocking-time": [
+          "error",
+          {
+            "maxNumericValue": 50
+          }
+        ]
       }
     },
     "upload": {
