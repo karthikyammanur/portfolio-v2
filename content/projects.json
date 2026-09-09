@@ -2021,121 +2021,137 @@
     {
       "slug": "portfolio-site",
       "name": "Portfolio Site",
-      "tagline": "TRON-inspired personal site with an interactive 3D Möbius strip",
-      "status": "in-progress",
+      "tagline": "editorial portfolio on a two-register design system, shipping almost no JavaScript",
+      "status": "shipped",
       "context": "personal",
       "event": null,
       "award": null,
-      "dates": "2025-07 to present",
-      "date_start": "2025-07",
+      "dates": "2026-08 to present",
+      "date_start": "2026-08",
       "date_end": null,
       "is_current": true,
       "team_size": 1,
       "team_size_note": null,
       "stack": [
-        "Next.js 16",
-        "React 19",
+        "Astro",
         "TypeScript",
-        "Tailwind CSS",
-        "Three.js",
-        "react-three-fiber",
-        "react-three-drei",
-        "Framer Motion",
-        "Lucide React",
-        "Nodemailer",
+        "Tailwind CSS 4",
+        "Vanilla TypeScript",
         "Cloudinary",
+        "Nodemailer",
+        "Cloudflare Turnstile",
+        "Playwright",
+        "Vitest",
+        "Lighthouse CI",
         "Vercel"
       ],
       "stack_primary": [
-        "Next.js",
-        "Three.js",
-        "Cloudinary"
+        "Astro",
+        "TypeScript",
+        "Cloudinary",
+        "Vercel"
       ],
       "index_order": null,
       "domains": [
         "full-stack",
-        "3d",
-        "design"
+        "design",
+        "performance",
+        "design-systems"
       ],
-      "repo": null,
+      "repo": "https://github.com/karthikyammanur/portfolio-v2",
       "demo_video": null,
       "live_url": "https://karthikyammanur.me",
-      "backup_url": "https://karthikportfolio-gilt.vercel.app/",
+      "backup_url": null,
       "devpost": null,
       "featured": true,
       "resume_ready": true,
-      "overview": "Personal portfolio site with a TRON: ARES-inspired cyberpunk aesthetic: pure black canvas, neon red accents, glassmorphism, and an interactive 3D Möbius strip centerpiece. Built with Next.js 16 and deployed on Vercel.",
+      "overview": "Personal portfolio built as a monochrome Swiss editorial system with two colour registers, paper and plate, and a hard performance budget enforced in CI. Every page is statically generated from an Obsidian vault, so the site and the source notes cannot disagree.",
       "body_sections": [
         {
-          "heading": "Features",
+          "heading": "Design",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A rigid twelve-column grid, structure from 1px rules rather than cards, poster-scale neo-grotesque type at tight negative tracking against large negative space, and a single functional accent held under ten percent of any viewport."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Two registers rather than a light and dark mode: the same document printed on paper stock or as a photographic plate. Layout, type, spacing, and rule weights are identical between them; only seven neutrals, the accent, the grain opacity, and the image filter change."
+            },
+            {
+              "kind": "paragraph",
+              "text": "The dark accent is ember rather than the paper register's cobalt, because cobalt measures 3.87 against the plate ground and fails AA for body links. That change is arithmetic, not taste."
+            }
+          ]
+        },
+        {
+          "heading": "Architecture",
           "blocks": [
             {
               "kind": "list",
               "ordered": false,
               "items": [
-                "Interactive 3D Möbius strip with an animated TRON-bike trail, with skills engraved into the strip and orbiting",
-                "Custom cursor, scanline overlay, and HUD corner decorations",
-                "Responsive layout across desktop, tablet, and mobile",
-                "Single-page app with anchor sections: Hero, Experience, Projects, Contact",
-                "HUD-style experience display (src/components/HUDExperience.tsx)",
-                "Contact form wired to Nodemailer over Gmail SMTP"
-              ]
-            },
-            {
-              "kind": "subheading",
-              "text": "Hidden /classified page"
-            },
-            {
-              "kind": "paragraph",
-              "text": "A personal photo archive:"
-            },
-            {
-              "kind": "list",
-              "ordered": false,
-              "items": [
-                "Terminal boot sequence animation on first visit",
-                "Location-organized masonry photo grid, 8 cities across Texas, Boston, San Diego, and Vegas",
-                "Folder tree sidebar on desktop, collapsible selector on mobile",
-                "Lightbox with keyboard navigation (arrow keys, Escape)",
-                "Cloudinary-hosted images"
+                "Astro with output: 'static', Vercel adapter, TypeScript strict",
+                "All design tokens are CSS custom properties in one file. A stylelint rule fails the build on any colour literal written anywhere else.",
+                "Content is generated at build time from the Obsidian vault into typed JSON, validated with Zod. The vault stays gitignored; the generated JSON is what a clean clone builds from.",
+                "Images through Cloudinary with AVIF and a WebP fallback, intrinsic dimensions on every image",
+                "Contact form over Gmail SMTP, with a honeypot, a signed timing check, and Cloudflare Turnstile"
               ]
             }
           ]
         },
         {
-          "heading": "History",
+          "heading": "Previous version",
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "The site and GitHub profile went through multiple aesthetic overhauls, moving from a matrix green theme to the current TRON red."
+              "text": "The first portfolio, live from July 2025 to September 2026, was a TRON: ARES-inspired single page: pure black, neon red, glassmorphism, and an interactive 3D Mobius strip built with Three.js and react-three-fiber on Next.js 16. It had a hidden /classified route holding the photo archive."
+            },
+            {
+              "kind": "paragraph",
+              "text": "It was replaced rather than iterated on. The measured reason: the Next App Router ships roughly 99.5 KB of gzipped framework JavaScript on every route before any project code exists, on a site that is text, rules, and photographs."
+            },
+            {
+              "kind": "paragraph",
+              "text": "karthikyammanur.me was registered via Namecheap in August 2025, expired August 2, 2026 when auto-renew was off, and was re-purchased August 20, 2026. It is the portfolio link on the resume, on LinkedIn, and on every application submitted over the past year."
             }
           ]
         }
       ],
       "metrics": [
         {
-          "item": "Three.js Möbius strip with engraved skills and animated trail",
-          "value": "Yes",
+          "item": "Lighthouse performance, mobile throttled",
+          "value": "100 across every audited route",
           "tag": "verified"
         },
         {
-          "item": "Next.js 16 + React 19",
-          "value": "Yes",
+          "item": "Lighthouse accessibility",
+          "value": "100, zero suppressed rules",
           "tag": "verified"
         },
         {
-          "item": "Nodemailer contact form over Gmail SMTP",
-          "value": "Yes",
+          "item": "Cumulative layout shift",
+          "value": "0.000, including the 184-image archive",
           "tag": "verified"
         },
         {
-          "item": "Cloudinary photo archive across 8 cities",
-          "value": "Yes",
+          "item": "Client JavaScript, site total",
+          "value": "Under 2 KB gzipped",
           "tag": "verified"
         },
         {
-          "item": "Domain",
-          "value": "Active, re-registered 2026-08-20",
+          "item": "Largest Contentful Paint",
+          "value": "Approximately 1.06 to 1.13s across routes",
+          "tag": "verified"
+        },
+        {
+          "item": "Static pages generated",
+          "value": "~30",
+          "tag": "verified"
+        },
+        {
+          "item": "Contact form round trip, deployed",
+          "value": "1.11s",
           "tag": "verified"
         }
       ],
@@ -2650,7 +2666,7 @@
         "firmware"
       ],
       "repo": null,
-      "demo_video": null,
+      "demo_video": "https://youtu.be/YaHGjrEYhBc",
       "live_url": null,
       "backup_url": null,
       "devpost": null,
@@ -2736,6 +2752,16 @@
         {
           "item": "Peripherals over I2C",
           "value": "1 (16x2 character LCD at 0x27)",
+          "tag": "verified"
+        },
+        {
+          "item": "Course and semester",
+          "value": "UTD ECE coursework, Spring 2025",
+          "tag": "verified"
+        },
+        {
+          "item": "Team",
+          "value": "2 people; all firmware solo, hardware build shared",
           "tag": "verified"
         }
       ],
