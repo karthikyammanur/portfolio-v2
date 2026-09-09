@@ -1,42 +1,142 @@
 ---
+/**
+ * The header band.
+ *
+ * Two columns, two rows. The name and the navigation share the top row; the
+ * metadata stack sits under the name and the exposure control under the nav.
+ * The rule closes the band immediately beneath.
+ *
+ * This supersedes the arrangement in design-system.md section 13 item 1
+ * ("Name at left, columns 1 to 4. Technical metadata across columns 8 to 12")
+ * and the navigation placement in design-addendum.md section 3, both of which
+ * describe the metadata as three side-by-side clusters with the nav and the
+ * exposure control stacked beneath them. That version read bottom-heavy and
+ * spent 244px at 1440 on five short lines of 10px metadata.
+ *
+ * COMPUTER ENGINEERING is deliberately absent from the metadata. The hero says
+ * it, and rejection checklist item 13 fails "an uppercase eyebrow label above a
+ * heading that says the same thing". Only the school half of display_role is
+ * printed; the graduation date stays, because the hero does not carry it.
+ *
+ * On the wrapper div: every rule below has to target an element THIS component
+ * renders. A class handed to <Container> carries Container's scope id, so the
+ * rule would compile to a selector that matches nothing and fail silently --
+ * tests/scoped-styles.test.ts documents that failure at length. The wrapper is
+ * display: contents, so it adds no box and the Container beneath it is still
+ * the band's only grid.
+ */
 import profile from '../../content/profile.json';
-import { site } from '../lib/site.ts';
-import { currentNavigation, navigation } from '../lib/navigation.ts';
+import { school, site } from '../lib/site.ts';
 import Band from './primitives/Band.astro';
 import Container from './primitives/Container.astro';
-import RowTitle from './primitives/RowTitle.astro';
 import Meta from './primitives/Meta.astro';
-import MetaGroup from './primitives/MetaGroup.astro';
-import Control from './primitives/Control.astro';
 import Rule from './primitives/Rule.astro';
 import ExposureControl from './ExposureControl.astro';
+import SiteNav from './SiteNav.astro';
+import SiteWordmark from './SiteWordmark.astro';
 import type { Span } from './primitives/grid.ts';
 
-const metadata: Span = { base: [1, 5], md: [5, 9], wide: [8, -1] };
-const current = currentNavigation(Astro.url.pathname);
+/** The right-hand column: navigation, and the exposure control beneath it. */
+const right: Span = { base: [1, 5], md: [4, 9], wide: [6, -1] };
+/** The left-hand column: the name, and the metadata stack beneath it. */
+const left: Span = { base: [1, 5], md: [1, 4], wide: [1, 6] };
+
+/*
+ * The masthead metadata, one printed line each.
+ *
+ * The labels are ACCESSIBLE NAMES, not printed lines. Printing "EDUCATION"
+ * above "MAY 2028" doubles the block's height to say what the value already
+ * says, and rejection checklist item 13 fails exactly that -- a small uppercase
+ * label above content that repeats it. The dt is still in the markup and still
+ * announced, so the pairing survives for a screen reader; it is only visually
+ * hidden.
+ *
+ * The location line joins its two values with the same separator the
+ * navigation uses, so a compact metadata line reads the way the rest of the
+ * site's metadata does.
+ */
+const stack = [
+  { label: site.shell.education, value: school },
+  { label: site.shell.location, value: [profile.display_location, profile.display_relocation].join(` ${site.shell.navigation_separator} `) },
+  { label: site.shell.expected, value: profile.display_graduation },
+  { label: site.shell.edition, value: `${site.edition} / ${site.edition_date}` },
+];
 ---
 
 <Band as="header" rhythm="header">
-  <Container>
-    <RowTitle as="div" span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}>{profile.display_name}</RowTitle>
-    <Container span={metadata}>
-      <MetaGroup label={site.shell.education} span={{ base: [1, 5], md: [1, 4], wide: [1, 5] }} lines={[
-        profile.display_role, profile.display_graduation,
-      ]} />
-      <MetaGroup label={site.shell.location} span={{ base: [1, 5], md: [4, 7], wide: [5, 9] }} lines={[profile.display_location, profile.display_relocation]} />
-      <MetaGroup label={site.shell.edition} span={{ base: [1, 5], md: [7, 9], wide: [9, -1] }} lines={[`${site.edition} / ${site.edition_date}`]} />
+  <div class="header-shell">
+    <Container>
+      <SiteWordmark span={left} />
+      <SiteNav span={right} />
+      <Container span={left}>
+        <dl class="stack" aria-label={site.shell.masthead}>
+          {stack.map((entry) => (
+            <Fragment>
+              <dt class="stack-label">{entry.label}</dt>
+              <Meta as="dd">{entry.value}</Meta>
+            </Fragment>
+          ))}
+        </dl>
+      </Container>
+      <ExposureControl span={right} />
     </Container>
-    <Container as="nav" span={metadata} ariaLabel={site.shell.primary_navigation}>
-      <Meta as="div" align="end" span={{ base: [1, -1] }}>
-        {navigation.map((item, i) => (
-          <Fragment>
-            {i > 0 && <Meta> / </Meta>}
-            <Control href={item.href} current={current === item.href}>{item.label}</Control>
-          </Fragment>
-        ))}
-      </Meta>
-    </Container>
-    <ExposureControl span={metadata} />
-  </Container>
+  </div>
 </Band>
 <Rule signature />
+
+<style>
+  .header-shell { display: contents; }
+
+  /*
+   * Row gap only. The horizontal gap is the Container's own 12px gutter, and
+   * this grid must not introduce a second one.
+   */
+  .header-shell > :global([data-container]) {
+    row-gap: var(--space-4);
+    align-items: start;
+  }
+
+  /*
+   * The metadata as a compact stack: one line per entry, not three clusters
+   * across the width and not a label line above every value.
+   */
+  .stack {
+    grid-column: 1 / -1;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .stack > :global(dd) { margin: 0; }
+
+  /*
+   * Visually hidden, still announced. Not display: none, which would silence
+   * it and leave each value unlabelled.
+   */
+  .stack-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /*
+   * The two rows are explicit rather than auto-placed. Without them the four
+   * children flow in document order and the metadata stack lands beside the
+   * nav instead of under the name.
+   */
+  @media (width >= 768px) {
+    .header-shell > :global([data-container]) > :global(*):nth-child(-n + 2) { grid-row: 1; }
+    .header-shell > :global([data-container]) > :global(*):nth-child(n + 3) { grid-row: 2; }
+
+    /* The exposure control sits under the nav and stays right-aligned with it.
+     * Its own flex row is start-aligned, so the justification belongs here. */
+    .header-shell > :global([data-container]) > :global(.exposure) { justify-content: flex-end; }
+  }
+</style>

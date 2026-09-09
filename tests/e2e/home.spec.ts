@@ -5,10 +5,10 @@ import { join } from 'node:path';
 import site from '../../content/site.json' with { type: 'json' };
 import projects from '../../content/projects.json' with { type: 'json' };
 import gallery from '../../content/gallery.json' with { type: 'json' };
-import { expectJsonCopy } from './content-copy.ts';
+import { expectJsonCopy, heroLines } from './content-copy.ts';
 
 const selected = projects.projects.filter((project) => project.index_order !== null).sort((a, b) => a.index_order! - b.index_order!);
-const sentence = site.hero.join(' ');
+const sentence = heroLines.join(' ');
 
 for (const theme of ['light', 'dark'] as const) {
   test(`homepage ${theme}: composition, accessible name, image, CLS, axe, screenshot`, async ({ page }, info) => {
@@ -30,7 +30,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(hero).toHaveCount(1);
     await expect(hero).toHaveAccessibleName(sentence);
     expect(await hero.ariaSnapshot()).toBe(`- heading "${sentence}" [level=1]`);
-    await expect(hero.locator('[data-text]')).toHaveAttribute('data-text', site.hero.join('\n'));
+    await expect(hero.locator('[data-text]')).toHaveAttribute('data-text', heroLines.join('\n'));
     const heroGeometry = await hero.evaluate((element) => {
       const css = getComputedStyle(element);
       const canvas = document.createElement('canvas');
@@ -122,6 +122,13 @@ test('keyboard traversal reaches every link and both exposure choices with visib
   await page.addInitScript(() => localStorage.setItem('theme', 'light'));
   await page.goto('/');
   const count = await page.locator('a').count();
+  /*
+   * Distinct ELEMENTS, not distinct hrefs. The header wordmark and the footer's
+   * "Personal site" entry are two separate links that both point at /, so a set
+   * of hrefs silently reports one fewer than the page contains -- which is the
+   * opposite of what this test is for. Each anchor is tagged on arrival and the
+   * tags are counted.
+   */
   const reached = new Set<string>();
   let radioReached = false;
   for (let i = 0; i < count + 3; i++) {
@@ -136,7 +143,14 @@ test('keyboard traversal reaches every link and both exposure choices with visib
       return { width: css.outlineWidth, offset: css.outlineOffset, style: css.outlineStyle };
     });
     expect(style).toEqual({ width: '1px', offset: '2px', style: 'solid' });
-    if (tag === 'A') reached.add(await focused.getAttribute('href') ?? '');
+    if (tag === 'A') {
+      reached.add(await focused.evaluate((element) => {
+        const seen = element.getAttribute('data-reached') ??
+          String(document.querySelectorAll('[data-reached]').length);
+        element.setAttribute('data-reached', seen);
+        return seen;
+      }));
+    }
     if (tag === 'INPUT') {
       radioReached = true;
       await page.keyboard.press('ArrowRight');

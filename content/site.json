@@ -3,9 +3,12 @@
   "edition_date": "SEP 2026",
   "shell": {
     "education": "Education",
+    "expected": "Expected",
     "location": "Location",
     "edition": "Edition",
+    "masthead": "Masthead",
     "primary_navigation": "Primary",
+    "home": "Home",
     "navigation": {
       "work": "Work",
       "experience": "Experience",
@@ -13,6 +16,7 @@
       "archive": "Archive",
       "contact": "Contact"
     },
+    "navigation_separator": "/",
     "exposure": { "legend": "Exposure", "paper": "Paper", "plate": "Plate" },
     "contact_links": "Contact and links",
     "stack_inventory": "Stack inventory",
@@ -24,7 +28,8 @@
       "plate": "Plate stock {stock}, ink {ink}"
     }
   },
-  "hero": ["I build systems", "that run", "models."],
+  "hero": ["i'm karthik,", "comp eng"],
+  "hero_institution": "at {school}.",
   "hero_subline": "Currently working one layer down: kernels, memory, and how fast a token actually arrives.",
   "index_labels": {
     "statement": "01 / Statement",

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import siteData from '../../content/site.json';
+import profile from '../../content/profile.json';
 import projects from '../../content/projects.json';
 import experiences from '../../content/experiences.json';
 import gallery from '../../content/gallery.json';
@@ -40,12 +41,24 @@ export const SiteSchema = z.object({
   edition_date: z.string().regex(/^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) \d{4}$/),
   shell: z.object({
     education: prose(),
+    /** Labels the expected-completion line in the header masthead. */
+    expected: prose(),
     location: prose(),
     edition: prose(),
+    /** Accessible name for the header's metadata list. */
+    masthead: prose(),
     primary_navigation: prose(),
+    /** The accessible name of the wordmark's link to the index. */
+    home: prose(),
     navigation: z.object({
       work: prose(), experience: prose(), hackathons: prose(), archive: prose(), contact: prose(),
     }).strict(),
+    /*
+     * The glyph printed between navigation items. Decoration, aria-hidden in
+     * the markup, and constrained here to a single non-alphanumeric character
+     * so it cannot quietly become a word that screen readers would skip.
+     */
+    navigation_separator: z.string().regex(/^[^\p{L}\p{N}\s]$/u),
     exposure: z.object({ legend: prose(), paper: prose(), plate: prose() }).strict(),
     contact_links: prose(),
     stack_inventory: prose(),
@@ -57,7 +70,14 @@ export const SiteSchema = z.object({
       plate: prose().refine(validPaletteTemplate, 'Use exactly one {stock} and one {ink} placeholder.'),
     }).strict(),
   }).strict(),
-  hero: z.array(prose()).length(3),
+  /*
+   * The two AUTHORED hero lines. The third is composed rather than authored,
+   * because it names the institution and prose() forbids a portfolio fact in
+   * hand-written site copy -- see heroLines below.
+   */
+  hero: z.array(prose()).length(2),
+  /** Template for the composed third hero line. {school} comes from profile.json. */
+  hero_institution: prose().refine(validSchoolTemplate, 'Use exactly one {school} placeholder.'),
   hero_subline: prose(),
   index_labels: z.object({
     statement: z.literal('01 / Statement'),
@@ -177,10 +197,41 @@ export const SiteSchema = z.object({
 
 export const site = SiteSchema.parse(siteData);
 
+/**
+ * The school, from the generated profile projection.
+ *
+ * display_role is "<degree>, <school>", and the school is the segment after the
+ * final comma. Both the hero's third line and the header masthead print this
+ * half alone: the degree is already said by the hero's second line and by the
+ * page heading, and rejection checklist item 13 fails a small label that
+ * repeats what a heading has just said.
+ */
+export const school = profile.display_role.split(',').pop()?.trim() ?? '';
+if (school === '') throw new Error('profile.display_role must name a school after a comma.');
+
+/**
+ * The three hero lines.
+ *
+ * Lines one and two are authored in site.json. Line three names the school, so
+ * it is COMPOSED from the generated, allowlisted profile projection instead:
+ * prose() rejects "UT Dallas" in hand-authored copy on purpose, because a
+ * portfolio fact in site.json is a fact with no path back to the vault. This
+ * keeps the rendered line identical while leaving that gate meaning what it says.
+ */
+export const heroLines: readonly string[] = [
+  ...site.hero,
+  site.hero_institution.replace('{school}', school.toLowerCase()),
+];
+
 function validPaletteTemplate(value: string): boolean {
   return !value.includes('#') && (value.match(/\{stock\}/g) ?? []).length === 1 &&
     (value.match(/\{ink\}/g) ?? []).length === 1 &&
     !/[{}]/.test(value.replace('{stock}', '').replace('{ink}', ''));
+}
+
+function validSchoolTemplate(value: string): boolean {
+  return (value.match(/\{school\}/g) ?? []).length === 1 &&
+    !/[{}]/.test(value.replace('{school}', ''));
 }
 
 function validValueTemplate(value: string): boolean {

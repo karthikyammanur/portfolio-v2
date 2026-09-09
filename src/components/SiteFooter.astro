@@ -29,13 +29,77 @@ const links = [
 
 <Rule tone="registered" />
 <Band as="footer" rhythm="footer">
-  <Container>
-    <MetaGroup label={site.shell.contact_links} span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }} lines={links} />
-    {/* Brief 2.3: the full skills.json inventory belongs on /experience, not in this shell. */}
-    <MetaGroup label={site.shell.stack_inventory} span={{ base: [1, 5], md: [5, 9], wide: [5, 9] }} lines={profile.stack_headline} />
-    <MetaGroup label={site.shell.technical_colophon} span={{ base: [1, 5], md: [1, 7], wide: [9, -1] }} lines={[...site.colophon, ...paletteLines]} />
-    {/* Phase 3: the measured instrument line belongs here. No placeholder output. */}
-    <slot name="instrument" />
-    <EditorialSerif text={site.colophon_italic} span={{ base: [1, 4], md: [1, 7], wide: [1, 9] }} />
-  </Container>
+  <div class="footer-shell">
+    <Container>
+      {/*
+        Contact and links read ACROSS, not down: one wrapping row over the full
+        grid width. Six entries in a narrow third-width column ran the footer to
+        554px at 1440 with most of the width empty, and set the band's height
+        from its shortest content.
+      */}
+      <div class="links">
+        <MetaGroup label={site.shell.contact_links} lines={links} />
+      </div>
+      {/* Brief 2.3: the full skills.json inventory belongs on /experience, not in this shell. */}
+      <MetaGroup label={site.shell.stack_inventory} span={{ base: [1, 5], md: [1, 5], wide: [1, 6] }} lines={profile.stack_headline} />
+      <MetaGroup label={site.shell.technical_colophon} span={{ base: [1, 5], md: [5, 9], wide: [6, -1] }} lines={[...site.colophon, ...paletteLines]} />
+      {/* Phase 3: the measured instrument line belongs here. No placeholder output. */}
+      <slot name="instrument" />
+      <EditorialSerif text={site.colophon_italic} span={{ base: [1, 4], md: [1, 7], wide: [1, 9] }} />
+    </Container>
+  </div>
 </Band>
+
+<style>
+  .footer-shell { display: contents; }
+
+  /*
+   * Contact and links take the FULL grid width as one wrapping row, and the two
+   * reference groups share the row beneath it. Previously all three were
+   * side-by-side columns of a third each, which is what forced six link entries
+   * into a narrow stack and set the footer's height from its shortest content.
+   */
+  .links {
+    grid-column: 1 / -1;
+    margin-block-end: var(--space-5);
+  }
+
+  /*
+   * The dl is rendered by MetaGroup, so it is reached with :global from the
+   * wrapper this component owns rather than styled through a class handed
+   * across the boundary (tests/scoped-styles.test.ts).
+   */
+  .links > :global(dl) {
+    display: flex;
+    /*
+     * MetaGroup's own rule sets flex-direction: column at equal specificity and
+     * loads after this one, so the direction has to be stated explicitly here.
+     * Omitting it leaves the links stacked and silently costs the footer 336px.
+     */
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-5);
+    row-gap: var(--space-2);
+  }
+
+  /*
+   * The label holds the row's first line to itself, so the entries below it
+   * read as a set rather than as one more sibling of the label.
+   */
+  .links > :global(dl) > :global(dt) {
+    flex-basis: 100%;
+    margin-block-end: var(--space-2);
+  }
+
+  /*
+   * From 768px the label sits on the row with the entries: there is width for
+   * it, and it saves the line the stacked label costs.
+   */
+  @media (width >= 768px) {
+    .links > :global(dl) > :global(dt) {
+      flex-basis: auto;
+      margin-block-end: 0;
+    }
+  }
+</style>

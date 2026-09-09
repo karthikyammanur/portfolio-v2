@@ -59,16 +59,23 @@ const {
     padding-block: var(--space-8);
   }
 
-  .header { padding-block: var(--space-5); }
-  .footer { padding-block: var(--space-7); }
+  /*
+   * The two chrome rhythms. Both are one rung tighter than the content bands
+   * they bracket: the header and the footer are navigation and reference, not
+   * content, and at the previous values they took more height than they earned
+   * -- 244px of header and 554px of footer at 1440, for five and thirteen lines
+   * of 10px metadata respectively.
+   */
+  .header { padding-block: var(--space-4); }
+  .footer { padding-block: var(--space-6); }
 
   .flush {
     padding-block-end: var(--space-5);
   }
 
   @media (width >= 768px) {
-    .header { padding-block: var(--space-6) var(--space-5); }
-    .footer { padding-block: var(--space-8); }
+    .header { padding-block: var(--space-5) var(--space-4); }
+    .footer { padding-block: var(--space-7); }
 
     .tight {
       padding-block: var(--space-9);

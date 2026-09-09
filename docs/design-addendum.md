@@ -364,3 +364,69 @@ The original's seventeen items all still apply, in both registers. Add:
 - [ ] Color appears in the archive at rest, or anywhere outside the archive on interaction
 - [ ] The exposure control has acquired an icon
 - [ ] Section padding is set anywhere other than the single shared band component
+
+---
+
+## 8. Header band arrangement (supersedes section 13 item 1 of the original, and the navigation placement in section 3 above)
+
+The original's section 13 item 1 reads: "Name at left, columns 1 to 4. Technical metadata across
+columns 8 to 12." Section 3 above adds that the navigation is "right-aligned in columns 8 to 12,
+with the exposure control beneath."
+
+Built literally, that stacks four things down the right side -- three side-by-side metadata
+clusters, then the nav, then the exposure control -- and puts the rule below all of it. It measured
+**244px at 1440** to carry five short lines of 10px metadata, and it read bottom-heavy: the
+heaviest element on the page after the hero was a block of gray reference text.
+
+Revised arrangement. Two columns, two rows:
+
+```
+Karthik Yammanur                    WORK / EXPERIENCE / HACKATHONS / ARCHIVE / CONTACT
+UT DALLAS                                              EXPOSURE  ■ PAPER  □ PLATE
+RICHARDSON, TX / OPEN TO RELOCATION
+MAY 2028
+EDITION 01 / SEP 2026
+──────────────────────────────────────────────────────────────────────────────────
+```
+
+- The **navigation moves to the top right**, onto the name's row.
+- The **metadata moves under the name**, on the left, as a compact stack of one line per entry.
+- The **exposure control sits under the nav**, still right-aligned.
+- The **rule closes the band directly beneath**, with no trailing space.
+
+Measures **182px at 1440**, a 25 percent reduction, with the same information.
+
+**The metadata labels are accessible names, not printed lines.** Printing `EDUCATION` above
+`MAY 2028` doubles the block's height to restate what the value already says, which is rejection
+checklist item 13 -- "an uppercase eyebrow label sits above a heading that says the same thing".
+The `<dt>` elements remain in the markup and remain announced; only their visual box is removed.
+This is the one place on the site where a `.meta` label is not printed, and it is deliberate.
+
+**COMPUTER ENGINEERING is dropped from the header.** The hero says it. Only the school half of
+`display_role` is printed.
+
+**The name is a link to `/`.** A real `<a href="/">` with the standard focus ring, no underline at
+rest, and no special case on `/` itself -- a link to the current page is harmless, and branching on
+it buys nothing. It carries transparent padding to the 44px tap target required by section 12; the
+visible type is unchanged.
+
+Below 768px the four-column grid has no room for two columns, so the band stacks in document order:
+name, nav, metadata, exposure. The navigation wraps rather than overflowing, and its separators are
+**trailing** so a wrapped line never begins with a glyph.
+
+### Footer
+
+The same problem and the same fix. `CONTACT AND LINKS` ran six entries down a column of a third of
+the width while the remaining two thirds sat empty, setting the band's height from its narrowest
+content -- **554px at 1440**.
+
+Contact and links now take the **full grid width as one wrapping row**, with the stack inventory and
+technical colophon sharing the row beneath. **336px at 1440**, a 39 percent reduction. The Georgia
+italic closing line is unchanged and stays where it was.
+
+### Band rhythm
+
+Both chrome rhythms drop one rung on the spacing scale. `header` is `--space-5 --space-4` from
+768px (was `--space-6 --space-5`); `footer` is `--space-7` (was `--space-8`). They remain set in
+`Band` and nowhere else. The header and the footer are navigation and reference, not content, and
+the content bands they bracket keep `tight` and `loose` untouched.

@@ -6,6 +6,14 @@ import { createHash } from 'node:crypto';
 import { readColorTokens } from '../../src/lib/tokens.ts';
 import profile from '../../content/profile.json' with { type: 'json' };
 
+/*
+ * The school half of display_role, derived the same way src/lib/site.ts derives
+ * it. Duplicated rather than imported: that module imports JSON without an
+ * import attribute, which Astro's bundler resolves and Playwright's loader does
+ * not. One split on a two-part string is cheaper than a shim.
+ */
+const school = profile.display_role.split(',').pop()!.trim();
+
 const shots = join(process.cwd(), 'docs/reference/shell');
 // Built by this config's own webServer (astro.shell.config.mjs outDir).
 // Never dist/: that is the production build, which a different step owns.
@@ -30,13 +38,24 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('body > main')).toHaveCount(1);
     await expect(page.locator('body > footer')).toHaveCount(1);
     await expect(page.getByRole('group', { name: 'Exposure' })).toHaveCount(1);
-    await expect(page.locator('header dl')).toHaveCount(3);
+    // One masthead list, four printed lines. The three side-by-side groups were
+    // replaced by a compact stack whose labels are announced but not printed.
+    await expect(page.locator('header dl')).toHaveCount(1);
+    await expect(page.locator('header dl dd')).toHaveCount(4);
     await expect(page.locator('footer dl')).toHaveCount(3);
     await expect(page.locator('header')).toContainText(profile.display_name);
-    await expect(page.locator('header')).toContainText(profile.display_role);
     await expect(page.locator('header')).toContainText(profile.display_graduation);
     await expect(page.locator('header')).toContainText(profile.display_location);
     await expect(page.locator('header')).toContainText(profile.display_relocation);
+    // COMPUTER ENGINEERING is dropped from the header: the hero says it, and a
+    // small label repeating a heading is rejection checklist item 13. The
+    // school half of display_role stays.
+    await expect(page.locator('header')).not.toContainText(profile.display_role);
+    await expect(page.locator('header')).toContainText(school);
+    // The wordmark is a real link to the index, on every route including /.
+    const wordmark = page.locator('header a').first();
+    await expect(wordmark).toHaveAttribute('href', '/');
+    await expect(wordmark).toHaveText(profile.display_name);
     await expect(page.locator('footer dl').nth(1).locator('dd')).toHaveText(profile.stack_headline);
     expect(await page.locator('header,footer').allTextContents()).not.toEqual(expect.arrayContaining([
       expect.stringMatching(/Karthik Sai|\(default\)|\b(?:he|his|him)\b|on-campus|family home/i),
@@ -46,7 +65,10 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('hr.registered')).toHaveCount(1);
     const geometry = await page.evaluate(() => {
       const root = document.documentElement;
-      const grid = document.querySelector('header > [data-container]')!;
+      // The band's grid. SiteHeader wraps it in a display: contents element so
+      // its own scoped rules have something of its own to target, so this is a
+      // descendant rather than a direct child.
+      const grid = document.querySelector('header [data-container]')!;
       const groups = [...document.querySelectorAll('header dl')];
       const footerGroups = [...document.querySelectorAll('footer dl')];
       return {
@@ -62,13 +84,30 @@ for (const theme of ['light', 'dark'] as const) {
         nameStart: getComputedStyle(grid.firstElementChild!).gridColumnStart,
         nameEnd: getComputedStyle(grid.firstElementChild!).gridColumnEnd,
         navTop: document.querySelector('header nav')!.getBoundingClientRect().top,
-        exposureTop: document.querySelector('header fieldset')!.getBoundingClientRect().top,
+        navLeft: document.querySelector('header nav')!.getBoundingClientRect().left,
         navBottom: document.querySelector('header nav')!.getBoundingClientRect().bottom,
+        nameTop: grid.firstElementChild!.getBoundingClientRect().top,
+        nameRight: grid.firstElementChild!.getBoundingClientRect().right,
+        nameBottom: grid.firstElementChild!.getBoundingClientRect().bottom,
+        metadataTop: groups[0]!.getBoundingClientRect().top,
+        metadataRight: groups[0]!.getBoundingClientRect().right,
+        metadataBottom: groups[0]!.getBoundingClientRect().bottom,
+        exposureTop: document.querySelector('header fieldset')!.getBoundingClientRect().top,
+        exposureLeft: document.querySelector('header fieldset')!.getBoundingClientRect().left,
+        headerBottom: document.querySelector('body > header')!.getBoundingClientRect().bottom,
+        ruleTop: document.querySelector('body > header')!.nextElementSibling!.getBoundingClientRect().top,
         padding: ['header', 'footer'].map((selector) => {
           const style = getComputedStyle(document.querySelector(`body > ${selector}`)!);
           return [style.paddingTop, style.paddingBottom];
         }),
         footerStarts: footerGroups.map((element) => getComputedStyle(element).gridColumnStart),
+        linksSpan: (() => {
+          const style = getComputedStyle(document.querySelector('footer .links')!);
+          return [style.gridColumnStart, style.gridColumnEnd];
+        })(),
+        linkRows: new Set([...document.querySelectorAll('footer .links dd')]
+          .map((element) => Math.round(element.getBoundingClientRect().top))).size,
+        linkCount: document.querySelectorAll('footer .links dd').length,
         targets: [...document.querySelectorAll('a, .exposure .stop')].map((element) => element.getBoundingClientRect().height),
         rules: [...document.querySelectorAll('body > hr')].map((element) => ({
           width: element.getBoundingClientRect().width,
@@ -91,23 +130,49 @@ for (const theme of ['light', 'dark'] as const) {
     expect(geometry.columns).toBe(width >= 1200 ? 12 : width >= 768 ? 8 : 4);
     expect(geometry.gridWidth).toBe(Math.min(width - 32, 1440));
     expect(geometry.registration).toEqual({ overflow: 'visible', height: '1px', offset: 3 });
-    expect(geometry.headerStarts).toEqual(width >= 1200 ? ['1', '5', '9'] : width >= 768 ? ['1', '4', '7'] : ['1', '1', '1']);
-    expect(geometry.metadataStart).toBe(width >= 1200 ? '8' : width >= 768 ? '5' : '1');
-    expect([geometry.nameStart, geometry.nameEnd]).toEqual(['1', '5']);
-    expect(geometry.padding).toEqual(width >= 768 ? [['32px', '24px'], ['64px', '64px']] : [['24px', '24px'], ['48px', '48px']]);
-    const [education, location, edition] = geometry.headerRects;
+    expect(geometry.headerStarts).toEqual(['1']);
+    expect(geometry.metadataStart).toBe('1');
+    expect([geometry.nameStart, geometry.nameEnd]).toEqual(width >= 1200 ? ['1', '6'] : width >= 768 ? ['1', '4'] : ['1', '5']);
+    expect(geometry.padding).toEqual(width >= 768 ? [['24px', '16px'], ['48px', '48px']] : [['16px', '16px'], ['32px', '32px']]);
+
+    /*
+     * The restructured header. The nav shares the name's row at 768px and up,
+     * the metadata sits under the name, and the exposure control under the nav.
+     * Below 768px the four-column grid has no room for two columns, so the
+     * whole band stacks and each piece simply follows the one above it.
+     */
     if (width >= 768) {
-      expect(education!.y).toBe(location!.y);
-      expect(education!.y).toBe(edition!.y);
-      expect(education!.right).toBeLessThan(location!.x);
-      expect(location!.right).toBeLessThan(edition!.x);
+      expect(geometry.navTop).toBe(geometry.nameTop);
+      expect(geometry.navLeft).toBeGreaterThan(geometry.nameRight);
+      expect(geometry.metadataTop).toBeGreaterThanOrEqual(geometry.nameBottom);
+      expect(geometry.exposureTop).toBeGreaterThanOrEqual(geometry.navBottom);
+      expect(geometry.exposureLeft).toBeGreaterThan(geometry.metadataRight);
     } else {
-      expect(education!.bottom).toBeLessThan(location!.y);
-      expect(location!.bottom).toBeLessThan(edition!.y);
+      expect(geometry.navTop).toBeGreaterThanOrEqual(geometry.nameBottom);
+      expect(geometry.exposureTop).toBeGreaterThanOrEqual(geometry.metadataBottom);
     }
-    expect(geometry.navTop).toBeGreaterThanOrEqual(Math.max(...geometry.headerRects.map((rect) => rect.bottom)));
-    expect(geometry.exposureTop).toBeGreaterThanOrEqual(geometry.navBottom);
-    expect(geometry.footerStarts).toEqual(width >= 1200 ? ['1', '5', '9'] : width >= 768 ? ['1', '5', '1'] : ['1', '1', '1']);
+    // The rule closes the band immediately beneath it.
+    expect(geometry.ruleTop - geometry.headerBottom).toBe(0);
+    /*
+     * Contact and links span the full width as one row; the two reference
+     * groups share the row beneath it.
+     *
+     * The links dl is not itself a grid item -- the .links wrapper is, and
+     * carries the placement -- so its own grid-column-start is auto. The two
+     * reference groups are placed directly, as before.
+     */
+    expect(geometry.footerStarts).toEqual(width >= 1200 ? ['auto', '1', '6'] : width >= 768 ? ['auto', '1', '5'] : ['auto', '1', '1']);
+    expect(geometry.linksSpan).toEqual(['1', '-1']);
+    /*
+     * Reads ACROSS, not down. Seven entries on one line at 1440; at 768 the row
+     * wraps to two, which is the point of a wrapping row rather than a fixed
+     * one. What must never come back is the stack -- one entry per line, seven
+     * rows deep -- so the assertion is that entries share lines, not that there
+     * is exactly one.
+     */
+    if (width >= 1200) expect(geometry.linkRows).toBe(1);
+    else if (width >= 768) expect(geometry.linkRows).toBeLessThanOrEqual(2);
+    expect(geometry.linkRows).toBeLessThan(geometry.linkCount);
     expect(geometry.targets.every((height) => height >= 44)).toBe(true);
     expect(geometry.rules.every((rule) => rule.width === width && rule.border === '1px')).toBe(true);
     expect(geometry.serif.every((font) => font.includes('Georgia'))).toBe(true);
@@ -150,14 +215,29 @@ test('links follow the arrow convention and keyboard focus is visible', async ({
     const external = href?.startsWith('https:') || href?.startsWith('mailto:');
     expect(await link.evaluate((element) => element.classList.contains('glyph-arrow'))).toBe(Boolean(external));
   }
+  // The wordmark is the first focusable thing on every page: it is a real link
+  // to the index and it precedes the navigation in the document.
   await page.keyboard.press('Tab');
-  const focused = page.locator(':focus');
-  await expect(focused).toHaveAttribute('href', '/work');
-  const outline = await focused.evaluate((element) => {
+  const wordmark = page.locator(':focus');
+  await expect(wordmark).toHaveAttribute('href', '/');
+  const wordmarkOutline = await wordmark.evaluate((element) => {
     const style = getComputedStyle(element);
     return { width: style.outlineWidth, offset: style.outlineOffset, style: style.outlineStyle };
   });
-  expect(outline).toEqual({ width: '1px', offset: '2px', style: 'solid' });
+  expect(wordmarkOutline).toEqual({ width: '1px', offset: '2px', style: 'solid' });
+  await page.keyboard.press('Tab');
+  const focused = page.locator(':focus');
+  await expect(focused).toHaveAttribute('href', '/work');
+  /*
+   * Poll rather than read once. The ring is painted a frame after the element
+   * takes focus, so a single read taken immediately after the second Tab can
+   * still see the user-agent default (3px, offset 0) on a control whose focus
+   * state is in fact correct -- which is what it reported here.
+   */
+  await expect.poll(() => focused.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return `${style.outlineWidth} ${style.outlineOffset} ${style.outlineStyle}`;
+  })).toBe('1px 2px solid');
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Colophon' })).toHaveCount(0);
   await expect(page.locator('footer').getByRole('link', { name: 'Colophon' })).toHaveCount(1);
 });

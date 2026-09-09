@@ -78,13 +78,32 @@ for (const theme of ['light', 'dark'] as const) {
     expect(roles).toHaveLength(7);
     expect(community).toHaveLength(2);
 
-    // The complete skills inventory, every group and every entry.
-    for (const category of skills.categories) {
-      const group = page.locator('main .skill-group').filter({ hasText: category.name }).first();
-      await expect(group).toBeVisible();
-      for (const skill of category.skills) {
-        await expect(group.getByText(skill, { exact: true }).first()).toBeVisible();
-      }
+    /*
+     * The complete skills inventory, every group and every entry.
+     *
+     * Each group is one ROW now -- label on the left, every entry joined onto a
+     * single wrapped line on the right -- so an entry is no longer its own
+     * element and cannot be matched with an exact-text lookup. The dd's full
+     * text is asserted against the joined source instead, which is strictly
+     * stronger: it checks the entries, their order, and the separator.
+     */
+    await expect(page.locator('main .skill-group')).toHaveCount(skills.categories.length);
+    for (const [i, category] of skills.categories.entries()) {
+      const group = page.locator('main .skill-group').nth(i);
+      await expect(group.locator('dt')).toHaveText(category.name);
+      await expect(group.locator('dd')).toHaveText(category.skills.join(' \u00b7 '));
+    }
+
+    // The band reads across, not down: the entries start to the right of their
+    // label rather than beneath it, and each group occupies a single row.
+    if (page.viewportSize()!.width >= 768) {
+      const rows = await page.locator('main .skill-group').evaluateAll((groups) =>
+        groups.map((group) => {
+          const label = group.querySelector('dt')!.getBoundingClientRect();
+          const entries = group.querySelector('dd')!.getBoundingClientRect();
+          return { beside: entries.left > label.left, sameRow: Math.abs(entries.top - label.top) < 4 };
+        }));
+      expect(rows.every((row) => row.beside && row.sameRow), JSON.stringify(rows)).toBe(true);
     }
 
     // The hero and its aberration belong to the index alone.

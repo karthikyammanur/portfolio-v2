@@ -1,0 +1,88 @@
+---
+/**
+ * Primary navigation. Driven entirely by the navigation array in
+ * src/lib/navigation.ts -- adding, removing, or reordering a route is a change
+ * to that array and to nothing else.
+ *
+ * Brief 6.3 adds a BEYOND route and makes ARCHIVE a child of it. That is a
+ * change to the data, not to this file: the separator is derived from each
+ * item's position in the array rather than authored per item, and `current` is
+ * resolved by currentNavigation, which already maps a child path onto its
+ * parent entry. Nothing here hardcodes, counts, or names a route.
+ */
+import { currentNavigation, navigation } from '../lib/navigation.ts';
+import { site } from '../lib/site.ts';
+import Container from './primitives/Container.astro';
+import Meta from './primitives/Meta.astro';
+import Control from './primitives/Control.astro';
+import type { Span } from './primitives/grid.ts';
+
+interface Props {
+  readonly span?: Span;
+}
+const { span }: Props = Astro.props;
+const current = currentNavigation(Astro.url.pathname);
+---
+
+<Container as="nav" span={span} ariaLabel={site.shell.primary_navigation}>
+  {/*
+    The row is a plain div THIS component renders, not <Meta class="nav-items">.
+    A class handed to Meta carries Meta's scope id while the rule below carries
+    this file's, so the flex row would compile to a selector that matches
+    nothing -- tests/scoped-styles.test.ts documents that failure at length. The
+    items inside are still Meta and Control, which is where the type comes from.
+  */}
+  <div class="nav-items">
+    {/*
+      Each item carries a TRAILING separator, inside the item's own flex box, on
+      every route but the last. Trailing rather than leading so a wrap can never
+      begin a line with the glyph: at 375px the nav folds after ARCHIVE, and a
+      leading separator put "/ CONTACT" on the second line.
+
+      Decoration only -- aria-hidden keeps it out of every accessible name -- and
+      it is derived from the item's position in the array rather than authored
+      per route, so adding or moving a route needs no change here.
+    */}
+    {navigation.map((item, i) => (
+      <span class="nav-item">
+        <Control href={item.href} current={current === item.href}>{item.label}</Control>
+        {i < navigation.length - 1 && <Meta aria-hidden="true">{site.shell.navigation_separator}</Meta>}
+      </span>
+    ))}
+  </div>
+</Container>
+
+<style>
+  /*
+   * Wrapping rather than one unbreakable line: the nav sits on the name's row
+   * from 768px up, so it is sharing that row with a display-scale title and has
+   * to be able to fold when a route is added. row-gap 0 keeps a folded nav on
+   * the metadata rhythm rather than opening a second gap the header does not
+   * have elsewhere.
+   */
+  .nav-items {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    /*
+     * --space-3 each side of the separator, which reproduces the spacing the
+     * previous markup got from the literal spaces inside its " / " text node.
+     * At --space-2 the items read as WORK/EXPERIENCE rather than WORK / EXPERIENCE.
+     */
+    column-gap: var(--space-3);
+    row-gap: 0;
+  }
+
+  /*
+   * The separator and its label are one unbreakable unit, spaced the same
+   * --space-3 the row uses between units, so the rhythm is identical whether or
+   * not a line has wrapped.
+   */
+  .nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+</style>

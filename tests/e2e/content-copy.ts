@@ -9,6 +9,16 @@ import gallery from '../../content/gallery.json' with { type: 'json' };
 import hackathons from '../../content/hackathons.json' with { type: 'json' };
 import { readColorTokens } from '../../src/lib/tokens.ts';
 import { groupGallery, imageCaption, locationCount } from '../../src/lib/gallery.ts';
+import profile from '../../content/profile.json' with { type: 'json' };
+import skills from '../../content/skills.json' with { type: 'json' };
+
+/*
+ * The composed strings, derived the same way src/lib/site.ts derives them.
+ * Duplicated rather than imported: that module imports JSON without an import
+ * attribute, which Astro's bundler resolves and Playwright's loader does not.
+ */
+const school = profile.display_role.split(',').pop()!.trim();
+export const heroLines = [...site.hero, site.hero_institution.replace('{school}', school.toLowerCase())];
 
 const normalize = (text: string) => text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 const sources: string[] = [];
@@ -20,8 +30,18 @@ function strings(value: unknown): void {
 for (const file of readdirSync('content').filter((file) => file.endsWith('.json'))) {
   strings(JSON.parse(readFileSync(join('content', file), 'utf8')));
 }
-// Formatting of content is allowed; no authored prose is introduced here.
-sources.push(normalize(site.hero.join(' ')), `${site.edition} / ${site.edition_date}`,
+/*
+ * Formatting of content is allowed; no authored prose is introduced here.
+ *
+ * The hero's third line, the header's joined location line, and each skills
+ * group's joined entry line are all COMPOSED from generated values at render
+ * time, so their exact rendered form is registered here the same way the
+ * project stack strings above already are.
+ */
+sources.push(normalize(heroLines.join(' ')), school,
+  [profile.display_location, profile.display_relocation].join(` ${site.shell.navigation_separator} `),
+  ...skills.categories.map((category) => category.skills.join(' \u00b7 ')),
+  `${site.edition} / ${site.edition_date}`,
   `${hackathons.hackathons.length} ${site.hackathons.events}`,
   ...hackathons.hackathons.filter((event) => event.team_size !== null).map((event) =>
     [`${site.work.team_size} / ${event.team_size}`, event.team_size_note].filter((part) => part !== null).join(' ')),

@@ -122,25 +122,31 @@ function metaLines(entry: Experience): string[] {
   <Rule />
 
   {/*
-    Brief 2.3: the complete skills.json inventory, all nine groups. It was a
-    wall in the colophon footer because it sat under content nobody came for.
-    Here it is the thing someone navigated to, and MetaGroup gives each group a
-    dl with its own heading, so it reads as a reference block in columns rather
-    than one undifferentiated list. The column flow is in the stylesheet below,
-    and the reason it is columns rather than a grid is recorded there.
+    Brief 2.3: the complete skills.json inventory, all nine groups.
+
+    Each group is one ROW, not one column: the label on the left, and every
+    entry in that group joined onto a single wrapped line across the rest of the
+    grid, the way the footer's stack_headline already reads. The previous
+    four-column arrangement put one word per row and ran 790px tall at 1440 in a
+    935px-wide block -- a list of lists in a third of the available measure,
+    scanning vertically when the content is horizontal.
+
+    The join is the same ' · ' separator an index row uses for its stack
+    string, so a group of entries reads identically wherever it appears.
   */}
   <Band labelledBy="experience-skills">
     <Container>
       <Meta as="h2" id="experience-skills" span={labelPlacement}>{site.experience.skills_label}</Meta>
-      <Container span={{ base: [1, -1], md: [3, -1], wide: [5, -1] }}>
-        <div class="skills">
+      <div class="skills-shell">
+        <dl class="skills">
           {skills.categories.map((category) => (
             <div class="skill-group">
-              <MetaGroup label={category.name} lines={category.skills} />
+              <Meta as="dt">{category.name}</Meta>
+              <Meta as="dd">{category.skills.join(' · ')}</Meta>
             </div>
           ))}
-        </div>
-      </Container>
+        </dl>
+      </div>
     </Container>
   </Band>
 </Base>
@@ -158,35 +164,78 @@ function metaLines(entry: Experience): string[] {
 
   /*
    * The inventory is ninety-odd entries across nine groups of very uneven size
-   * -- thirty under "ML, AI, and data", three under "Currently learning".
+   * -- thirty-one under "ML, AI, and data", three under "Currently learning".
    *
-   * CSS Grid was the wrong tool and measurably so: it locks every cell in a row
-   * to the tallest, which made row two 696px tall to fit one group and left the
-   * other three columns mostly empty, then stranded the last group alone on a
-   * third row. That is the same wall this content made in the colophon footer,
-   * just moved.
+   * A row per group, reading across the full grid width. Two earlier shapes
+   * were wrong in the same direction: CSS Grid locked every cell in a row to
+   * the tallest, and multi-column fixed that height but still gave each group
+   * about a quarter of the measure, so a seven-entry group became seven rows of
+   * one word. Both scanned vertically for content that is a horizontal list.
    *
-   * Multi-column flows the groups by height instead, so the band ends level and
-   * the reader scans four short columns rather than one long one. The groups
-   * stay in document order, break-inside keeps a group whole, and the column
-   * count steps down with the breakpoints.
+   * The label column is fixed rather than fractional so every group's entries
+   * begin on the same x, which is what makes nine rows of uneven length read as
+   * one reference block. Below 768px the label sits above its entries instead:
+   * a 4-column phone grid has no room for a side label and 90 entries.
    */
-  .skills {
+  .skills-shell {
     grid-column: 1 / -1;
-    columns: 1;
-    column-gap: var(--space-5);
+    margin-block-start: var(--space-5);
   }
 
+  .skills {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  /*
+   * The label and the entries sit on the SAME column grid the band uses, so a
+   * group's entries begin on the x the role bands already establish rather than
+   * on a track width invented here. Below 768px the label stacks above its
+   * entries: a 4-column phone grid has no room for a side label and 90 entries.
+   *
+   * dt and dd are rendered by Meta, so they are reached with :global from the
+   * .skill-group this page owns. Styling those classes directly from here would
+   * compile to a selector carrying this page's scope id against elements
+   * carrying Meta's -- see tests/scoped-styles.test.ts.
+   */
   .skill-group {
-    break-inside: avoid;
-    margin-block-end: var(--space-6);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .skill-group > :global(dt),
+  .skill-group > :global(dd) {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /*
+   * Entries wrap as one paragraph of metadata rather than a column of items.
+   * The separator is part of the string, so a wrap can break between entries
+   * anywhere -- which is the point: the block reflows to the measure instead of
+   * imposing a fixed column count on it.
+   */
+  .skill-group > :global(dd) {
+    overflow-wrap: anywhere;
   }
 
   @media (width >= 768px) {
-    .skills { columns: 2; }
+    .skill-group {
+      grid-template-columns: repeat(8, 1fr);
+      column-gap: var(--space-3);
+      row-gap: 0;
+      align-items: baseline;
+    }
+
+    .skill-group > :global(dt) { grid-column: 1 / 3; }
+    .skill-group > :global(dd) { grid-column: 3 / -1; }
   }
 
   @media (width >= 1200px) {
-    .skills { columns: 4; }
+    .skill-group { grid-template-columns: repeat(12, 1fr); }
+    .skill-group > :global(dt) { grid-column: 1 / 4; }
+    .skill-group > :global(dd) { grid-column: 4 / -1; }
   }
 </style>

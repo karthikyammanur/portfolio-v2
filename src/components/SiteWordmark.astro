@@ -1,0 +1,76 @@
+---
+/**
+ * The name, as a link to the index.
+ *
+ * A real <a href="/">, not a button and not a conditional: on / itself it stays
+ * a link rather than becoming inert. A link to the current page is harmless,
+ * and special-casing it would add a branch to every page render for no gain.
+ *
+ * NOT <Control>. Control is the site's 10px uppercase editorial control, with
+ * its own padding, hover colour shift, and current-route square. The wordmark
+ * is display type at RowTitle scale and takes none of that vocabulary -- only
+ * the focus state, which is copied verbatim from Control because
+ * design-system.md section 11 requires the same ring on every focusable thing.
+ *
+ * The <a> is rendered HERE rather than passed to RowTitle as a class, so the
+ * scoped rules below target elements this component owns. Styling a class that
+ * is handed across a component boundary compiles to a selector that matches
+ * nothing -- tests/scoped-styles.test.ts documents that failure at length.
+ */
+import profile from '../../content/profile.json';
+import { site } from '../lib/site.ts';
+import RowTitle from './primitives/RowTitle.astro';
+import type { Span } from './primitives/grid.ts';
+
+interface Props {
+  readonly span?: Span;
+}
+const { span }: Props = Astro.props;
+---
+
+<RowTitle as="div" span={span}>
+  <a class="wordmark" href="/" aria-label={site.shell.home}>{profile.display_name}</a>
+</RowTitle>
+
+<style>
+  /*
+   * The anchor inherits the title's type and drops only the underline, so the
+   * wordmark looks identical to the plain heading it replaced. inline-block
+   * keeps the focus ring on the text rather than on a full-width line box.
+   */
+  .wordmark {
+    display: inline-block;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-decoration: none;
+    /*
+     * design-system.md section 12: a tap target reaches 44px "even where the
+     * visible control is smaller", extended "with padding, not with a larger
+     * visible box". The wordmark's own line box is 21px at the type's mobile
+     * size, so 12px of transparent padding on each side carries it past 44
+     * without changing what is drawn. Control.astro does the same thing with
+     * --space-4 around its 14px metadata.
+     */
+    padding-block: var(--space-3);
+    /*
+     * That padding sits inside the band's first row and would otherwise push
+     * the name down away from the nav beside it. A negative block-start margin
+     * of the same token pulls the visible text back onto the row it shares with
+     * the navigation, leaving the hit area itself untouched.
+     */
+    margin-block-start: calc(var(--space-3) * -1);
+  }
+
+  /* Section 11, verbatim, and identical to Control's. */
+  .wordmark:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wordmark { transition: color 120ms linear; }
+  }
+
+  .wordmark:hover { color: var(--accent); }
+</style>
