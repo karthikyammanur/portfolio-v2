@@ -52,6 +52,7 @@ function styleguideRoute() {
 // Static output. Pages are prerendered; individual endpoints opt into server
 // rendering with `export const prerender = false` when they need it.
 export default defineConfig({
+  site: 'https://karthikyammanur.me',
   output: 'static',
   adapter: vercel(),
   integrations: [styleguideRoute()],

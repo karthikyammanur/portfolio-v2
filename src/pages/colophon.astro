@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/primitives/Band.astro';
+import Container from '../components/primitives/Container.astro';
+import EditorialSerif from '../components/primitives/EditorialSerif.astro';
+import Meta from '../components/primitives/Meta.astro';
+import MetaGroup from '../components/primitives/MetaGroup.astro';
+import Rule from '../components/primitives/Rule.astro';
+import SectionTitle from '../components/primitives/SectionTitle.astro';
+import profile from '../../content/profile.json';
+import { site } from '../lib/site.ts';
+---
+
+<Base title={site.shell.colophon_link}>
+  <Band rhythm="loose" labelledBy="colophon-title">
+    <Container>
+      <Meta span={{ base: [1, 4] }}>{`${site.edition} / ${site.edition_date}`}</Meta>
+      <SectionTitle as="h1" id="colophon-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>
+        {site.shell.colophon_link}
+      </SectionTitle>
+      <EditorialSerif text={site.colophon_italic} span={{ base: [1, 4], md: [4, 8], wide: [6, 12] }} />
+    </Container>
+  </Band>
+  <Rule />
+  <Band>
+    <Container>
+      <MetaGroup
+        label={site.shell.technical_colophon}
+        lines={site.colophon}
+        span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}
+      />
+      <MetaGroup
+        label={site.shell.stack_inventory}
+        lines={profile.stack_headline}
+        span={{ base: [1, 5], md: [5, 9], wide: [5, 9] }}
+      />
+      <MetaGroup
+        label={site.shell.edition}
+        lines={[`${site.edition} / ${site.edition_date}`]}
+        span={{ base: [1, 5], md: [1, 5], wide: [9, -1] }}
+      />
+    </Container>
+  </Band>
+</Base>

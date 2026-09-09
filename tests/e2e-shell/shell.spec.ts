@@ -171,7 +171,7 @@ test('colophon palettes come from the current token values', async ({ page }) =>
   await expect(page.locator('footer')).toContainText(`Plate stock ${stock.plate.hex}, ink ${ink.plate.hex}`);
 });
 
-test('fixtures and the hackathon page retain the pre-shell script bodies', async () => {
+test('fixtures and production pages retain the shared shell script bodies', async () => {
   /*
    * /contact is no longer here: it is a real page now, and it carries the
    * contact form script on top of the shared chrome. The parity rule is about
@@ -180,8 +180,7 @@ test('fixtures and the hackathon page retain the pre-shell script bodies', async
    * by requiring the real page to still contain every shared script.
   */
   const files = [
-    'hackathons',
-    'colophon', 'unlisted',
+    'hackathons', 'colophon', 'unlisted',
   ].map((route) => join(SHELL_DIST, route, 'index.html'));
   expect(files.length, 'no shell fixtures were built').toBeGreaterThan(0);
 
