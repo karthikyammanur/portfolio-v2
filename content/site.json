@@ -62,6 +62,11 @@
     "result_basis": "Basis",
     "estimated_value": "Approximately {value}"
   },
+  "hackathons": {
+    "title": "Hackathons",
+    "events": "events",
+    "intro": "The same projects, organized by event. Project records hold the implementation and results."
+  },
   "experience": {
     "title": "Experience",
     "roles_label": "Roles",

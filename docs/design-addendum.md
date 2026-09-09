@@ -337,7 +337,7 @@ sequence the content does not have; `CURRENT` in the metadata column carries tha
 
 **`03 / CURRENT` is new and load-bearing.** It exists to keep two things apart that the site would
 otherwise blur: what has been built, and where the work is going. Karthik's evidence is in applied
-ML and full-stack work (three hackathon placements, two things live in production, a current ML
+ML and full-stack work (two hackathon placements, two things live in production, a current ML
 research role). His stated direction is inference and GPU infrastructure, which is real but
 currently a reading track with no shipped kernels.
 

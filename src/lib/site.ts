@@ -95,6 +95,11 @@ export const SiteSchema = z.object({
     result_basis: prose(),
     estimated_value: prose().refine(validValueTemplate, 'Use exactly one {value} placeholder.'),
   }).strict(),
+  hackathons: z.object({
+    title: prose(),
+    events: prose(),
+    intro: prose(),
+  }).strict(),
   experience: z.object({
     title: prose(),
     roles_label: prose(),

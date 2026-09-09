@@ -12,7 +12,7 @@ it('accepts editorial copy and the explicit edition/grid exceptions', () => {
 });
 
 it.each([
-  'Three placed at hackathons. Two are live and in use.',
+  'Won a hackathon. Two projects are live and in use.',
   'The project served 100 users.',
   'Twenty clients use the service.',
   'Fifty thousand visitors used the site.',
@@ -37,7 +37,7 @@ it('validates shell copy and requires both palette placeholders without hardcode
   for (const paper of ['Paper stock {stock}', '{stock} {stock} {ink}', '{stock} {ink} {unknown}', hardcodedPalette]) {
     expect(SiteSchema.safeParse({ ...site, shell: { ...site.shell, palettes: { ...site.shell.palettes, paper } } }).success).toBe(false);
   }
-  for (const education of ['Three placed at hackathons.', 'May 2028', '']) {
+  for (const education of ['Won a hackathon.', 'May 2028', '']) {
     expect(SiteSchema.safeParse({ ...site, shell: { ...site.shell, education } }).success).toBe(false);
   }
   expect(SiteSchema.safeParse({ ...site, shell: { ...site.shell, extra: 'Unrecognized copy' } }).success).toBe(false);

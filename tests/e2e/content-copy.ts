@@ -6,6 +6,7 @@ import projects from '../../content/projects.json' with { type: 'json' };
 import experiences from '../../content/experiences.json' with { type: 'json' };
 import direction from '../../content/direction.json' with { type: 'json' };
 import gallery from '../../content/gallery.json' with { type: 'json' };
+import hackathons from '../../content/hackathons.json' with { type: 'json' };
 import { readColorTokens } from '../../src/lib/tokens.ts';
 import { groupGallery, imageCaption, locationCount } from '../../src/lib/gallery.ts';
 
@@ -21,6 +22,9 @@ for (const file of readdirSync('content').filter((file) => file.endsWith('.json'
 }
 // Formatting of content is allowed; no authored prose is introduced here.
 sources.push(normalize(site.hero.join(' ')), `${site.edition} / ${site.edition_date}`,
+  `${hackathons.hackathons.length} ${site.hackathons.events}`,
+  ...hackathons.hackathons.filter((event) => event.team_size !== null).map((event) =>
+    [`${site.work.team_size} / ${event.team_size}`, event.team_size_note].filter((part) => part !== null).join(' ')),
   `${site.index_labels.figure} / ${site.index_plate.caption}`,
   `${projects.projects.length} ${site.work.records}`,
   `${site.work.figure} / ${site.index_plate.caption}`,

@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/primitives/Band.astro';
+import Body from '../components/primitives/Body.astro';
+import Container from '../components/primitives/Container.astro';
+import Control from '../components/primitives/Control.astro';
+import Meta from '../components/primitives/Meta.astro';
+import RowTitle from '../components/primitives/RowTitle.astro';
+import Rule from '../components/primitives/Rule.astro';
+import SectionTitle from '../components/primitives/SectionTitle.astro';
+import { site } from '../lib/site.ts';
+import hackathons from '../../content/hackathons.json';
+import projects from '../../content/projects.json';
+
+// Membership and chronology belong to hackathons.json. The project lookup
+// supplies only its existing one-line description and validates the destination.
+const ordered = [...hackathons.hackathons].sort((a, b) =>
+  (b.dates ?? '').localeCompare(a.dates ?? '') || a.slug.localeCompare(b.slug),
+).map((event) => {
+  const project = projects.projects.find((project) => project.slug === event.slug);
+  if (project === undefined || project.context !== 'hackathon' || !event.event || !event.dates) {
+    throw new Error(`Incomplete hackathon record: ${event.slug}`);
+  }
+  return {
+    ...event,
+    // Event aliases and track detail remain on the linked record. The heading
+    // is the source event's name through its year, not a second authored name.
+    title: event.event.match(/^.*?\b\d{4}\b/)?.[0] ?? event.event,
+    description: project.tagline,
+  };
+});
+---
+
+<Base title={site.hackathons.title}>
+  <Band rhythm="loose" labelledBy="hackathons-title">
+    <Container>
+      <Meta span={{ base: [1, 4] }}>{`${ordered.length} ${site.hackathons.events}`}</Meta>
+      <SectionTitle as="h1" id="hackathons-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>
+        {site.hackathons.title}
+      </SectionTitle>
+      <Body span={{ base: [1, 4], md: [4, 8], wide: [6, 12] }}>{site.hackathons.intro}</Body>
+    </Container>
+  </Band>
+  <Rule />
+  <Band as="div">
+    {/* IndexRow binds its sole link to its title and its details to a stack.
+        This view needs an event heading, a placement column, and a separately
+        named project link. Compose the existing primitives without changing it. */}
+    <Container as="ol" ariaLabel={site.hackathons.title} class="gap-y-0!">
+      {ordered.map((event, index) => (
+        <li class="event-entry">
+          <Container>
+            <Meta span={{ base: [1, 2] }}>{String(index + 1).padStart(2, '0')}</Meta>
+            <Meta align="end" span={{ base: [3, -1], md: [8, -1], wide: [12, -1] }}>
+              <time datetime={event.dates}>{event.dates}</time>
+            </Meta>
+            <div class="event-heading">
+              <RowTitle as="h2">{event.title}</RowTitle>
+            </div>
+            <div class="outcome">
+              {event.award !== null && <Meta as="p" tone="accent">{event.award}</Meta>}
+              {event.team_size !== null && <Meta as="p">
+                {site.work.team_size} / {event.team_size}
+                {event.team_size_note !== null && <> {event.team_size_note}</>}
+              </Meta>}
+            </div>
+            <div class="project">
+              <Control href={`/work/${event.slug}`} glyph="arrow">{event.name}</Control>
+              <Body>{event.description}</Body>
+            </div>
+          </Container>
+        </li>
+      ))}
+    </Container>
+  </Band>
+</Base>
+
+<style>
+  .event-entry {
+    list-style: none;
+    padding-block: var(--space-5);
+  }
+
+  .event-entry + .event-entry { border-top: 1px solid var(--gray-300); }
+  .event-entry > :global(.container) { align-items: baseline; }
+
+  .event-heading { grid-column: 1 / 4; grid-row: 2; }
+  .outcome { grid-column: 1 / 4; grid-row: 3; }
+  .project { grid-column: 1 / 4; grid-row: 4; }
+  .outcome > :global(p) { margin: 0; }
+  .outcome > :global(p + p) { margin-block-start: var(--space-2); }
+
+  @media (width >= 768px) {
+    .event-heading { grid-column: 2 / 6; grid-row: 1; }
+    .outcome { grid-column: 6 / 8; grid-row: 2; }
+    .project { grid-column: 2 / 6; grid-row: 2; }
+  }
+
+  @media (width >= 1200px) {
+    .outcome { grid-column: 6 / 9; grid-row: 1; }
+    .project { grid-column: 9 / 12; grid-row: 1; }
+  }
+</style>

@@ -17,11 +17,11 @@ export default defineConfig({
       hooks: {
         'astro:route:setup': ({ route }) => { route.prerender = true; },
         'astro:config:setup': ({ injectRoute }) => {
-          // /work, /experience, /archive and /contact are real production
+          // /work, /experience, /hackathons, /archive and /contact are real production
           // routes now. Keep their file-routed pages in this build -- a file
           // route wins over an injected one anyway -- and inject fixtures only
           // for the Phase 2 destinations that still do not exist.
-          for (const path of ['/hackathons', '/colophon', '/unlisted']) {
+          for (const path of ['/colophon', '/unlisted']) {
             injectRoute({ pattern: path, entrypoint: './src/pages-dev/shell.astro' });
           }
         },

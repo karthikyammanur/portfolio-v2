@@ -1,0 +1,158 @@
+{
+  "command": "pnpm lh --collect.url=http://localhost:4323/hackathons/",
+  "settings": {
+    "formFactor": "mobile",
+    "throttlingMethod": "simulate",
+    "screenEmulation": {
+      "mobile": true,
+      "width": 375,
+      "height": 812,
+      "deviceScaleFactor": 1,
+      "disabled": false
+    }
+  },
+  "assertions": {
+    "aggregationMethod": "pessimistic",
+    "assertions": {
+      "categories:performance": [
+        "error",
+        {
+          "minScore": 0.98
+        }
+      ],
+      "categories:accessibility": [
+        "error",
+        {
+          "minScore": 1
+        }
+      ],
+      "largest-contentful-paint": [
+        "error",
+        {
+          "maxNumericValue": 1200
+        }
+      ],
+      "cumulative-layout-shift": [
+        "error",
+        {
+          "maxNumericValue": 0
+        }
+      ],
+      "total-blocking-time": [
+        "error",
+        {
+          "maxNumericValue": 50
+        }
+      ]
+    }
+  },
+  "initialAudit": {
+    "exitCode": 1,
+    "reason": "First run exceeded the 50 ms TBT gate; long tasks were classified as Unattributable. Cause not established.",
+    "runs": [
+      {
+        "url": "/hackathons/",
+        "fetchedAt": "2026-09-08T23:45:14.842Z",
+        "performance": 0.98,
+        "accessibility": 1,
+        "lcpMs": 1057.442,
+        "cls": 0,
+        "tbtMs": 166.279,
+        "firstViewBytes": 41938,
+        "failedImageRequests": 0,
+        "report": ".astro/hackathons-lighthouse-first/lhr-1788911124481.json"
+      },
+      {
+        "url": "/hackathons/",
+        "fetchedAt": "2026-09-08T23:45:29.294Z",
+        "performance": 1,
+        "accessibility": 1,
+        "lcpMs": 1056.97,
+        "cls": 0,
+        "tbtMs": 0,
+        "firstViewBytes": 41938,
+        "failedImageRequests": 0,
+        "report": ".astro/hackathons-lighthouse-first/lhr-1788911138804.json"
+      },
+      {
+        "url": "/hackathons/",
+        "fetchedAt": "2026-09-08T23:45:42.823Z",
+        "performance": 1,
+        "accessibility": 1,
+        "lcpMs": 1055.166,
+        "cls": 0,
+        "tbtMs": 0,
+        "firstViewBytes": 41938,
+        "failedImageRequests": 0,
+        "report": ".astro/hackathons-lighthouse-first/lhr-1788911152387.json"
+      }
+    ]
+  },
+  "repeatAudit": {
+    "exitCode": 0,
+    "implementationChanged": false,
+    "assertionsChanged": false,
+    "runs": [
+      {
+        "url": "/hackathons/",
+        "fetchedAt": "2026-09-08T23:47:16.029Z",
+        "performance": 1,
+        "accessibility": 1,
+        "lcpMs": 1061.292,
+        "cls": 0,
+        "tbtMs": 0,
+        "firstViewBytes": 41938,
+        "failedImageRequests": 0,
+        "report": ".lighthouseci/lhr-1788911245722.json"
+      },
+      {
+        "url": "/hackathons/",
+        "fetchedAt": "2026-09-08T23:47:31.553Z",
+        "performance": 1,
+        "accessibility": 1,
+        "lcpMs": 1055.968,
+        "cls": 0,
+        "tbtMs": 0,
+        "firstViewBytes": 41938,
+        "failedImageRequests": 0,
+        "report": ".lighthouseci/lhr-1788911261253.json"
+      },
+      {
+        "url": "/hackathons/",
+        "fetchedAt": "2026-09-08T23:47:45.369Z",
+        "performance": 1,
+        "accessibility": 1,
+        "lcpMs": 1054.728,
+        "cls": 0,
+        "tbtMs": 0,
+        "firstViewBytes": 41938,
+        "failedImageRequests": 0,
+        "report": ".lighthouseci/lhr-1788911275103.json"
+      }
+    ]
+  },
+  "clientJavaScript": {
+    "preExistingPages": 30,
+    "changedPages": [],
+    "matchesPreviousWork": true,
+    "pageGzipBytes": 685,
+    "sha256": [
+      "45364dfa5e1b20d4b0c48695b2e4d8c5d90596a5d076115e44a23d29c0dbda74",
+      "6169d7776ffc509f283875a8880cdf41b42330fe383fd2162dfe51782b4d88c2"
+    ]
+  },
+  "browserChecks": {
+    "widths": [
+      375,
+      768,
+      1440
+    ],
+    "registers": [
+      "Paper",
+      "Plate"
+    ],
+    "axeViolations": 0,
+    "cls": 0,
+    "recordLinksVerified": 6
+  }
+}

@@ -13,7 +13,9 @@ const SHELL_DIST = '.astro/shell-dist';
 const SCRIPT_SRC = /<script\b[^>]*\bsrc=/;
 const SCRIPT_BODY = /<script[^>]*>([\s\S]*?)<\/script>/g;
 
-async function open(page: Page, theme: 'light' | 'dark', path = '/hackathons') {
+// Keep geometry on a dedicated fixture as Phase 2 replaces navigation stubs.
+// Its two serif uses are fixture content, not a requirement for every page.
+async function open(page: Page, theme: 'light' | 'dark', path = '/unlisted') {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
   await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
   await page.goto(path);
@@ -23,6 +25,7 @@ async function open(page: Page, theme: 'light' | 'dark', path = '/hackathons') {
 for (const theme of ['light', 'dark'] as const) {
   test(`shell geometry, screenshot, and axe in ${theme}`, async ({ page }, info) => {
     await open(page, theme);
+    await expect(page.locator('[data-shell-fixture]')).toHaveCount(1);
     await expect(page.locator('body > header')).toHaveCount(1);
     await expect(page.locator('body > main')).toHaveCount(1);
     await expect(page.locator('body > footer')).toHaveCount(1);
@@ -168,7 +171,7 @@ test('colophon palettes come from the current token values', async ({ page }) =>
   await expect(page.locator('footer')).toContainText(`Plate stock ${stock.plate.hex}, ink ${ink.plate.hex}`);
 });
 
-test('every fixture retains the pre-shell script bodies', async () => {
+test('fixtures and the hackathon page retain the pre-shell script bodies', async () => {
   /*
    * /contact is no longer here: it is a real page now, and it carries the
    * contact form script on top of the shared chrome. The parity rule is about
