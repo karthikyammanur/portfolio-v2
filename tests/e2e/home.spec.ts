@@ -5,10 +5,10 @@ import { join } from 'node:path';
 import site from '../../content/site.json' with { type: 'json' };
 import projects from '../../content/projects.json' with { type: 'json' };
 import gallery from '../../content/gallery.json' with { type: 'json' };
-import { expectJsonCopy, heroLines } from './content-copy.ts';
+import { expectJsonCopy } from './content-copy.ts';
 
 const selected = projects.projects.filter((project) => project.index_order !== null).sort((a, b) => a.index_order! - b.index_order!);
-const sentence = heroLines.join(' ');
+const sentence = site.hero.join(' ');
 
 for (const theme of ['light', 'dark'] as const) {
   test(`homepage ${theme}: composition, accessible name, image, CLS, axe, screenshot`, async ({ page }, info) => {
@@ -30,7 +30,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(hero).toHaveCount(1);
     await expect(hero).toHaveAccessibleName(sentence);
     expect(await hero.ariaSnapshot()).toBe(`- heading "${sentence}" [level=1]`);
-    await expect(hero.locator('[data-text]')).toHaveAttribute('data-text', heroLines.join('\n'));
+    await expect(hero.locator('[data-text]')).toHaveAttribute('data-text', site.hero.join('\n'));
     const heroGeometry = await hero.evaluate((element) => {
       const css = getComputedStyle(element);
       const canvas = document.createElement('canvas');
@@ -41,7 +41,9 @@ for (const theme of ['light', 'dark'] as const) {
         width: element.getBoundingClientRect().width, firstLineWidth: context.measureText(element.querySelector('[data-text]')!.getAttribute('data-text')!.split('\n')[0]!).width,
         fontSize: css.fontSize };
     });
-    expect(heroGeometry.lines, JSON.stringify(heroGeometry)).toBe(3);
+    // One rendered line per authored line: the hero must never wrap into an
+    // extra one, which is how a too-long line fails at poster scale.
+    expect(heroGeometry.lines, JSON.stringify(heroGeometry)).toBe(site.hero.length);
     await expect(page.locator('[data-hero-title]')).toHaveCount(1);
     await expect(page.locator('[data-hover-aberration]')).toHaveCount(1);
     await expect(page.locator('[data-editorial-serif]')).toHaveCount(2);

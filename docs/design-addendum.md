@@ -433,3 +433,25 @@ Both chrome rhythms drop one rung on the spacing scale. `header` is `--space-5 -
 768px (was `--space-6 --space-5`); `footer` is `--space-7` (was `--space-8`). They remain set in
 `Band` and nowhere else. The header and the footer are navigation and reference, not content, and
 the content bands they bracket keep `tight` and `loose` untouched.
+
+### Hero line count (supersedes section 13 item 2 of the original)
+
+The original specifies "three lines" of poster-scale display type. `HeroTitle` enforced exactly
+three and threw a build error otherwise.
+
+It now accepts **two or three**. The bound stays -- one line is not poster scale and four stops
+being a hero -- but the exact count inside that range is an editorial decision about the copy, not
+a structural invariant. The index ships two:
+
+```
+I'm Karthik
+Yammanur.
+```
+
+Everything else about the hero is unchanged: the clamp, the leading, the tracking, the single `h1`,
+the one hover aberration, and the Georgia italic subline beside it.
+
+The e2e assertion moved with it. It no longer hardcodes three; it asserts that the rendered line
+count equals the authored line count, which is the property that actually matters -- a line too
+long for the measure wraps into an extra one, and that is the failure worth catching at poster
+scale.

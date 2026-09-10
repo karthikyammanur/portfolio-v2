@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Band from '../components/primitives/Band.astro';
 import Container from '../components/primitives/Container.astro';
 import HeroTitle from '../components/primitives/HeroTitle.astro';
-import { heroLines, site } from '../lib/site.ts';
+import { site } from '../lib/site.ts';
 import profile from '../../content/profile.json';
 import projects from '../../content/projects.json';
 import direction from '../../content/direction.json';
@@ -27,7 +27,7 @@ const prosePlacement = { base: [1, 4], md: [3, 8], wide: [6, 12] } as const;
 <Base title={profile.display_name}>
   <Band rhythm="loose">
     <Container>
-      <HeroTitle lines={heroLines} span={{ base: [1, 5], md: [1, 9], wide: [1, 10] }} />
+      <HeroTitle lines={site.hero} span={{ base: [1, 5], md: [1, 9], wide: [1, 10] }} />
       <Container span={{ base: [2, 5], md: [5, 9], wide: [8, -1] }} class="mt-9">
         <EditorialSerif text={site.hero_subline} span={{ base: [1, -1] }} />
       </Container>

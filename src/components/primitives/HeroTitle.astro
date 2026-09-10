@@ -6,8 +6,15 @@ interface Props {
   readonly span?: Span;
 }
 const { lines, span }: Props = Astro.props;
-if (lines.length !== 3 || lines.some((line) => !line.trim() || /[\r\n]/.test(line))) {
-  throw new Error('<HeroTitle>: requires exactly three nonempty plain-text lines.');
+/*
+ * Two or three lines. The original design called for three, and the count is
+ * still bounded rather than free -- a one-line hero is not poster scale, and a
+ * four-line one stops being a hero -- but the exact number inside that range is
+ * an editorial choice about the copy, not a structural invariant.
+ */
+if (lines.length < 2 || lines.length > 3 ||
+    lines.some((line) => !line.trim() || /[\r\n]/.test(line))) {
+  throw new Error('<HeroTitle>: requires two or three nonempty plain-text lines.');
 }
 if (Astro.slots.has('default')) throw new Error('<HeroTitle>: use lines, not arbitrary markup.');
 const sentence = lines.map((line) => line.trim()).join(' ');

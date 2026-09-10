@@ -29,8 +29,7 @@
       "plate": "Plate stock {stock}, ink {ink}"
     }
   },
-  "hero": ["I'm Karthik", "Yammanur,"],
-  "hero_institution": "at {school}.",
+  "hero": ["I'm Karthik", "Yammanur."],
   "hero_subline": "Currently working one layer down: kernels, memory, and how fast a token actually arrives.",
   "index_labels": {
     "statement": "01 / Statement",

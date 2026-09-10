@@ -72,14 +72,8 @@ export const SiteSchema = z.object({
       plate: prose().refine(validPaletteTemplate, 'Use exactly one {stock} and one {ink} placeholder.'),
     }).strict(),
   }).strict(),
-  /*
-   * The two AUTHORED hero lines. The third is composed rather than authored,
-   * because it names the institution and prose() forbids a portfolio fact in
-   * hand-written site copy -- see heroLines below.
-   */
-  hero: z.array(prose()).length(2),
-  /** Template for the composed third hero line. {school} comes from profile.json. */
-  hero_institution: prose().refine(validSchoolTemplate, 'Use exactly one {school} placeholder.'),
+  /** The hero lines, authored. Two or three, matching HeroTitle's own bound. */
+  hero: z.array(prose()).min(2).max(3),
   hero_subline: prose(),
   index_labels: z.object({
     statement: z.literal('01 / Statement'),
@@ -203,9 +197,8 @@ export const site = SiteSchema.parse(siteData);
  * The two halves of the generated profile projection's role string.
  *
  * display_role is "<degree>, <school>". Both halves are published separately so
- * the header can print them as two metadata lines and the hero can name the
- * school without repeating the degree. Split rather than reformatted: every
- * character still comes from the vault projection.
+ * the header masthead can print them as two metadata lines. Split rather than
+ * reformatted: every character still comes from the vault projection.
  */
 const roleParts = profile.display_role.split(',').map((part) => part.trim());
 export const school = roleParts.at(-1) ?? '';
@@ -219,33 +212,10 @@ if (roleParts.length < 2 || school === '') {
  */
 export const major = roleParts.slice(0, -1).join(', ');
 
-/**
- * The three hero lines.
- *
- * Lines one and two are authored in site.json. Line three names the school, so
- * it is COMPOSED from the generated, allowlisted profile projection instead:
- * prose() rejects "UT Dallas" in hand-authored copy on purpose, because a
- * portfolio fact in site.json is a fact with no path back to the vault. This
- * keeps the rendered line identical while leaving that gate meaning what it says.
- *
- * The school is substituted as it is written in the vault, not case-folded. The
- * hero is set in sentence case, and "ut dallas" is not a lowercase spelling of
- * the name -- it is a different string from the one the projection publishes.
- */
-export const heroLines: readonly string[] = [
-  ...site.hero,
-  site.hero_institution.replace('{school}', school),
-];
-
 function validPaletteTemplate(value: string): boolean {
   return !value.includes('#') && (value.match(/\{stock\}/g) ?? []).length === 1 &&
     (value.match(/\{ink\}/g) ?? []).length === 1 &&
     !/[{}]/.test(value.replace('{stock}', '').replace('{ink}', ''));
-}
-
-function validSchoolTemplate(value: string): boolean {
-  return (value.match(/\{school\}/g) ?? []).length === 1 &&
-    !/[{}]/.test(value.replace('{school}', ''));
 }
 
 function validValueTemplate(value: string): boolean {
