@@ -40,6 +40,8 @@ export const SiteSchema = z.object({
   edition: z.string().regex(/^\d{2}$/),
   edition_date: z.string().regex(/^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) \d{4}$/),
   shell: z.object({
+    /** Labels the degree line in the header masthead. */
+    field: prose(),
     education: prose(),
     /** Labels the expected-completion line in the header masthead. */
     expected: prose(),
@@ -198,16 +200,24 @@ export const SiteSchema = z.object({
 export const site = SiteSchema.parse(siteData);
 
 /**
- * The school, from the generated profile projection.
+ * The two halves of the generated profile projection's role string.
  *
- * display_role is "<degree>, <school>", and the school is the segment after the
- * final comma. Both the hero's third line and the header masthead print this
- * half alone: the degree is already said by the hero's second line and by the
- * page heading, and rejection checklist item 13 fails a small label that
- * repeats what a heading has just said.
+ * display_role is "<degree>, <school>". Both halves are published separately so
+ * the header can print them as two metadata lines and the hero can name the
+ * school without repeating the degree. Split rather than reformatted: every
+ * character still comes from the vault projection.
  */
-export const school = profile.display_role.split(',').pop()?.trim() ?? '';
-if (school === '') throw new Error('profile.display_role must name a school after a comma.');
+const roleParts = profile.display_role.split(',').map((part) => part.trim());
+export const school = roleParts.at(-1) ?? '';
+if (roleParts.length < 2 || school === '') {
+  throw new Error('profile.display_role must be "<degree>, <school>".');
+}
+
+/**
+ * The degree, from the same generated projection. The header masthead prints it
+ * on its own line above the school.
+ */
+export const major = roleParts.slice(0, -1).join(', ');
 
 /**
  * The three hero lines.
@@ -217,10 +227,14 @@ if (school === '') throw new Error('profile.display_role must name a school afte
  * prose() rejects "UT Dallas" in hand-authored copy on purpose, because a
  * portfolio fact in site.json is a fact with no path back to the vault. This
  * keeps the rendered line identical while leaving that gate meaning what it says.
+ *
+ * The school is substituted as it is written in the vault, not case-folded. The
+ * hero is set in sentence case, and "ut dallas" is not a lowercase spelling of
+ * the name -- it is a different string from the one the projection publishes.
  */
 export const heroLines: readonly string[] = [
   ...site.hero,
-  site.hero_institution.replace('{school}', school.toLowerCase()),
+  site.hero_institution.replace('{school}', school),
 ];
 
 function validPaletteTemplate(value: string): boolean {

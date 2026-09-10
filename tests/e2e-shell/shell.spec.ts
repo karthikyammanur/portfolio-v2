@@ -7,12 +7,14 @@ import { readColorTokens } from '../../src/lib/tokens.ts';
 import profile from '../../content/profile.json' with { type: 'json' };
 
 /*
- * The school half of display_role, derived the same way src/lib/site.ts derives
- * it. Duplicated rather than imported: that module imports JSON without an
+ * The two halves of display_role, derived the same way src/lib/site.ts derives
+ * them. Duplicated rather than imported: that module imports JSON without an
  * import attribute, which Astro's bundler resolves and Playwright's loader does
  * not. One split on a two-part string is cheaper than a shim.
  */
-const school = profile.display_role.split(',').pop()!.trim();
+const roleParts = profile.display_role.split(',').map((part) => part.trim());
+const school = roleParts.at(-1)!;
+const major = roleParts.slice(0, -1).join(', ');
 
 const shots = join(process.cwd(), 'docs/reference/shell');
 // Built by this config's own webServer (astro.shell.config.mjs outDir).
@@ -38,19 +40,22 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('body > main')).toHaveCount(1);
     await expect(page.locator('body > footer')).toHaveCount(1);
     await expect(page.getByRole('group', { name: 'Exposure' })).toHaveCount(1);
-    // One masthead list, four printed lines. The three side-by-side groups were
+    // One masthead list, five printed lines. The three side-by-side groups were
     // replaced by a compact stack whose labels are announced but not printed.
     await expect(page.locator('header dl')).toHaveCount(1);
-    await expect(page.locator('header dl dd')).toHaveCount(4);
+    await expect(page.locator('header dl dd')).toHaveCount(5);
     await expect(page.locator('footer dl')).toHaveCount(3);
     await expect(page.locator('header')).toContainText(profile.display_name);
     await expect(page.locator('header')).toContainText(profile.display_graduation);
     await expect(page.locator('header')).toContainText(profile.display_location);
     await expect(page.locator('header')).toContainText(profile.display_relocation);
-    // COMPUTER ENGINEERING is dropped from the header: the hero says it, and a
-    // small label repeating a heading is rejection checklist item 13. The
-    // school half of display_role stays.
+    /*
+     * Both halves of display_role are printed, on their own lines rather than as
+     * the single combined string: one fact per line is what keeps the stack
+     * compact, and the location line already owns the joined-values shape.
+     */
     await expect(page.locator('header')).not.toContainText(profile.display_role);
+    await expect(page.locator('header')).toContainText(major);
     await expect(page.locator('header')).toContainText(school);
     // The wordmark is a real link to the index, on every route including /.
     const wordmark = page.locator('header a').first();

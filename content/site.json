@@ -2,6 +2,7 @@
   "edition": "01",
   "edition_date": "SEP 2026",
   "shell": {
+    "field": "Field",
     "education": "Education",
     "expected": "Expected",
     "location": "Location",
@@ -28,7 +29,7 @@
       "plate": "Plate stock {stock}, ink {ink}"
     }
   },
-  "hero": ["i'm karthik,", "comp eng"],
+  "hero": ["I'm Karthik", "Yammanur,"],
   "hero_institution": "at {school}.",
   "hero_subline": "Currently working one layer down: kernels, memory, and how fast a token actually arrives.",
   "index_labels": {

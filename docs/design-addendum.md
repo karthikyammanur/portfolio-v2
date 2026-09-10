@@ -382,7 +382,8 @@ Revised arrangement. Two columns, two rows:
 
 ```
 Karthik Yammanur                    WORK / EXPERIENCE / HACKATHONS / ARCHIVE / CONTACT
-UT DALLAS                                              EXPOSURE  ■ PAPER  □ PLATE
+COMPUTER ENGINEERING                                   EXPOSURE  ■ PAPER  □ PLATE
+UT DALLAS
 RICHARDSON, TX / OPEN TO RELOCATION
 MAY 2028
 EDITION 01 / SEP 2026
@@ -394,7 +395,7 @@ EDITION 01 / SEP 2026
 - The **exposure control sits under the nav**, still right-aligned.
 - The **rule closes the band directly beneath**, with no trailing space.
 
-Measures **182px at 1440**, a 25 percent reduction, with the same information.
+Measures **204px at 1440**, a 16 percent reduction, with the same information.
 
 **The metadata labels are accessible names, not printed lines.** Printing `EDUCATION` above
 `MAY 2028` doubles the block's height to restate what the value already says, which is rejection
@@ -402,8 +403,10 @@ checklist item 13 -- "an uppercase eyebrow label sits above a heading that says 
 The `<dt>` elements remain in the markup and remain announced; only their visual box is removed.
 This is the one place on the site where a `.meta` label is not printed, and it is deliberate.
 
-**COMPUTER ENGINEERING is dropped from the header.** The hero says it. Only the school half of
-`display_role` is printed.
+**Both halves of `display_role` are printed, on their own lines** -- the degree above the school,
+rather than the single combined string. One fact per line is what keeps the stack compact, and the
+location line already owns the joined-values shape, so a second comma-joined line would read as the
+same kind of thing when it is not.
 
 **The name is a link to `/`.** A real `<a href="/">` with the standard focus ring, no underline at
 rest, and no special case on `/` itself -- a link to the current page is harmless, and branching on

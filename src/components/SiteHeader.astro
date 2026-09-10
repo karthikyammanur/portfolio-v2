@@ -13,10 +13,11 @@
  * exposure control stacked beneath them. That version read bottom-heavy and
  * spent 244px at 1440 on five short lines of 10px metadata.
  *
- * COMPUTER ENGINEERING is deliberately absent from the metadata. The hero says
- * it, and rejection checklist item 13 fails "an uppercase eyebrow label above a
- * heading that says the same thing". Only the school half of display_role is
- * printed; the graduation date stays, because the hero does not carry it.
+ * Both halves of display_role are printed, on their own lines: the degree above
+ * the school. They are two metadata lines rather than the single combined
+ * string, because a compact stack of one fact per line is what keeps this band
+ * short -- and the location line already joins its two values, so a second
+ * comma-joined line would read as the same kind of thing when it is not.
  *
  * On the wrapper div: every rule below has to target an element THIS component
  * renders. A class handed to <Container> carries Container's scope id, so the
@@ -26,7 +27,7 @@
  * the band's only grid.
  */
 import profile from '../../content/profile.json';
-import { school, site } from '../lib/site.ts';
+import { major, school, site } from '../lib/site.ts';
 import Band from './primitives/Band.astro';
 import Container from './primitives/Container.astro';
 import Meta from './primitives/Meta.astro';
@@ -56,6 +57,7 @@ const left: Span = { base: [1, 5], md: [1, 4], wide: [1, 6] };
  * site's metadata does.
  */
 const stack = [
+  { label: site.shell.field, value: major },
   { label: site.shell.education, value: school },
   { label: site.shell.location, value: [profile.display_location, profile.display_relocation].join(` ${site.shell.navigation_separator} `) },
   { label: site.shell.expected, value: profile.display_graduation },

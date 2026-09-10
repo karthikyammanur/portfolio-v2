@@ -17,8 +17,10 @@ import skills from '../../content/skills.json' with { type: 'json' };
  * Duplicated rather than imported: that module imports JSON without an import
  * attribute, which Astro's bundler resolves and Playwright's loader does not.
  */
-const school = profile.display_role.split(',').pop()!.trim();
-export const heroLines = [...site.hero, site.hero_institution.replace('{school}', school.toLowerCase())];
+const roleParts = profile.display_role.split(',').map((part) => part.trim());
+const school = roleParts.at(-1)!;
+const major = roleParts.slice(0, -1).join(', ');
+export const heroLines = [...site.hero, site.hero_institution.replace('{school}', school)];
 
 const normalize = (text: string) => text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 const sources: string[] = [];
@@ -38,7 +40,7 @@ for (const file of readdirSync('content').filter((file) => file.endsWith('.json'
  * time, so their exact rendered form is registered here the same way the
  * project stack strings above already are.
  */
-sources.push(normalize(heroLines.join(' ')), school,
+sources.push(normalize(heroLines.join(' ')), school, major,
   [profile.display_location, profile.display_relocation].join(` ${site.shell.navigation_separator} `),
   ...skills.categories.map((category) => category.skills.join(' \u00b7 ')),
   `${site.edition} / ${site.edition_date}`,
