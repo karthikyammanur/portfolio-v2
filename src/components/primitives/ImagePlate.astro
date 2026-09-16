@@ -1,29 +1,30 @@
 ---
 /**
- * A full-bleed photograph with a caption beneath it. design-system.md section 7.
- *
- * Never rounded, never shadowed, never bordered on all four sides. An --ink
- * rule sits above it; the caption sits below in Meta, left aligned to the
- * image edge.
- *
- * MUST BE A DIRECT CHILD OF <Band>, NEVER INSIDE <Container>. The plate is
- * genuinely edge to edge, which works because Band applies no horizontal
- * padding -- so a full-bleed child simply is full width, with no negative
- * margins and no 100vw scrollbar arithmetic. Inside a Container it would
- * inherit the grid and stop at the page maximum.
- *
- * Wraps <Image>, so intrinsic width and height stay mandatory: the CLS budget
- * is 0.01 and one unsized image blows it on its own.
+ * A measured image plate with an optional caption. Addendum section 9 owns
+ * its six-column geometry. Full plates are direct children of Band; compact
+ * plates sit inside experience entries at the existing 128px spacing token.
+ * Local images get a native color disclosure. Cloudinary editorial plates
+ * retain their grayscale treatment. Image owns both sources' dimensions.
  */
 import Image from '../Image.astro';
 import Meta from './Meta.astro';
 import Rule from './Rule.astro';
 import Container from './Container.astro';
+import type { ImageMetadata } from 'astro';
 
-interface Props {
+interface CloudinarySource {
   readonly publicId: string;
   readonly width: number;
   readonly height: number;
+  readonly src?: never;
+}
+interface LocalSource {
+  readonly src: ImageMetadata;
+  readonly publicId?: never;
+  readonly width?: never;
+  readonly height?: never;
+}
+type Props = (CloudinarySource | LocalSource) & {
   readonly alt: string;
   /** Section 7: a caption in .meta beneath. e.g. "Fig. 01 / Cassette deck, Dallas". */
   readonly caption?: string;
@@ -33,40 +34,53 @@ interface Props {
   readonly blur?: string;
   /** Suppress the --ink rule above, when the caller already drew one. */
   readonly rule?: boolean;
+  /** Small evidence image inside an experience entry. */
+  readonly compact?: boolean;
+  /** The native disclosure's accessible label; required for local color controls. */
+  readonly colorLabel?: string;
 }
 
 const {
-  publicId,
-  width,
-  height,
+  src,
   alt,
   caption,
   priority = false,
   blur,
   rule = true,
+  compact = false,
+  colorLabel,
 }: Props = Astro.props;
+const source = src ? { src } : {
+  publicId: Astro.props.publicId!, width: Astro.props.width!, height: Astro.props.height!,
+};
+if (src && !colorLabel) throw new Error('Local image plates require an accessible color label.');
+// These sizes follow the existing twelve/eight/four-column plate geometry.
+const localSizes = compact ? '128px'
+  : '(min-width: 1472px) 714px, (min-width: 1200px) calc(50vw - 22px), (min-width: 768px) calc(75vw - 27px), calc(100vw - 32px)';
 ---
 
 {rule && <Rule tone="band" />}
 
-<figure class="plate">
-  <div class="frame">
+<figure class:list={['plate', { compact, local: Boolean(src) }]} data-local-image={src ? true : undefined}>
+  {src ? <details class="frame color-control">
+    <summary aria-label={colorLabel}>
+      <Image {...source} alt={alt} localSizes={localSizes} compact={compact} priority={priority} class="image" />
+    </summary>
+  </details> : <div class="frame">
     <Image
-      publicId={publicId}
-      width={width}
-      height={height}
+      {...source}
       alt={alt}
       sizes="full"
       priority={priority}
       blur={blur}
       class="image"
     />
-  </div>
+  </div>}
   {
     caption !== undefined && (
       <figcaption class="caption">
         <Container>
-          <Meta as="span" span={{ base: [1, 5], md: [1, 6] }}>
+          <Meta as="span" span={src ? { base: [1, -1] } : { base: [1, 5], md: [1, 6] }}>
             {caption}
           </Meta>
         </Container>
@@ -213,4 +227,51 @@ const {
   .caption > :global([data-container]) {
     width: 100%;
   }
+
+  /* A native details disclosure supplies a persistent touch toggle, keyboard
+   * activation and an announced expanded state without another client script.
+   * Its summary is the image; opening it changes only the saturation filter. */
+  .local .frame :global(picture) { filter: none; }
+
+  .color-control {
+    overflow: visible;
+  }
+
+  .color-control summary {
+    display: block;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .color-control summary::-webkit-details-marker { display: none; }
+
+  .color-control summary:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: var(--space-1);
+  }
+
+  .color-control[open] :global(img),
+  .color-control summary:focus-visible :global(img) {
+    filter: var(--archive-image-color-filter);
+  }
+
+  @media (hover: hover) {
+    .color-control summary:hover :global(img) {
+      filter: var(--archive-image-color-filter);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .color-control :global(img) { transition: filter 120ms linear; }
+  }
+
+  .plate.compact {
+    grid-column: 1 / -1;
+    width: min(100%, var(--space-10));
+    margin: 0;
+    display: block;
+    justify-self: start;
+  }
+
+  .local:not(.compact) { margin-block: 0; }
 </style>

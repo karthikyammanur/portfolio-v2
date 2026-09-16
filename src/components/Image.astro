@@ -3,7 +3,7 @@
  * The image component. Every image on this site goes through it.
  *
  * IT IS IMPOSSIBLE TO RENDER AN IMAGE WITHOUT DIMENSIONS. `width` and `height`
- * are required props, TypeScript rejects a call that omits them, and the
+ * come from local asset metadata or required Cloudinary props, and the
  * runtime guard below throws on a zero or negative value that slipped through
  * an `any`. That is the entire reason this component exists.
  *
@@ -21,14 +21,27 @@
  * See docs/design-addendum.md section 5.
  */
 import { FORMATS, MIME_TYPES, SIZES, imageUrl, srcSet, type SizePreset } from '../lib/image.ts';
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 
-interface Props {
+interface CloudinarySource {
   /** Cloudinary public_id, e.g. "IMG_5339". */
   readonly publicId: string;
   /** Intrinsic width in pixels. Required. From content/gallery.json. */
   readonly width: number;
   /** Intrinsic height in pixels. Required. From content/gallery.json. */
   readonly height: number;
+  readonly src?: never;
+}
+
+interface LocalSource {
+  readonly src: ImageMetadata;
+  readonly publicId?: never;
+  readonly width?: never;
+  readonly height?: never;
+}
+
+type Props = (CloudinarySource | LocalSource) & {
   /** Real alt text, or "" for a decorative image. Never omit it. */
   readonly alt: string;
   /** Which `sizes` preset to use. Defaults to the archive grid. */
@@ -44,12 +57,13 @@ interface Props {
   readonly loading?: 'lazy' | 'eager';
   /** Optional existing 400px AVIF candidate, embedded for a measured LCP slot. */
   readonly inlineAvif?: string;
+  /** Local asset display width, independent of Cloudinary's presets. */
+  readonly localSizes?: string;
+  readonly compact?: boolean;
 }
 
 const {
-  publicId,
-  width,
-  height,
+  src,
   alt,
   sizes = 'grid',
   priority = false,
@@ -57,7 +71,12 @@ const {
   class: className,
   loading,
   inlineAvif,
+  localSizes = '100vw',
+  compact = false,
 } = Astro.props;
+const publicId = Astro.props.publicId ?? src?.src ?? '';
+const width = src ? src.width : (Astro.props as CloudinarySource).width;
+const height = src ? src.height : (Astro.props as CloudinarySource).height;
 
 /**
  * The guard. TypeScript already rejects a missing width or height at build
@@ -72,7 +91,7 @@ if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height 
     `<Image> "${publicId}": width and height must be positive numbers, got ${width}x${height}. ` +
       'Every image on this site declares its intrinsic dimensions -- the CLS budget is 0.01 ' +
       'and an image without them is the most common way to blow it. Dimensions come from ' +
-      'content/gallery.json, written by `pnpm export:cloudinary`.',
+      'Astro asset metadata or content/gallery.json.',
   );
 }
 
@@ -83,11 +102,16 @@ if (alt === undefined) {
 const sizesAttr = SIZES[sizes];
 const fallbackWidth = Math.min(width, 1200);
 // The <img> fallback is the last resort: a browser that took neither <source>.
-const fallbackSrc = imageUrl(publicId, { width: fallbackWidth });
+const fallbackSrc = src ? undefined : imageUrl(publicId, { width: fallbackWidth });
 const loadingAttr = loading ?? (priority ? 'eager' : 'lazy');
+const widths = (compact ? [128, 256, 384] : [320, 640, 960, 1280, 1600]).filter((candidate) => candidate < width);
+widths.push(Math.min(width, compact ? 384 : 1600));
 ---
 
-<picture>
+{src ? <Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp"
+  widths={[...new Set(widths)]} sizes={localSizes} quality={80}
+  loading={loadingAttr} decoding={priority ? 'sync' : 'async'} fetchpriority={priority ? 'high' : 'auto'}
+  class={className} /> : <picture>
   {
     FORMATS.map((format) => (
       <source
@@ -112,4 +136,4 @@ const loadingAttr = loading ?? (priority ? 'eager' : 'lazy');
       ? undefined
       : `background-image:url("${blur}");background-size:cover;background-position:center;`}
   />
-</picture>
+</picture>}

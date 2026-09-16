@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, extname, join } from 'node:path';
+import projects from '../content/projects.json';
+import experiences from '../content/experiences.json';
+import site from '../content/site.json';
+
+describe('local evidence assets', () => {
+  for (const [kind, entries, count] of [
+    ['projects', projects.projects, 14], ['experiences', experiences.experiences, 6],
+  ] as const) {
+    it(`${kind}: files identify published entries and have editorial descriptions`, () => {
+      const files = readdirSync(`src/assets/${kind}`);
+      const slugs = files.map((file) => basename(file, extname(file)));
+      expect(files).toHaveLength(count);
+      expect(new Set(slugs).size).toBe(files.length);
+      expect(Object.keys(site.images[kind]).sort()).toEqual([...slugs].sort());
+      for (const [index, file] of files.entries()) {
+        expect(entries.some((entry) => entry.slug === slugs[index]), file).toBe(true);
+        expect(statSync(join('src/assets', kind, file)).size, file).toBeLessThan(1_000_000);
+      }
+      expect(entries.filter((entry) => !slugs.includes(entry.slug))).toHaveLength(3);
+    });
+  }
+
+  it('uses local optimized pictures only on records, with the image before the body', () => {
+    const slugs = readdirSync('src/assets/projects').map((file) => basename(file, extname(file)));
+    for (const project of projects.projects) {
+      const html = readFileSync(`dist/client/projects/${project.slug}/index.html`, 'utf8');
+      const images = [...html.matchAll(/<figure\b[^>]*data-local-image[\s\S]*?<\/figure>/g)];
+      expect(images, project.slug).toHaveLength(slugs.includes(project.slug) ? 1 : 0);
+      if (images.length) {
+        const picture = images[0]![0];
+        expect(picture).toContain('type="image/avif"');
+        expect(picture).toContain('type="image/webp"');
+        expect(picture).toContain('srcset=');
+        expect(picture).toContain('/_astro/');
+        expect(picture).not.toContain('res.cloudinary.com');
+        expect(html.indexOf(picture)).toBeLessThan(html.indexOf('id="record-overview"'));
+        expect(picture).toContain('<figcaption');
+      }
+    }
+    for (const route of ['', 'projects/']) {
+      expect(readFileSync(`dist/client/${route}index.html`, 'utf8')).not.toContain('data-local-image');
+    }
+  });
+
+  it('keeps the imageless arcade project demo as a link', () => {
+    const html = readFileSync('dist/client/projects/whack-a-mole-arduino/index.html', 'utf8');
+    expect(html).toContain('href="https://youtu.be/YaHGjrEYhBc"');
+    expect(html).not.toContain('<iframe');
+    expect(html).not.toContain('data-local-image');
+  });
+});

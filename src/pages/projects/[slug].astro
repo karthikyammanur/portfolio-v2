@@ -9,6 +9,8 @@ import MetaGroup from '../../components/primitives/MetaGroup.astro';
 import RowTitle from '../../components/primitives/RowTitle.astro';
 import Rule from '../../components/primitives/Rule.astro';
 import SectionTitle from '../../components/primitives/SectionTitle.astro';
+import ImagePlate from '../../components/primitives/ImagePlate.astro';
+import { localImage } from '../../lib/local-images.ts';
 import { site } from '../../lib/site.ts';
 import type { Project } from '../../../scripts/schema.ts';
 import projects from '../../../content/projects.json';
@@ -29,6 +31,9 @@ export function getStaticPaths() {
 }
 
 const { project, recordIndex } = Astro.props;
+const image = localImage('projects', project.slug);
+const imageCaption = site.images.projects[project.slug];
+if (image && !imageCaption) throw new Error(`Missing editorial image caption for ${project.slug}`);
 const prosePlacement = { base: [1, -1], md: [3, -1], wide: [5, 12] } as const;
 const metadata = [
   project.dates === null ? null : { label: site.work.dates, value: project.dates },
@@ -80,6 +85,14 @@ const resultValue = (value: string, tag: string) => tag.toLowerCase().startsWith
     </Container>
   </Band>
   <Rule />
+
+  {image && <Fragment>
+    <Band>
+      <ImagePlate src={image} alt={imageCaption!} caption={imageCaption} rule={false}
+        colorLabel={site.images.color_toggle.replace('{description}', imageCaption!)} />
+    </Band>
+    <Rule />
+  </Fragment>}
 
   <Band labelledBy="record-overview">
     <Container>
@@ -143,7 +156,7 @@ const resultValue = (value: string, tag: string) => tag.toLowerCase().startsWith
     <Rule />
   </Fragment>}
 
-  <Band labelledBy="record-results">
+  <Band labelledBy="record-title record-results">
     <Container>
       <SectionTitle as="h2" id="record-results" span={{ base: [1, -1], md: [1, 5], wide: [1, 5] }}>
         {site.work.results}

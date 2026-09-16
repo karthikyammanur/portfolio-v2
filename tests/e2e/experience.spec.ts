@@ -6,6 +6,7 @@ import site from '../../content/site.json' with { type: 'json' };
 import experiences from '../../content/experiences.json' with { type: 'json' };
 import skills from '../../content/skills.json' with { type: 'json' };
 import { expectJsonCopy } from './content-copy.ts';
+import { loadLocalImages } from './local-images.ts';
 
 const all = experiences.experiences;
 const roles = all.filter((entry) => entry.category === 'research' || entry.category === 'internship');
@@ -30,6 +31,7 @@ async function prepare(page: Page, path: string, theme: 'light' | 'dark'): Promi
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
   await expectJsonCopy(page);
+  await loadLocalImages(page);
 }
 
 async function verifyCommon(page: Page): Promise<void> {

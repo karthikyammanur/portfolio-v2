@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import site from '../../content/site.json' with { type: 'json' };
 import projects from '../../content/projects.json' with { type: 'json' };
 import { expectJsonCopy } from './content-copy.ts';
+import { loadLocalImages } from './local-images.ts';
 
 // Full-page captures are memory-heavy on the 9,000px longest record. Keep the
 // work matrix serial inside each viewport project so eight Chromium pages do
@@ -37,6 +38,7 @@ async function prepare(page: Page, path: string, theme: 'light' | 'dark'): Promi
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
   await expectJsonCopy(page);
+  await loadLocalImages(page);
 }
 
 async function verifyCommon(page: Page): Promise<void> {

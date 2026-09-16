@@ -22,6 +22,8 @@ const major = roleParts.slice(0, -1).join(', ');
 
 const normalize = (text: string) => text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 const sources: string[] = [];
+sources.push(...Object.values(site.images.projects).concat(Object.values(site.images.experiences))
+  .map((description) => site.images.color_toggle.replace('{description}', description)));
 function strings(value: unknown): void {
   if (typeof value === 'string') sources.push(normalize(value));
   else if (Array.isArray(value)) value.forEach(strings);

@@ -162,5 +162,32 @@
     "archive_link": "View the photo archive",
     "archive_intro": "The photographs live in the archive, organized by location."
   },
-  "colophon_origin": "The two-register design takes its starting point from The Weeknd's House of Balloons."
+  "colophon_origin": "The two-register design takes its starting point from The Weeknd's House of Balloons.",
+  "images": {
+    "color_toggle": "Toggle full color: {description}",
+    "projects": {
+      "pondr": "Adaptive-learning landing page.",
+      "autopm": "Project branding and network graphic.",
+      "celestai": "Research poster showing the detector and its results.",
+      "newt": "Landing page for contextual notes.",
+      "arkos": "Energy forecasting dashboard.",
+      "signlang-ai": "Webcam hand-sign recognition beside the alphabet reference.",
+      "edutube": "Lecture companion landing page and quiz preview.",
+      "matcha": "Teammate matching landing page.",
+      "pocket-secretary": "Pocket and assistant illustration.",
+      "devcopilot": "Developer assistant workspace.",
+      "typeshi": "Typing interface during a timed passage.",
+      "icd-10-coding-assistant": "Coding workspace with clinical evidence and suggested codes.",
+      "ct-scan-reconstruction": "Original phantom beside reconstructed images.",
+      "sai-meghna-dance-school": "Dance-school landing page with a classical dancer."
+    },
+    "experiences": {
+      "ganglia-guardian-lab-ml-research": "Campus building and courtyard.",
+      "acm-research-utd": "Research team photograph.",
+      "emergence-ai": "Company wordmark.",
+      "ut-design-research-lab": "Capstone program wordmark.",
+      "cohort-science": "Company wordmark.",
+      "manada-technologies-nearly-human": "Company wordmark for government solutions."
+    }
+  }
 }
