@@ -94,27 +94,36 @@ for (const theme of ['light', 'dark'] as const) {
     expect(positions.width, 'figure spans the page measure').toBe(measure);
 
     /*
-     * THE PICTURE'S RIGHT EDGE IS A COLUMN LINE.
+     * THE PICTURE SITS ON COLUMN LINES, AND IT IS CENTRED.
      *
-     * This is the assertion that was missing while the plate went through three
-     * wrong shapes. Capping the height made the picture end wherever its own
-     * 4:3 ratio put it -- 715px at 1440, on no column line -- which read as
+     * This assertion was missing while the plate went through three wrong
+     * shapes. Capping the height made the picture end wherever its own 4:3
+     * ratio put it -- 715px at 1440, on no column line -- which read as
      * misaligned against the index rows even though every left edge matched.
      *
-     * The plate occupies six columns from 768px up, and the full four below,
-     * so the expected right edge is computed from the same grid arithmetic the
-     * Container uses rather than hardcoded per width.
+     * The plate spans six columns from 768px up, centred, and the full four
+     * below, where a phone has nothing to give away. Both edges are computed
+     * from the same grid arithmetic the Container uses rather than hardcoded
+     * per width, and the two margins are compared so a drift to one side fails.
      */
     const width = page.viewportSize()!.width;
     const columns = width >= 1200 ? 12 : width >= 768 ? 8 : 4;
     const spanned = width >= 768 ? 6 : 4;
     const gap = 12;
     const columnWidth = (measure - gap * (columns - 1)) / columns;
+    const offset = (columns - spanned) / 2;
+    const expectedLeft = Math.round(positions.plateLeft + (columnWidth + gap) * offset);
     const expectedRight = Math.round(
-      positions.plateLeft + columnWidth * spanned + gap * (spanned - 1),
+      expectedLeft + columnWidth * spanned + gap * (spanned - 1),
     );
-    expect(positions.pictureLeft, 'picture starts on the page measure').toBe(positions.plateLeft);
+    expect(positions.pictureLeft, JSON.stringify(positions)).toBe(expectedLeft);
     expect(positions.pictureRight, JSON.stringify(positions)).toBe(expectedRight);
+    // Centred: the gap either side of the picture matches within a pixel.
+    const plateRight = positions.plateLeft + measure;
+    const leftMargin = positions.pictureLeft - positions.plateLeft;
+    const rightMargin = plateRight - positions.pictureRight;
+    expect(Math.abs(leftMargin - rightMargin), JSON.stringify({ leftMargin, rightMargin }))
+      .toBeLessThanOrEqual(1);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.mouse.move(0, 0);
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('[data-text]')!, '::before').opacity)).toBe('0');

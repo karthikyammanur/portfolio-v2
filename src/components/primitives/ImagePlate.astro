@@ -83,13 +83,23 @@ const {
    * It is a grid, and the picture occupies part of it rather than all of it.
    * The empty columns beside the plate are deliberate -- rejection checklist
    * item 7 fails a page where "every section fills all 12 columns", and the
-   * asymmetry here is the same grid asymmetry the index rows use, not an image
-   * that failed to load.
+   * empty columns either side of a centred plate are what keep it from doing
+   * that.
+   *
+   * ON CENTRING. Rejection checklist item 6 fails a build where EVERY section
+   * is centred. This is one plate among left-aligned bands, so the centring is
+   * contrast against that grid rather than a replacement for it -- the index
+   * rows, the statement, and the hero all still start on column one.
    */
   .plate {
     width: min(100% - var(--space-6), 1440px);
     margin-inline: auto;
-    margin-block: 0;
+    /*
+     * Equal space above and below, so the plate is centred vertically between
+     * the rules that bracket it rather than sitting against the top one. The
+     * caption's own --space-3 gap is inside the figure and is not part of this.
+     */
+    margin-block: var(--space-7);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: var(--space-3);
@@ -157,13 +167,16 @@ const {
   }
 
   /*
-   * --space-3 above, --space-7 below, per the mockup. Deliberately NOT
-   * --space-9/10: this is a caption gap, not section rhythm, and
-   * tests/section-padding.test.ts would fail if it reached for those.
+   * The caption's own gap above it stays --space-3: it belongs to the picture
+   * and reads as part of it.
+   *
+   * Deliberately NOT --space-9/10 -- this is a caption gap, not section rhythm,
+   * and tests/section-padding.test.ts would fail if it reached for those.
    */
   .caption {
     grid-column: 1 / -1;
-    padding-block: var(--space-3) var(--space-7);
+    padding-block: var(--space-3) 0;
+    text-align: center;
   }
 
   /*
@@ -179,12 +192,16 @@ const {
    */
   @media (width >= 768px) {
     .plate { grid-template-columns: repeat(8, 1fr); }
-    .frame { grid-column: 1 / 7; }
-    .caption { grid-column: 1 / 7; }
+    /* Six of eight, centred: one empty column either side. */
+    .frame { grid-column: 2 / 8; }
+    .caption { grid-column: 2 / 8; }
   }
 
   @media (width >= 1200px) {
     .plate { grid-template-columns: repeat(12, 1fr); }
+    /* Six of twelve, centred: three empty columns either side. */
+    .frame { grid-column: 4 / 10; }
+    .caption { grid-column: 4 / 10; }
   }
 
   /*

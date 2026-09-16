@@ -483,15 +483,20 @@ before it:
 constraint; height follows from the intrinsic ratio. Nothing is cropped, nothing is letterboxed, and
 the right edge is a column line like everything else on the page.
 
-The plate takes **six columns** from 768px up -- six of eight at tablet, six of twelve at desktop,
-so it gives back more of the page the wider the viewport gets -- and the full four below that, where
-a phone has nothing to spare. On a 4:3 frame at 1440 that is 698px wide and 524px tall, about a
-third of the viewport: a break in the index rather than a page of its own.
+The plate takes **six columns, centred** from 768px up -- columns 2 to 8 at tablet, 4 to 10 at
+desktop -- and the full four below that, where a phone has nothing to spare. On a 4:3 frame at 1440
+that is 698px wide and 524px tall, about a third of the viewport: a break in the index rather than a
+page of its own. It is also centred vertically, with `--space-7` above and below, so it sits between
+the two rules that bracket it rather than against the upper one.
 
-The empty columns beside the plate are deliberate. Rejection checklist item 7 fails a page where
-"every section fills all 12 columns", and this is the same grid asymmetry the index rows already
-use. The caption sits on the same columns, so it aligns to the image's left edge as section 7
-requires.
+The empty columns either side are deliberate. Rejection checklist item 7 fails a page where "every
+section fills all 12 columns", and three empty columns on each side is the plainest way not to.
+
+**On centring.** Rejection checklist item 6 fails a build where *every* section is centred. This is
+one plate among left-aligned bands -- the hero, the statement, and every index row still start on
+column one -- so the centring reads as contrast against that grid rather than a replacement for it.
+The caption is centred under the image for the same reason: it belongs to the picture, and a
+left-aligned caption under a centred plate would look like a mistake.
 
 **No raw pixel heights.** An earlier version capped the height at 320/420/520px, which needed a
 documented exception to the spacing scale. Sizing by columns removes it: the only numbers left in
