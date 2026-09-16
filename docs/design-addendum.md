@@ -455,3 +455,45 @@ The e2e assertion moved with it. It no longer hardcodes three; it asserts that t
 count equals the authored line count, which is the property that actually matters -- a line too
 long for the measure wraps into an extra one, and that is the failure worth catching at poster
 scale.
+
+---
+
+## 9. The image plate is measured, not full bleed (supersedes section 13 item 4 of the original)
+
+The original says: "Break the index once with a full-bleed high-key grayscale image plate spanning
+columns 1 to 12." Section 6 above repeats it, and so does the `/` row of the section 3 table.
+
+Full bleed assumed a wide, shallow photograph. The archive's frames are 4:3, and at 4:3 edge to edge
+on a 1440px viewport is **1080px tall** -- one photograph occupying more vertical space than the
+hero, the statement, and three index rows combined. The plate stopped reading as a break in the
+index and became the page.
+
+Two intermediate versions were both wrong, and both are worth recording because each fixes what the
+other breaks:
+
+- A fixed `min(520px, 60vh)` frame with `object-fit: cover` gave the right amount of page and
+  **cropped the photograph** -- on the birds frame it cut the water off entirely, which is most of
+  the subject.
+- Removing the crop showed the whole frame and gave back the 1080px wall.
+
+What ships does both. The figure carries the page measure and is itself a grid; the picture is
+sized by `width: auto` against a `max-height` ceiling, so it scales down to the cap and takes
+exactly the width its own ratio implies.
+
+**`width: auto` rather than `object-fit: contain`.** Contain inside a full-width box produces the
+same visible picture but leaves the box's unused area either side of it, which renders as grey bars
+and reads as a border this design does not have. Sizing the element to its content leaves no unused
+area to show.
+
+The height ceiling is `320px` below 768px, `420px` to 1200px, and `520px` above -- **not** spacing
+tokens. `--space-*` expresses rhythm between elements, and no rung of that scale is a sensible
+picture height. It is the one numeric exception in the primitive layer besides Container's measure
+and breakpoints.
+
+The plate occupies columns 1 to 9 at desktop and 1 to 7 at tablet, full width below that. The empty
+columns beside it are deliberate: rejection checklist item 7 fails a page where "every section fills
+all 12 columns", and this is the same grid asymmetry the index rows already use. The caption sits on
+the same columns, so it aligns to the image's left edge as section 7 requires.
+
+The `--ink` rule above the plate still spans the full viewport. The rule is band structure; the
+photograph is content.

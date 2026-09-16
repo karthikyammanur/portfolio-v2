@@ -79,7 +79,13 @@ for (const theme of ['light', 'dark'] as const) {
         after: plate.getBoundingClientRect().bottom <= rowElements[3]!.getBoundingClientRect().top,
         width: plate.getBoundingClientRect().width };
     });
-    expect(positions).toEqual({ before: true, after: true, width: page.viewportSize()!.width });
+    /*
+     * The plate sits inside the page measure now rather than bleeding edge to
+     * edge: at 4:3 a full-bleed plate was 1080px tall on a 1440px viewport.
+     * It still spans the grid, so it matches the Container measure exactly.
+     */
+    const measure = Math.min(page.viewportSize()!.width - 32, 1440);
+    expect(positions).toEqual({ before: true, after: true, width: measure });
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.mouse.move(0, 0);
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('[data-text]')!, '::before').opacity)).toBe('0');

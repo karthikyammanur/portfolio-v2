@@ -76,34 +76,103 @@ const {
 </figure>
 
 <style>
+  /*
+   * The figure carries the page measure, so the image and its caption share one
+   * inset and align on the same left edge as the index rows.
+   *
+   * It is a grid, and the picture occupies part of it rather than all of it.
+   * The empty columns beside the plate are deliberate -- rejection checklist
+   * item 7 fails a page where "every section fills all 12 columns", and the
+   * asymmetry here is the same grid asymmetry the index rows use, not an image
+   * that failed to load.
+   */
   .plate {
-    margin: 0;
+    width: min(100% - var(--space-6), 1440px);
+    margin-inline: auto;
+    margin-block: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-3);
+  }
+
+  @media (width >= 768px) {
+    .plate { grid-template-columns: repeat(8, 1fr); }
+    .frame { grid-column: 1 / 7; }
+    .caption { grid-column: 1 / 7; }
+  }
+
+  @media (width >= 1200px) {
+    .plate { grid-template-columns: repeat(12, 1fr); }
+    .frame { grid-column: 1 / 9; }
+    .caption { grid-column: 1 / 9; }
   }
 
   /*
-   * THE WHOLE PHOTOGRAPH IS VISIBLE. The frame previously fixed a
-   * min(520px, 60vh) height and used object-fit: cover, which crops -- on a
-   * 1440px desktop that cut the top and bottom off the plate. The frame now
-   * takes its height from the image's own aspect ratio, so the full frame
-   * shows at every width and nothing is cropped.
+   * THE WHOLE PHOTOGRAPH IS VISIBLE, AND IT IS NOT FULL BLEED.
    *
-   * No fixed height means no reflow risk either: the ratio is declared from the
-   * intrinsic width and height the caller already has to pass, so the box is
-   * known before the image loads and the CLS budget is untouched.
+   * Two earlier versions were both wrong. A fixed min(520px, 60vh) height with
+   * object-fit: cover showed the right amount of page but cropped the frame,
+   * cutting the water off a 4:3 photograph on desktop. Removing the crop fixed
+   * that and introduced the opposite problem: edge to edge at 4:3 is 1080px
+   * tall on a 1440px viewport, so one photograph became a wall.
+   *
+   * The plate now sits inside the page measure rather than bleeding, and caps
+   * its own height. object-fit: contain means the cap never crops -- the image
+   * scales down inside the box and keeps its whole frame, which is the point.
+   *
+   * The inset is the Container measure, so the plate lines up with the index
+   * rows above and below it instead of running past them. That is a deliberate
+   * departure from design-system.md section 7's full-bleed plate; see
+   * docs/design-addendum.md.
    */
   .frame {
+    /*
+     * Not a spacing token: --plate-height is an image height ceiling, not a
+     * gap, padding, or margin. --space-* expresses rhythm between elements and
+     * none of its rungs is a sensible picture height.
+     */
+    --plate-height: 320px;
+
+    grid-column: 1 / -1;
     position: relative;
     overflow: hidden;
+    /* The frame hugs the picture rather than the measure, so it has no area
+     * beyond the photograph and the grain overlay covers the image exactly. */
+    display: flex;
+    justify-content: flex-start;
   }
 
   .frame :global(picture),
   .frame :global(.image) {
     display: block;
-    width: 100%;
+    /*
+     * Capped, not cropped, and no letterboxing.
+     *
+     * width: auto with a max-height is what does it: the image shrinks to the
+     * height ceiling and takes exactly the width that ratio implies, so the box
+     * is the picture and there is no leftover area to fill. object-fit: contain
+     * inside a 100%-wide box produced the same visible size but left grey bars
+     * either side, which reads as a border the design does not have.
+     *
+     * max-width keeps it inside the measure if a very wide image would
+     * otherwise overflow before hitting the height cap.
+     */
+    width: auto;
+    max-width: 100%;
     height: auto;
+    max-height: var(--plate-height);
     /* The register's filter. Desaturation is CSS, never baked into the
      * Cloudinary URL, so one asset serves the grid and the lightbox. */
     filter: var(--image-filter);
+  }
+
+
+  @media (width >= 768px) {
+    .frame { --plate-height: 420px; }
+  }
+
+  @media (width >= 1200px) {
+    .frame { --plate-height: 520px; }
   }
 
   /*
@@ -127,6 +196,17 @@ const {
    * tests/section-padding.test.ts would fail if it reached for those.
    */
   .caption {
+    grid-column: 1 / -1;
     padding-block: var(--space-3) var(--space-7);
+  }
+
+  /*
+   * The figure now carries the page measure, so the caption's own Container
+   * must not apply it a second time -- that would inset the caption from an
+   * element that is already inset and break its alignment with the image edge.
+   * It still supplies the columns the caption's Meta places itself on.
+   */
+  .caption > :global([data-container]) {
+    width: 100%;
   }
 </style>
