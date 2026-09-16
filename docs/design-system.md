@@ -4,6 +4,12 @@
 **Aesthetic:** Swiss editorial / print-to-web / refined brutalism
 **Status:** Design reference. Hand this to a build agent as the single source of truth for visual decisions.
 
+**Section-rule visibility override:** Full-width section, header, footer and image-band rules
+are now invisible in both registers, including their registration and activation artifacts.
+Retain their geometry and section spacing. Within-section row separators remain visible.
+This requested revision supersedes the visible full-width rules described below; see
+`design-addendum.md`, "Section-rule visibility".
+
 ---
 
 ## 0. How to use this document

@@ -117,6 +117,7 @@ for (const theme of ['light', 'dark'] as const) {
         rules: [...document.querySelectorAll('body > hr')].map((element) => ({
           width: element.getBoundingClientRect().width,
           border: getComputedStyle(element).borderTopWidth,
+          opacity: getComputedStyle(element).opacity,
         })),
         serif: [...document.querySelectorAll('[data-editorial-serif]')].map((element) => getComputedStyle(element).fontFamily),
         registration: (() => {
@@ -180,6 +181,7 @@ for (const theme of ['light', 'dark'] as const) {
     expect(geometry.linkRows).toBeLessThan(geometry.linkCount);
     expect(geometry.targets.every((height) => height >= 44)).toBe(true);
     expect(geometry.rules.every((rule) => rule.width === width && rule.border === '1px')).toBe(true);
+    expect(geometry.rules.every((rule) => rule.opacity === '0')).toBe(true);
     expect(geometry.serif.every((font) => font.includes('Georgia'))).toBe(true);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     mkdirSync(shots, { recursive: true });

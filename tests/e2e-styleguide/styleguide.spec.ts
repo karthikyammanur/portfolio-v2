@@ -267,6 +267,15 @@ test.describe('interaction states the page cannot draw', () => {
       expect(state.beforeAnimation).toBe('none');
       expect(state.afterAnimation).toBe('none');
     }
+    for (const rule of await page.locator('hr.band, hr.registered').all()) {
+      await expect(rule).toHaveCSS('opacity', '0');
+    }
+    const within = page.locator('hr.within');
+    expect(await within.count()).toBeGreaterThan(0);
+    for (const rule of await within.all()) {
+      await expect(rule).toHaveCSS('opacity', '1');
+      await expect(rule).toHaveCSS('border-top-width', '1px');
+    }
   });
 
   test('renders a nested Container at full width, not collapsed to one column', async ({

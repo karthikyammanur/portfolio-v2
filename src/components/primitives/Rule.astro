@@ -2,8 +2,9 @@
 /**
  * A 1px horizontal rule. design-system.md section 5.
  *
- * Structure on this site comes from rules. Nothing is boxed into a card, so
- * these carry the whole burden of separating one thing from another.
+ * Full-width band and registered rules retain their geometry but are invisible.
+ * Within-band separators remain visible. See the section-rule visibility
+ * override in design-addendum.md.
  *
  * The hierarchy, from the doc:
  *   band       --ink 1px       primary band separators, and the bounding rules
@@ -46,6 +47,13 @@ if (signature && tone === 'registered') {
     margin: 0;
     /* UA styles clip hr overflow, hiding registration and signature lines. */
     overflow: visible;
+  }
+
+  /* Hide the full-width line and its artifacts together, including during
+   * theme activation, without moving sections or changing client scripts. */
+  .band,
+  .registered {
+    opacity: 0;
   }
 
   /*

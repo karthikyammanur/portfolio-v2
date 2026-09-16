@@ -4,6 +4,15 @@
 this file is silent, the original governs. Where this file speaks, it is because the original
 did not cover the case.
 
+**Section-rule visibility:** The requested site-wide revision supersedes this document's
+visible full-width rules and header activation signature. `Rule` applies `opacity: 0` to its
+`band` and `registered` variants, hiding both the base line and every pseudo-element, even
+during theme changes. The one-pixel layout contribution and all `Band` padding remain intact.
+This includes shared header/footer rules and rules around image bands. `within` rules, project
+and hackathon row dividers, table borders, form fields and focus outlines stay visible.
+The existing theme script and rule interface are unchanged. The styleguide demonstrates the
+same invisible section rules and visible within-section separators as the published pages.
+
 Four things the original does not cover, all of them required by the build:
 
 1. Dark mode (the original defines one register only)
