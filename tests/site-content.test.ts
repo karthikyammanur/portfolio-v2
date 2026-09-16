@@ -55,8 +55,8 @@ it('requires the work record labels and the one estimated-value placeholder', ()
 
 it.each([
   ['/projects', '/projects'], ['/projects/', '/projects'], ['/projects/pondr', '/projects'],
-  ['/experience/', '/experience'], ['/hackathons', '/hackathons'], ['/archive', '/archive'],
-  ['/archive/dallas', '/archive'], ['/archive/san-antonio/', '/archive'],
+  ['/experience/', '/experience'], ['/hackathons', '/hackathons'], ['/beyond', '/beyond'], ['/archive', '/beyond'],
+  ['/archive/dallas', '/beyond'], ['/archive/san-antonio/', '/beyond'],
   ['/contact', '/contact'], ['/', undefined], ['/colophon', undefined], ['/workshop', undefined],
 ])('marks the right navigation destination for %s', (path, expected) => {
   expect(currentNavigation(path)).toBe(expected);

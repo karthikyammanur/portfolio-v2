@@ -53,7 +53,7 @@ export const SiteSchema = z.object({
     /** The accessible name of the wordmark's link to the index. */
     home: prose(),
     navigation: z.object({
-      work: prose(), experience: prose(), hackathons: prose(), archive: prose(), contact: prose(),
+      work: prose(), experience: prose(), hackathons: prose(), archive: prose(), beyond: prose(), contact: prose(),
     }).strict(),
     /*
      * The glyph printed between navigation items. Decoration, aria-hidden in
@@ -127,6 +127,11 @@ export const SiteSchema = z.object({
     arrangement: prose(),
     stack: prose(),
   }).strict(),
+  beyond: z.object({
+    title: prose(), intro: prose(), music: prose(), ranked_albums: prose(), other_favorites: prose(),
+    live: prose(), film: prose(), reading: prose(), games: prose(), travel: prose(), languages: prose(),
+    archive_link: prose(), archive_intro: prose(),
+  }).strict(),
   archive: z.object({
     location_navigation: prose(),
     location_count: template(['location', 'count']),
@@ -186,7 +191,8 @@ export const SiteSchema = z.object({
     }).strict(),
   }).strict(),
   statement: z.array(prose()).length(2),
-  colophon: z.array(prose(true)).length(4),
+  colophon: z.array(prose(true)).length(3),
+  colophon_origin: prose(),
   colophon_italic: prose(),
 }).strict();
 

@@ -46,7 +46,7 @@ const links = [
       </div>
       {/* Brief 2.3: the full skills.json inventory belongs on /experience, not in this shell. */}
       <MetaGroup label={site.shell.stack_inventory} span={{ base: [1, 5], md: [1, 5], wide: [1, 6] }} lines={profile.stack_headline} />
-      <MetaGroup label={site.shell.technical_colophon} span={{ base: [1, 5], md: [5, 9], wide: [6, -1] }} lines={[...site.colophon, ...paletteLines]} />
+      <MetaGroup label={site.shell.technical_colophon} span={{ base: [1, 5], md: [5, 9], wide: [6, -1] }} lines={[...site.colophon, ...paletteLines, site.colophon_origin]} />
       {/* Phase 3: the measured instrument line belongs here. No placeholder output. */}
       <slot name="instrument" />
       <EditorialSerif text={site.colophon_italic} span={{ base: [1, 4], md: [1, 7], wide: [1, 9] }} />

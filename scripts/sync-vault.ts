@@ -1,10 +1,10 @@
 /**
  * Vault sync -- copies the allowlisted subset of the Obsidian vault into
- * content/vault/, which is committed.
+ * content/vault/, which is private and gitignored.
  *
  * The repo is public and self-contained: `git clone && pnpm install && pnpm
  * build` has to work on a machine that has never seen the Obsidian vault. That
- * is why content/vault/ is committed rather than synced at build time. This
+ * is why generated content/*.json is committed instead of the source. This
  * script is a human action on the authoring machine, never a build step.
  *
  * Two properties matter:
@@ -48,7 +48,7 @@ const DEST = join(ROOT, 'content', 'vault');
  *
  * Everything else in the source vault stays there. That includes
  * "99 Private - Application Answers.md", "05 Applications.md",
- * "04 Beyond Work.md", _assets/, _archive/, _site-plan/, _templates/, _tools/,
+ * _assets/, _archive/, _site-plan/, _templates/, _tools/,
  * src/, and the vault's own CLAUDE.md. None of them is named anywhere in this
  * file, which is the point.
  */
@@ -57,6 +57,7 @@ const ALLOWED_FILES: readonly string[] = [
   '01 Experiences.md',
   '02 Projects.md',
   '03 Interests.md',
+  '04 Beyond Work.md',
 ];
 
 const ALLOWED_DIRS: readonly string[] = ['projects', 'experiences'];

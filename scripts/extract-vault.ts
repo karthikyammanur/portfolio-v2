@@ -27,6 +27,7 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 import matter from 'gray-matter';
+import { extractBeyond } from './beyond.ts';
 import {
   ProjectFrontmatterSchema,
   ExperienceFrontmatterSchema,
@@ -266,6 +267,7 @@ const INTERNAL_PROJECT_SECTIONS = new Set([
   'Planned features',
   'Planned rebuild',
   'Provenance of the commit history',
+  'Provenance of the commit history and the role table',
   'Recorded discrepancies',
   'Repository contents',
   'Results and metrics',
@@ -314,6 +316,7 @@ function publicVaultText(raw: string): string | null {
   if (/\[(?:missing|unverified)\]/i.test(raw)) return null;
   if (/\bKarthik\b/i.test(text) || /\b(?:he|him|his)\b/i.test(text)) return null;
   if (/\b(?:DO NOT USE|Unresolved|Metadata resolved)\b/i.test(text)) return null;
+  if (/^Recorded \d{4}-\d{2}-\d{2} from\b/i.test(text)) return null;
   return text;
 }
 
@@ -769,7 +772,7 @@ for (const name of markdownFiles(VAULT)) {
  * never committed, and the build would go on to render nothing.
  */
 if (projectNotes.length === 0 || experienceNotes.length === 0) {
-  const generated = ['projects.json', 'experiences.json', 'counts.json'];
+  const generated = ['projects.json', 'experiences.json', 'counts.json', 'beyond.json'];
   const present = generated.filter((name) => existsSync(join(OUT, name)));
 
   if (present.length === generated.length) {
@@ -1008,6 +1011,15 @@ if (main === undefined) {
 const profile = main === undefined ? null : buildProfile(main);
 const skills = main === undefined ? null : buildSkills(main);
 
+const beyondNote = hubNotes.find((note) => note.base === '04 Beyond Work');
+let beyond: ReturnType<typeof extractBeyond> | null = null;
+if (beyondNote === undefined) {
+  fail('content/vault/04 Beyond Work.md', 'hub note is missing; run pnpm sync:vault');
+} else {
+  try { beyond = extractBeyond(beyondNote.body); }
+  catch (error) { fail(beyondNote.file, (error as Error).message); }
+}
+
 // Stage 8 -- derive. hackathons comes from the already-validated projects, in
 // memory. Never a second read of the vault, never a hand-maintained list.
 const hackathons: Hackathon[] = projects
@@ -1128,6 +1140,7 @@ const files: readonly (readonly [string, unknown])[] = [
   ['skills.json', skills],
   ['profile.json', profile],
   ['counts.json', counts],
+  ['beyond.json', beyond],
 ];
 
 for (const [name, value] of files) {
@@ -1148,7 +1161,7 @@ console.log(`  images:       ${counts.images}  (from content/gallery.json)`);
 console.log('---------------------------------------------');
 console.log(
   written.length === 0
-    ? '  no changes -- all 7 files already current'
+    ? `  no changes -- all ${files.length} generated files already current`
     : `  wrote ${written.length} file(s): ${written.join(', ')}`,
 );
 console.log('');

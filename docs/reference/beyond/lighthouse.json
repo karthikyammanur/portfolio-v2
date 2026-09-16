@@ -1,0 +1,38 @@
+[
+  {
+    "url": "/beyond/",
+    "fetchedAt": "2026-09-16T16:33:40.575Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1059.01,
+    "cls": 0,
+    "tbtMs": 35.99500000000012,
+    "firstViewBytes": 43115,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789576430477.json"
+  },
+  {
+    "url": "/beyond/",
+    "fetchedAt": "2026-09-16T16:33:55.333Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1054.866,
+    "cls": 0,
+    "tbtMs": 0,
+    "firstViewBytes": 43115,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789576444859.json"
+  },
+  {
+    "url": "/beyond/",
+    "fetchedAt": "2026-09-16T16:34:08.663Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1054.616,
+    "cls": 0,
+    "tbtMs": 0,
+    "firstViewBytes": 43115,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789576458230.json"
+  }
+]

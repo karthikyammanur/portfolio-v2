@@ -15,10 +15,15 @@
       "experience": "Experience",
       "hackathons": "Hackathons",
       "archive": "Archive",
-      "contact": "Contact"
+      "contact": "Contact",
+      "beyond": "Beyond"
     },
     "navigation_separator": "/",
-    "exposure": { "legend": "Exposure", "paper": "Paper", "plate": "Plate" },
+    "exposure": {
+      "legend": "Exposure",
+      "paper": "Paper",
+      "plate": "Plate"
+    },
     "contact_links": "Contact and links",
     "stack_inventory": "Stack inventory",
     "technical_colophon": "Technical colophon",
@@ -29,7 +34,10 @@
       "plate": "Plate stock {stock}, ink {ink}"
     }
   },
-  "hero": ["I'm Karthik", "Yammanur."],
+  "hero": [
+    "I'm Karthik",
+    "Yammanur."
+  ],
   "hero_subline": "interested in: swe, data, ai systems, agentic engineering, GPU architecture, CUDA, VLSI, ml infra, shipping things",
   "index_labels": {
     "statement": "01 / Statement",
@@ -136,8 +144,23 @@
   "colophon": [
     "Set in Archivo and Georgia italic",
     "Twelve columns, 12px gutters",
-    "Built with Astro, deployed on Vercel",
-    "After The Weeknd's Trilogy"
+    "Built with Astro, deployed on Vercel"
   ],
-  "colophon_italic": "Every number on this site is traceable to something that was actually measured."
+  "colophon_italic": "Every number on this site is traceable to something that was actually measured.",
+  "beyond": {
+    "title": "Beyond",
+    "intro": "Away from the work, these are the things I keep coming back to.",
+    "music": "Music",
+    "ranked_albums": "Ranked albums",
+    "other_favorites": "Other favorites",
+    "live": "Playing and live",
+    "film": "Film and TV",
+    "reading": "Reading",
+    "games": "Sports and games",
+    "travel": "Travel",
+    "languages": "Languages",
+    "archive_link": "View the photo archive",
+    "archive_intro": "The photographs live in the archive, organized by location."
+  },
+  "colophon_origin": "The two-register design takes its starting point from The Weeknd's House of Balloons."
 }

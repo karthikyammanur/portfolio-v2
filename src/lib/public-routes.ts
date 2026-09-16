@@ -9,6 +9,7 @@ export const publicRoutes = [
   ...projects.projects.map((project) => `/projects/${project.slug}`),
   '/experience',
   '/hackathons',
+  '/beyond',
   '/archive',
   ...groupGallery(gallery.images).map((location) => `/archive/${location.slug}`),
   '/contact',

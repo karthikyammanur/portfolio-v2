@@ -416,6 +416,25 @@ export const ProfileSchema = z
   .strict();
 
 
+const BeyondText = z.string().trim().min(1).refine((value) =>
+  !/\u2014|\b(?:pineapple|kiwi|leaner)\b|\[(?:unverified|missing)\]/i.test(value),
+  'Beyond text contains excluded content or unpublished markup.');
+
+export const BeyondSchema = z.object({
+  music: z.object({
+    albums: z.array(z.object({ rank: z.number().int().positive(), title: BeyondText, artist: BeyondText }).strict())
+      .min(1).refine((albums) => albums.every((album, index) => album.rank === index + 1), 'Album ranks must be consecutive and in source order.'),
+    favorites: z.array(BeyondText).min(1),
+    lean: BeyondText,
+    live: z.array(BeyondText).min(1),
+  }).strict(),
+  film: z.array(BeyondText).length(3),
+  reading: z.array(BeyondText).length(2),
+  games: z.array(z.object({ name: BeyondText, detail: BeyondText }).strict()).length(3),
+  travel: BeyondText,
+  languages: BeyondText,
+}).strict();
+
 export const CountsSchema = z
   .object({
     projects: z.number().int().nonnegative(),

@@ -1,0 +1,58 @@
+{
+  "music": {
+    "albums": [
+      {
+        "rank": 1,
+        "title": "i met you when i was 18.",
+        "artist": "Lauv (all-time favorite)"
+      },
+      {
+        "rank": 2,
+        "title": "Dawn FM",
+        "artist": "The Weeknd"
+      },
+      {
+        "rank": 3,
+        "title": "Trilogy",
+        "artist": "The Weeknd"
+      }
+    ],
+    "favorites": [
+      "More Life: Drake (one of my most-loved albums)",
+      "DAMN.: Kendrick Lamar",
+      "Octane: Don Toliver",
+      "SOS: SZA",
+      "Good Intentions: NAV"
+    ],
+    "lean": "I lean toward dark alt-R&B, hip-hop, and R&B.",
+    "live": [
+      "I used to play guitar, not much anymore",
+      "I love concerts. So far, I've seen: Ed Sheeran, The Weeknd, Bruno Mars"
+    ]
+  },
+  "film": [
+    "My favorite film is Interstellar.",
+    "I also love: Rush Hour (comfort movie), Terminator 2, Knowing (2009), Project Hail Mary, War of the Worlds, The Dark Knight Rises, Rocky III and Rocky IV, Knives Out, and TRON.",
+    "I don't watch much TV currently. Recent standout: Spider-Man Noir."
+  ],
+  "reading": [
+    "My favorite book is Shoe Dog by Phil Knight. It's the most inspirational book I've read; my Common App essay was based on it.",
+    "I've also read: Harry Potter, Percy Jackson, Heroes of Olympus, Murder on the Orient Express."
+  ],
+  "games": [
+    {
+      "name": "Chess",
+      "detail": "Currently the main obsession"
+    },
+    {
+      "name": "Table tennis",
+      "detail": "Competitive. Reached Under-18 Nationals level. Did not place or rank. Not currently playing."
+    },
+    {
+      "name": "8-ball pool",
+      "detail": "I play regularly."
+    }
+  ],
+  "travel": "Standout trips so far: Boston and Las Vegas. I want to visit California this year.",
+  "languages": "English, Telugu, and some Spanish."
+}

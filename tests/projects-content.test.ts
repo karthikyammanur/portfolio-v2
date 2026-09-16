@@ -85,4 +85,10 @@ describe('projects content boundary', () => {
     expect(generated).not.toMatch(/\[(?:missing|unverified)\]/i);
     expect(generated).not.toMatch(/LINKBANK/i);
   });
+
+  it('keeps source provenance and tailoring timestamps out of public project prose', () => {
+    expect(publishedProse.filter((text) =>
+      /^Recorded \d{4}-\d{2}-\d{2} from\b|Provenance of the commit history|no future session/i.test(text),
+    )).toEqual([]);
+  });
 });

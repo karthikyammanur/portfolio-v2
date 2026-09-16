@@ -64,7 +64,7 @@ more. Both are build gates, not suggestions.
 
 ## Architecture
 
-    src/pages/            8 routes, ~23 static pages
+    src/pages/            9 route families; /beyond links to /archive at its existing URL
     src/pages-dev/        NOT ROUTED. Dev-only pages, injected by the styleguide-dev-only
                           integration in astro.config.mjs when command === 'dev'. Nothing
                           here is ever emitted into dist/. Holds styleguide.astro.
@@ -96,6 +96,9 @@ a second content path.
 not portfolio facts. Extraction never writes it; `src/lib/site.ts` and the content-boundary tests
 enforce its schema. Portfolio dates, metrics, awards, names, and role claims stay in generated data.
 Colophon palette strings are derived from `src/lib/tokens.ts`, never authored into the JSON.
+`content/beyond.json` is the public projection of `04 Beyond Work.md`. `scripts/beyond.ts`
+reads named sections and selected table rows; food and gym never enter the output. Album ranks
+follow the vault. The design-origin sentence lives only in the shared colophon footer.
 `Base` owns the single header, main landmark, and footer. Pages must not render their own shell.
 Shell UI and accessibility labels also live in `site.json`; route identifiers stay in code.
 The template-copy and rendered-copy gates enforce that distinction. Shared chrome uses Band's

@@ -191,7 +191,7 @@ test('route marker and aria-current move together', async ({ page }) => {
   await open(page, 'light');
   for (const [path, active] of [
     ['/projects', '/projects'], ['/projects/pondr', '/projects'], ['/experience/', '/experience'],
-    ['/hackathons', '/hackathons'], ['/archive', '/archive'], ['/archive/dallas', '/archive'], ['/contact', '/contact'],
+    ['/hackathons', '/hackathons'], ['/beyond', '/beyond'], ['/archive', '/beyond'], ['/archive/dallas', '/beyond'], ['/contact', '/contact'],
     ['/', null], ['/colophon', null], ['/unlisted', null],
   ] as const) {
     await page.goto(path);

@@ -16,7 +16,7 @@
  * clean clone, and it is not a failure -- there is simply nothing local to
  * check. tests/no-private-leaks.test.ts is the gate that always runs.
  *
- * It asserts shape, not content: exactly the four hub notes and the two
+ * It asserts shape, not content: exactly the five hub notes and the two
  * directories, markdown only, and no directory nesting. Anything the allowlist
  * would not have produced fails here, including a file nobody thought to name.
  */
@@ -32,6 +32,7 @@ const ALLOWED_FILES: readonly string[] = [
   '01 Experiences.md',
   '02 Projects.md',
   '03 Interests.md',
+  '04 Beyond Work.md',
 ];
 const ALLOWED_DIRS: readonly string[] = ['experiences', 'projects'];
 
@@ -43,7 +44,6 @@ const ALLOWED_DIRS: readonly string[] = ['experiences', 'projects'];
 const KNOWN_PRIVATE: readonly string[] = [
   '99 Private - Application Answers.md',
   '05 Applications.md',
-  '04 Beyond Work.md',
   'CLAUDE.md',
   'kv_namespaces.md',
 ];
