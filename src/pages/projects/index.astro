@@ -69,7 +69,7 @@ const recordCount = `${ordered.length} ${site.work.records}`;
               award={project.award}
               status={project.award === null ? project.status : null}
               year={project.date_start?.slice(0, 4) ?? project.dates ?? ''}
-              href={`/work/${project.slug}`}
+              href={`/projects/${project.slug}`}
             />;
           })}
         </Container>

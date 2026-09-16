@@ -4,7 +4,7 @@
       "slug": "arkos",
       "name": "Arkos",
       "tagline": "AI-powered energy analytics and advisory platform",
-      "status": "shipped",
+      "status": "built",
       "context": "hackathon",
       "event": "HackAI 2025",
       "award": null,
@@ -138,15 +138,6 @@
               "text": "RAG document analysis"
             }
           ]
-        },
-        {
-          "heading": "My contribution",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "LSTM model development and implementation."
-            }
-          ]
         }
       ],
       "metrics": [
@@ -244,39 +235,6 @@
             {
               "kind": "paragraph",
               "text": "Additional surfaces: a context-aware AI assistant with access to project history, and a market research panel showing competitors, activity signals, and trends. The research panel deliberately avoids black-box sentiment scores and extracts themes and pain points instead."
-            }
-          ]
-        },
-        {
-          "heading": "My contribution",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Recorded 2026-09-04 from my first-person account. Read the provenance note below before judging this against the repo's commit history; git log does not tell this story."
-            },
-            {
-              "kind": "paragraph",
-              "text": "Shipped in the demoed build:"
-            },
-            {
-              "kind": "list",
-              "ordered": false,
-              "items": [
-                "Gmail agent. Drafting stakeholder updates and sending through the Gmail API with delivery tracking, including the OAuth flow. [verified]",
-                "Orchestration agent. The routing layer coordinating the specialized agents and passing state between them. [verified]",
-                "The UI. Next.js 14 / React / TypeScript frontend. [verified]"
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Built and working, on a branch that was never merged:"
-            },
-            {
-              "kind": "list",
-              "ordered": false,
-              "items": [
-                "Slack agent and Confluence agent, both fully functional. Not merged into main because the demo build already had enough working agents by then, so the integration was never prioritized. [verified] as built; do not describe these as shipped in the final product."
-              ]
             }
           ]
         },
@@ -430,19 +388,6 @@
           ]
         },
         {
-          "heading": "My contribution",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Built the convolutional VAE (models/vae.ipynb) and the VQGAN with adversarial loss and vector quantization (models/vqgan.ipynb) end to end."
-            },
-            {
-              "kind": "paragraph",
-              "text": "Contributed to the DCGAN and StyleGAN models on architecture design and data extraction, but did not build those two models."
-            }
-          ]
-        },
-        {
           "heading": "Conclusion (from the poster)",
           "blocks": [
             {
@@ -504,7 +449,7 @@
       "slug": "ct-scan-reconstruction",
       "name": "CT Scan Reconstruction with Linear Algebra",
       "tagline": "comparing direct, least-squares, and iterative ART reconstruction methods",
-      "status": "shipped",
+      "status": "built",
       "context": "coursework",
       "event": "ENGR 2300 (Linear Algebra for Engineers) final project",
       "award": null,
@@ -843,7 +788,7 @@
       "slug": "dsa-in-c-plus-plus",
       "name": "Data Structures in C++",
       "tagline": "four core data structures implemented from scratch in C++ with no STL containers",
-      "status": "shipped",
+      "status": "built",
       "context": "coursework",
       "event": "CE/CS/SE 3345.004, Data Structures and Algorithms",
       "award": null,
@@ -911,15 +856,6 @@
           ]
         },
         {
-          "heading": "My contribution",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Sole author. All four are individual coursework assignments."
-            }
-          ]
-        },
-        {
           "heading": "Limitations",
           "blocks": [
             {
@@ -973,7 +909,7 @@
       "slug": "edutube",
       "name": "EduTube",
       "tagline": "AI lecture companion for searching, summarizing, and quizzing on lecture videos",
-      "status": "shipped",
+      "status": "built",
       "context": "hackathon",
       "event": "HackRice 2025",
       "award": null,
@@ -1055,15 +991,6 @@
               ]
             }
           ]
-        },
-        {
-          "heading": "My contribution",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "(not yet recorded)"
-            }
-          ]
         }
       ],
       "metrics": [
@@ -1094,7 +1021,7 @@
       "slug": "icd-10-coding-assistant",
       "name": "Evidence-Grounded ICD-10 Coding Assistant",
       "tagline": "Foundry/AIP tool suggesting ICD-10 codes with verbatim evidence and validation",
-      "status": "shipped",
+      "status": "built",
       "context": "personal",
       "event": "Palantir \"Year at Palantir\" FDSE application build",
       "award": null,
@@ -1387,7 +1314,7 @@
       "slug": "matcha",
       "name": "Matcha",
       "tagline": "AI hackathon teammate matching platform",
-      "status": "shipped",
+      "status": "built",
       "context": "hackathon",
       "event": "Hacks for Hackers 2026",
       "award": null,
@@ -1503,19 +1430,6 @@
             {
               "kind": "paragraph",
               "text": "Known constraint: the Gemini free tier allows 20 requests/day on gemini-2.5-flash. The README documents switching to gemini-1.5-flash (app.py:493) as a workaround for rate limits."
-            }
-          ]
-        },
-        {
-          "heading": "My contribution",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Partially resolved 2026-09-07, during the TEL Automation Developer/Analyst tailoring run."
-            },
-            {
-              "kind": "paragraph",
-              "text": "This matters beyond Matcha: it is the only browser-automation artifact in the vault, and therefore the only legitimate adjacency to RPA / UiPath, which is the named platform on most process-automation and IT-automation job descriptions. Reach for it on those applications."
             }
           ]
         }
@@ -1645,7 +1559,7 @@
       "slug": "pocket-secretary",
       "name": "Pocket Secretary",
       "tagline": "AI scheduling assistant turning natural language into calendar events",
-      "status": "shipped",
+      "status": "built",
       "context": "personal",
       "event": null,
       "award": null,
@@ -1949,27 +1863,6 @@
             {
               "kind": "paragraph",
               "text": "Google OAuth exchanges the auth code for Google tokens, links by google_id or email, stores the refresh token for Calendar access, and returns a Pondr JWT."
-            }
-          ]
-        },
-        {
-          "heading": "My contribution",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Built directly:"
-            },
-            {
-              "kind": "list",
-              "ordered": false,
-              "items": [
-                "The YouTube agent: the snippet pipeline that searches YouTube, extracts transcripts, and uses Gemini to locate the most relevant timestamp window for a user's specific knowledge gap.",
-                "The XGBoost decay model. Contributed to the implementation rather than owning 100% of it."
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Across the project: Worked as an all-rounder and the team's debugger. Fixed a large amount of code across teammates' machines, particularly resolving severe merge conflicts that were blocking integration."
             }
           ]
         }
@@ -2326,7 +2219,7 @@
       "slug": "signlang-ai",
       "name": "SignLang AI",
       "tagline": "real-time ASL alphabet translation from webcam",
-      "status": "shipped",
+      "status": "built",
       "context": "hackathon",
       "event": "HackUTD 2024",
       "award": null,
@@ -2584,15 +2477,6 @@
               "text": "Satisfies all functional requirements R1–R10 from the project requirements document:"
             }
           ]
-        },
-        {
-          "heading": "My contribution",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Full-stack architecture, system integration, and deployment."
-            }
-          ]
         }
       ],
       "metrics": [
@@ -2638,7 +2522,7 @@
       "slug": "whack-a-mole-arduino",
       "name": "Whack-a-Mole (Arduino)",
       "tagline": "embedded reaction-time game on an Arduino Uno with an I2C LCD and scaling difficulty",
-      "status": "shipped",
+      "status": "built",
       "context": "coursework",
       "event": "UTD Electrical and Computer Engineering coursework",
       "award": null,
@@ -2716,15 +2600,6 @@
             {
               "kind": "paragraph",
               "text": "LCD formatting. sprintf into a fixed 16-char buffer with trailing spaces (\"Score: %d \") so that a score dropping in digit count does not leave stale characters on the display."
-            }
-          ]
-        },
-        {
-          "heading": "My contribution",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Partner lab. All of the code (133 lines) is my. Hardware build (wiring, breadboard, LCD, switches) was split roughly 50/50 with the partner. Recorded 2026-09-02."
             }
           ]
         },

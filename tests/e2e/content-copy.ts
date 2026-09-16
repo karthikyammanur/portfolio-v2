@@ -4,7 +4,6 @@ import { expect, type Page } from '@playwright/test';
 import site from '../../content/site.json' with { type: 'json' };
 import projects from '../../content/projects.json' with { type: 'json' };
 import experiences from '../../content/experiences.json' with { type: 'json' };
-import direction from '../../content/direction.json' with { type: 'json' };
 import gallery from '../../content/gallery.json' with { type: 'json' };
 import hackathons from '../../content/hackathons.json' with { type: 'json' };
 import { readColorTokens } from '../../src/lib/tokens.ts';
@@ -49,7 +48,6 @@ sources.push(normalize(site.hero.join(' ')), school, major,
   `${site.index_labels.figure} / ${site.index_plate.caption}`,
   `${projects.projects.length} ${site.work.records}`,
   `${site.work.figure} / ${site.index_plate.caption}`,
-  direction.currently_learning.map((entry) => `${entry.topic} / ${entry.status}`).join(' '),
   ...projects.projects.flatMap((project) => [
     project.stack_primary.join(' · '),
     project.stack.join(' · '),

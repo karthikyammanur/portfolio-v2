@@ -215,7 +215,7 @@ export const ProjectFrontmatterSchema = z
     publish: z.boolean().default(true),
     name: z.string().min(1),
     tagline: z.string().min(1),
-    status: z.enum(['shipped', 'prototype', 'in-progress']),
+    status: z.enum(['shipped', 'built', 'prototype', 'in-progress']),
     context: z.enum(['hackathon', 'personal', 'coursework', 'client', 'research']),
     event: optionalText,
     award: optionalText,
@@ -310,7 +310,7 @@ export const ProjectSchema = z
     slug: z.string().min(1),
     name: z.string().min(1),
     tagline: z.string().min(1),
-    status: z.enum(['shipped', 'prototype', 'in-progress']),
+    status: z.enum(['shipped', 'built', 'prototype', 'in-progress']),
     context: z.enum(['hackathon', 'personal', 'coursework', 'client', 'research']),
     event: z.string().nullable(),
     award: z.string().nullable(),
@@ -415,37 +415,6 @@ export const ProfileSchema = z
   })
   .strict();
 
-/**
- * One row of the "Currently learning" table in 03 Interests.md.
- *
- * `status` is copied VERBATIM, trimmed and nothing else. The vault writes
- * "Reading stage. No kernels written yet." and the site says exactly that. The
- * hedge is the content: smoothing it into something that sounds more
- * accomplished would be a claim the author did not make. This is the same rule
- * that drops [unverified] metrics rows -- the vault's confidence language is
- * data, not prose to tidy.
- */
-export const LearningTopicSchema = z
-  .object({
-    topic: z.string().min(1),
-    status: z.string().min(1),
-  })
-  .strict();
-
-/**
- * The index page's "03 / CURRENT" band. Two sources, because the vault splits
- * the material: 03 Interests.md holds the direction and the learning table,
- * 00 Main.md's "## Current direction" holds the prose summary.
- */
-export const DirectionSchema = z
-  .object({
-    core: z.string().min(1),
-    second_track: z.string().min(1),
-    second_track_items: z.array(z.string()),
-    currently_learning: z.array(LearningTopicSchema),
-    summary: z.string().min(1),
-  })
-  .strict();
 
 export const CountsSchema = z
   .object({
@@ -466,7 +435,5 @@ export type Hackathon = z.infer<typeof HackathonSchema>;
 export type Skills = z.infer<typeof SkillsSchema>;
 export type Profile = z.infer<typeof ProfileSchema>;
 export type Counts = z.infer<typeof CountsSchema>;
-export type LearningTopic = z.infer<typeof LearningTopicSchema>;
-export type Direction = z.infer<typeof DirectionSchema>;
 export type ProjectFrontmatter = z.infer<typeof ProjectFrontmatterSchema>;
 export type ExperienceFrontmatter = z.infer<typeof ExperienceFrontmatterSchema>;

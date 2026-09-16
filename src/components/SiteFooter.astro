@@ -16,13 +16,17 @@ const paletteLines = [
   site.shell.palettes.paper.replace('{stock}', stock.paper.hex).replace('{ink}', ink.paper.hex),
   site.shell.palettes.plate.replace('{stock}', stock.plate.hex).replace('{ink}', ink.plate.hex),
 ];
+/*
+ * The personal-site link is dropped: it points at the site the reader is
+ * already on. Filtered here rather than removed from the vault, because the URL
+ * is a real part of the public profile projection and the MCP tools still
+ * publish it.
+ */
 const links = [
   { text: profile.email, href: `mailto:${profile.email}`, external: true },
-  ...profile.links.map((link) => ({
-    text: link.platform,
-    href: link.platform === 'Personal site' ? '/' : link.url,
-    external: link.platform !== 'Personal site',
-  })),
+  ...profile.links
+    .filter((link) => link.platform !== 'Personal site')
+    .map((link) => ({ text: link.platform, href: link.url, external: true })),
   { text: site.shell.colophon_link, href: '/colophon' },
 ];
 ---

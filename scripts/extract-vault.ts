@@ -36,7 +36,6 @@ import {
   SkillsSchema,
   ProfileSchema,
   CountsSchema,
-  DirectionSchema,
   parseTeamSize,
   slugify,
   wikilinkTarget,
@@ -152,49 +151,7 @@ function firstParagraph(body: string, heading: string): string | null {
   return paragraph.length === 0 ? null : paragraph.join(' ');
 }
 
-/**
- * A whole section's prose, paragraphs preserved, joined by a blank line.
- *
- * firstParagraph() is not enough for 00 Main.md's "## Current direction", which
- * runs to THREE paragraphs and would lose two of them -- including the one
- * naming the first hardware-heavy semester.
- *
- * Breaks on a horizontal rule for the same reason buildSkills does: "---" ends
- * the section before the next "##" heading does, and without this the rule
- * itself becomes trailing content.
- */
-function sectionProse(body: string, heading: string): string | null {
-  const paragraphs: string[] = [];
-  let buffer: string[] = [];
 
-  const flush = (): void => {
-    if (buffer.length > 0) paragraphs.push(buffer.join(' '));
-    buffer = [];
-  };
-
-  for (const line of sectionLines(body, heading)) {
-    const trimmed = line.trim();
-    if (/^-{3,}$/.test(trimmed)) break;
-    if (trimmed === '') {
-      flush();
-      continue;
-    }
-    buffer.push(trimmed);
-  }
-  flush();
-
-  return paragraphs.length === 0 ? null : paragraphs.join('\n\n');
-}
-
-/** The "- " bullets of a section, in author order. */
-function bulletList(body: string, heading: string): string[] {
-  const out: string[] = [];
-  for (const line of sectionLines(body, heading)) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith('- ')) out.push(trimmed.slice(2).trim());
-  }
-  return out.filter((entry) => entry !== '');
-}
 
 /** The cells of a markdown table row, or null if the line is not a row. */
 function tableCells(line: string): string[] | null {
@@ -294,6 +251,7 @@ function extractMetrics(body: string): Metric[] {
  */
 const INTERNAL_PROJECT_SECTIONS = new Set([
   'Build methodology',
+  'My contribution',
   'Commands',
   'Deployment',
   'Domain status',
@@ -341,7 +299,7 @@ function plainVaultText(raw: string): string {
  * authoring instruction that named a PhD student and hedged the reporting
  * structure. Rejecting rather than rewriting is what makes that safe -- there
  * is no partial cleanup that leaves half an internal note on the page.
- * tests/work-content.test.ts asserts the result over both record types.
+ * tests/projects-content.test.ts asserts the result over both record types.
  */
 function publicVaultText(raw: string): string | null {
   const text = plainVaultText(raw)
@@ -603,46 +561,6 @@ function fieldTable(body: string, heading: string): Map<string, string> {
   return map;
 }
 
-/**
- * A two-column table under a heading, as an ORDERED list of rows.
- *
- * Deliberately not fieldTable(). That function returns a Map, which loses the
- * explicit ordering this data is authored in, and -- the real problem -- it does
- * not skip a header row. Its four call sites only get away with that because
- * their header cell literally reads "Field" or "Platform", which it filters by
- * name. A "| Topic | Status |" header would sail through and be emitted as a
- * learning topic.
- *
- * Widening fieldTable to take a header argument would change behavior at those
- * four call sites, all of which read 00 Main.md -- the note holding the phone
- * number, the student ID, and the GPA. That is the last function in this file
- * worth perturbing for convenience. Ten lines with no shared state is the safer
- * trade.
- */
-function twoColumnRows(
-  body: string,
-  heading: string,
-  header: readonly [string, string],
-): { key: string; value: string }[] {
-  const rows: { key: string; value: string }[] = [];
-  for (const line of sectionLines(body, heading)) {
-    const cells = tableCells(line);
-    if (cells === null || cells.length !== 2) continue;
-    if (isSeparatorRow(cells)) continue;
-    const key = (cells[0] ?? '').trim();
-    const value = (cells[1] ?? '').trim();
-    if (key === '' || value === '') continue;
-    // Header detected by name, not by position -- explicit beats positional.
-    if (
-      key.toLowerCase() === header[0].toLowerCase() &&
-      value.toLowerCase() === header[1].toLowerCase()
-    ) {
-      continue;
-    }
-    rows.push({ key, value });
-  }
-  return rows;
-}
 
 function requireField(
   map: Map<string, string>,
@@ -770,52 +688,6 @@ function buildSkills(main: Note): unknown {
   return { tiering_assigned: !tieringNote, categories };
 }
 
-/* ------------------------------------------------------------------ *
- * 03 Interests.md + 00 Main.md -- direction
- * ------------------------------------------------------------------ */
-
-/**
- * The index page's "03 / CURRENT" band.
- *
- * Two notes, because the vault splits the material and neither half is
- * sufficient alone: 03 Interests.md carries the core direction, the second
- * track, and the learning table; 00 Main.md's "## Current direction" carries
- * the prose summary that frames all of it.
- *
- * Every piece is required. A partial object is not emitted -- a band missing
- * its core direction is worse than a build that stops and says so.
- */
-function buildDirection(interests: Note, main: Note): unknown {
-  const core = sectionProse(interests.body, 'Core direction');
-  if (core === null) fail(interests.file, 'no "## Core direction" section with a paragraph');
-
-  const secondTrack = firstParagraph(interests.body, 'Second track: agentic engineering');
-  if (secondTrack === null) {
-    fail(interests.file, 'no "## Second track: agentic engineering" section with a paragraph');
-  }
-
-  const secondTrackItems = bulletList(interests.body, 'Second track: agentic engineering');
-  if (secondTrackItems.length === 0) {
-    fail(interests.file, 'Second track: agentic engineering: no bullet items found');
-  }
-
-  const learning = twoColumnRows(interests.body, 'Currently learning', ['Topic', 'Status']);
-  if (learning.length === 0) {
-    fail(interests.file, 'Currently learning: no "| Topic | Status |" rows found');
-  }
-
-  const summary = sectionProse(main.body, 'Current direction');
-  if (summary === null) fail(main.file, 'no "## Current direction" section with a paragraph');
-
-  return {
-    core,
-    second_track: secondTrack,
-    second_track_items: secondTrackItems,
-    // status is copied verbatim. See LearningTopicSchema in schema.ts.
-    currently_learning: learning.map((row) => ({ topic: row.key, status: row.value })),
-    summary,
-  };
-}
 
 /* ------------------------------------------------------------------ *
  * Determinism
@@ -897,7 +769,7 @@ for (const name of markdownFiles(VAULT)) {
  * never committed, and the build would go on to render nothing.
  */
 if (projectNotes.length === 0 || experienceNotes.length === 0) {
-  const generated = ['projects.json', 'experiences.json', 'counts.json', 'direction.json'];
+  const generated = ['projects.json', 'experiences.json', 'counts.json'];
   const present = generated.filter((name) => existsSync(join(OUT, name)));
 
   if (present.length === generated.length) {
@@ -1136,14 +1008,6 @@ if (main === undefined) {
 const profile = main === undefined ? null : buildProfile(main);
 const skills = main === undefined ? null : buildSkills(main);
 
-// 03 Interests.md + 00 Main.md -- direction.
-const interests = hubNotes.find((note) => note.base === '03 Interests');
-if (interests === undefined) {
-  errors.push('  content/vault/03 Interests.md\n    hub note is missing');
-}
-const direction =
-  interests === undefined || main === undefined ? null : buildDirection(interests, main);
-
 // Stage 8 -- derive. hackathons comes from the already-validated projects, in
 // memory. Never a second read of the vault, never a hand-maintained list.
 const hackathons: Hackathon[] = projects
@@ -1241,15 +1105,6 @@ if (skills !== null) {
     }
   }
 }
-if (direction !== null) {
-  const result = DirectionSchema.safeParse(direction);
-  if (!result.success) {
-    for (const issue of result.error.issues) {
-      errors.push(`  content/direction.json\n    ${issue.path.join('.') || '(root)'}: ${issue.message}`);
-    }
-  }
-}
-
 if (errors.length > 0) {
   console.error('');
   console.error('extract: the vault did not produce valid content.');
@@ -1273,7 +1128,6 @@ const files: readonly (readonly [string, unknown])[] = [
   ['skills.json', skills],
   ['profile.json', profile],
   ['counts.json', counts],
-  ['direction.json', direction],
 ];
 
 for (const [name, value] of files) {
@@ -1291,13 +1145,6 @@ console.log(`  experiences:  ${counts.experiences}`);
 console.log(`  hackathons:   ${counts.hackathons}  (derived from context: hackathon)`);
 console.log(`  awards:       ${counts.awards}`);
 console.log(`  images:       ${counts.images}  (from content/gallery.json)`);
-console.log(
-  `  direction:    ${
-    direction === null
-      ? 0
-      : (direction as { currently_learning: unknown[] }).currently_learning.length
-  } learning topic(s)`,
-);
 console.log('---------------------------------------------');
 console.log(
   written.length === 0

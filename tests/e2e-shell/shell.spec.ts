@@ -190,7 +190,7 @@ for (const theme of ['light', 'dark'] as const) {
 test('route marker and aria-current move together', async ({ page }) => {
   await open(page, 'light');
   for (const [path, active] of [
-    ['/work', '/work'], ['/work/pondr', '/work'], ['/experience/', '/experience'],
+    ['/projects', '/projects'], ['/projects/pondr', '/projects'], ['/experience/', '/experience'],
     ['/hackathons', '/hackathons'], ['/archive', '/archive'], ['/archive/dallas', '/archive'], ['/contact', '/contact'],
     ['/', null], ['/colophon', null], ['/unlisted', null],
   ] as const) {
@@ -232,7 +232,7 @@ test('links follow the arrow convention and keyboard focus is visible', async ({
   expect(wordmarkOutline).toEqual({ width: '1px', offset: '2px', style: 'solid' });
   await page.keyboard.press('Tab');
   const focused = page.locator(':focus');
-  await expect(focused).toHaveAttribute('href', '/work');
+  await expect(focused).toHaveAttribute('href', '/projects');
   /*
    * Poll rather than read once. The ring is painted a frame after the element
    * takes focus, so a single read taken immediately after the second Tab can

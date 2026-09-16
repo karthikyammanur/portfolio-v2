@@ -51,7 +51,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(row.locator('time')).toHaveAttribute('datetime', event.dates!);
       const project = projects.projects.find((project) => project.slug === event.slug)!;
       const link = row.getByRole('link', { name: event.name });
-      await expect(link).toHaveAttribute('href', `/work/${event.slug}`);
+      await expect(link).toHaveAttribute('href', `/projects/${event.slug}`);
       await expect(row.locator('.project .body')).toHaveText(project.tagline);
       if (event.award === null) await expect(row.locator('.accent')).toHaveCount(0);
       if (event.team_size === null) {
@@ -100,11 +100,11 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(link).toBeFocused();
       expect(await link.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe('solid');
       await link.press('Enter');
-      await expect(page).toHaveURL(new RegExp(`/work/${event.slug}/?$`));
+      await expect(page).toHaveURL(new RegExp(`/projects/${event.slug}/?$`));
       await expect(page.locator('h1')).toHaveText(event.name);
       await page.goto('/hackathons');
     }
-    await page.goto('/work');
+    await page.goto('/projects');
     expect(await page.locator('script').evaluateAll((elements) => elements.map((element) =>
       element.getAttribute('src') || element.textContent))).toEqual(scripts);
   });

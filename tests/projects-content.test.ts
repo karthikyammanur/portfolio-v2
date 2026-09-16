@@ -31,7 +31,7 @@ const publishedProse = [
   ...experiences.experiences.map((experience) => experience.overview),
 ].filter((text): text is string => text !== null);
 
-describe('work content boundary', () => {
+describe('projects content boundary', () => {
   it('publishes seventeen typed project records with a result table', () => {
     expect(projects.projects).toHaveLength(17);
     for (const project of typedProjects) {
@@ -53,11 +53,11 @@ describe('work content boundary', () => {
     expect(pages.length).toBeGreaterThan(0);
     expect(existsSync('.astro/server-pages/contact/index.html')).toBe(true);
     pages.push('.astro/server-pages/contact/index.html');
-    expect(existsSync(join(root, 'work/agentflow'))).toBe(false);
+    expect(existsSync(join(root, 'projects/agentflow'))).toBe(false);
     for (const file of [...contentFiles, ...pages]) {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/agentflow/i);
     }
-    const records = readdirSync(join(root, 'work'), { withFileTypes: true }).filter((entry) => entry.isDirectory());
+    const records = readdirSync(join(root, 'projects'), { withFileTypes: true }).filter((entry) => entry.isDirectory());
     expect(records).toHaveLength(17);
   });
 

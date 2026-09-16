@@ -6,7 +6,6 @@ import HeroTitle from '../components/primitives/HeroTitle.astro';
 import { site } from '../lib/site.ts';
 import profile from '../../content/profile.json';
 import projects from '../../content/projects.json';
-import direction from '../../content/direction.json';
 import gallery from '../../content/gallery.json';
 import EditorialSerif from '../components/primitives/EditorialSerif.astro';
 import Meta from '../components/primitives/Meta.astro';
@@ -18,9 +17,6 @@ import ImagePlate from '../components/primitives/ImagePlate.astro';
 const selected = projects.projects.filter((project) => project.index_order !== null)
   .sort((a, b) => a.index_order! - b.index_order!);
 const plate = gallery.images.find((image) => image.public_id === site.index_plate.public_id)!;
-// Remove source emphasis delimiters, not its words or confidence language.
-const core = direction.core.split('\n\n')[0]!.replace(/\*\*/g, '');
-const learning = direction.currently_learning.map((entry) => `${entry.topic} / ${entry.status}`).join(' ');
 const prosePlacement = { base: [1, 4], md: [3, 8], wide: [6, 12] } as const;
 ---
 
@@ -63,19 +59,9 @@ const prosePlacement = { base: [1, 4], md: [3, 8], wide: [6, 12] } as const;
             index={String(project.index_order).padStart(2, '0')} title={project.name}
             description={project.tagline} stack_primary={project.stack_primary} award={project.award}
             status={project.award === null ? project.status : null}
-            year={project.date_start?.slice(0, 4) ?? project.dates ?? ''} href={`/work/${project.slug}`} />)}
+            year={project.date_start?.slice(0, 4) ?? project.dates ?? ''} href={`/projects/${project.slug}`} />)}
         </Container>
       </Fragment>
     ))}
-  </Band>
-  <Rule />
-  <Band>
-    <Container>
-      <Meta span={{ base: [1, 4], md: [1, 3], wide: [1, 4] }}>{site.index_labels.current}</Meta>
-      <Container span={prosePlacement} class="gap-y-5!">
-        <Body span={{ base: [1, -1] }}>{core}</Body>
-        <Body span={{ base: [1, -1] }}>{learning}</Body>
-      </Container>
-    </Container>
   </Band>
 </Base>

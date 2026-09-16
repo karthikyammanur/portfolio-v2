@@ -27,7 +27,7 @@ export default defineConfig({
      */
     command: 'pnpm build:shell && pnpm exec node scripts/preview.ts',
     env: { PORT: String(PORT), PREVIEW_CLIENT: '.astro/shell-dist' },
-    url: `http://localhost:${PORT}/work`,
+    url: `http://localhost:${PORT}/projects`,
     reuseExistingServer: false,
     timeout: 120_000,
   },

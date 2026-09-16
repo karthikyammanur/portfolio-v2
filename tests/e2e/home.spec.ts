@@ -47,14 +47,14 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('[data-hero-title]')).toHaveCount(1);
     await expect(page.locator('[data-hover-aberration]')).toHaveCount(1);
     await expect(page.locator('[data-editorial-serif]')).toHaveCount(2);
-    await expect(page.locator('main > section')).toHaveCount(4);
+    await expect(page.locator('main > section')).toHaveCount(3);
     const rows = page.locator('main .row');
     await expect(rows).toHaveCount(5);
     await expect(page.locator('main .row .details .accent')).toHaveText(
       selected.filter((project) => project.award).map((project) => project.award!),
     );
     for (const [i, project] of selected.entries()) {
-      await expect(rows.nth(i).getByRole('link')).toHaveAttribute('href', `/work/${project.slug}`);
+      await expect(rows.nth(i).getByRole('link')).toHaveAttribute('href', `/projects/${project.slug}`);
       await expect(rows.nth(i).locator('.details > span').last())
         .toHaveClass(new RegExp(project.award ? '\\baccent\\b' : '\\bdefault\\b'));
       await expect(rows.nth(i).locator('.details > span').first()).toHaveText(project.stack_primary.join(' · '));
@@ -63,9 +63,6 @@ for (const theme of ['light', 'dark'] as const) {
       }
     }
     await expect(page.locator('main ol').last()).toHaveAttribute('start', '4');
-    const current = page.locator('main > section').last();
-    await expect(current).toContainText('CUDA / Reading stage. No kernels written yet.');
-    await expect(current.locator('.row')).toHaveCount(0);
     const image = page.locator('main figure img');
     const source = gallery.images.find((item) => item.public_id === site.index_plate.public_id)!;
     await expect(image).toHaveAttribute('width', String(source.width));

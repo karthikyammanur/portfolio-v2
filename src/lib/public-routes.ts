@@ -5,8 +5,8 @@ import { groupGallery } from './gallery.ts';
 /** Every canonical HTML route published by the static build. */
 export const publicRoutes = [
   '/',
-  '/work',
-  ...projects.projects.map((project) => `/work/${project.slug}`),
+  '/projects',
+  ...projects.projects.map((project) => `/projects/${project.slug}`),
   '/experience',
   '/hackathons',
   '/archive',

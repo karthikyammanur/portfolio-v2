@@ -8,20 +8,12 @@ import Container from '../components/primitives/Container.astro';
 import SectionTitle from '../components/primitives/SectionTitle.astro';
 import Meta from '../components/primitives/Meta.astro';
 import Body from '../components/primitives/Body.astro';
-import MetaGroup from '../components/primitives/MetaGroup.astro';
 import Rule from '../components/primitives/Rule.astro';
 import ContactForm from '../components/ContactForm.astro';
-import profile from '../../content/profile.json';
 import { site } from '../lib/site.ts';
 const copy = site.contact;
 
 // The same projection SiteFooter builds, minus the colophon link: this page is
-// where the links live in full, so it reads them from the same allowlisted data.
-const links = profile.links.map((link) => ({
-  text: link.platform,
-  href: link.platform === 'Personal site' ? '/' : link.url,
-  external: link.platform !== 'Personal site',
-}));
 ---
 
 <Base title={copy.title}>
@@ -50,16 +42,11 @@ const links = profile.links.map((link) => ({
 
   <Band rhythm="tight">
     <Container>
-      <MetaGroup
-        label={copy.direct_label}
-        span={{ base: [1, 5], md: [1, 5], wide: [1, 5] }}
-        lines={[{ text: profile.email, href: `mailto:${profile.email}`, external: true }]}
-      />
-      <MetaGroup
-        label={copy.links_label}
-        span={{ base: [1, 5], md: [5, 9], wide: [5, 9] }}
-        lines={links}
-      />
+      {/*
+        The email and social links are deliberately absent here. The colophon
+        footer carries all of them on every page, this one included, so a second
+        copy restated the same six entries directly above it.
+      */}
       {/*
         Phase 4 reserves this slot for the agent connection block: the public MCP
         endpoint URL, the tool list, and a copyable client config.

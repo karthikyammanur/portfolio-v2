@@ -2,7 +2,7 @@
 import { site } from './site.ts';
 
 export const navigation = [
-  { href: '/work', label: site.shell.navigation.work },
+  { href: '/projects', label: site.shell.navigation.work },
   { href: '/experience', label: site.shell.navigation.experience },
   { href: '/hackathons', label: site.shell.navigation.hackathons },
   { href: '/archive', label: site.shell.navigation.archive },
@@ -11,7 +11,7 @@ export const navigation = [
 
 export function currentNavigation(pathname: string): string | undefined {
   const path = pathname.replace(/\/+$/, '') || '/';
-  if (path.startsWith('/work/')) return '/work';
+  if (path.startsWith('/projects/')) return '/projects';
   if (path.startsWith('/archive/')) return '/archive';
   return navigation.find((item) => item.href === path)?.href;
 }

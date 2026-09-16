@@ -58,6 +58,13 @@ export default defineConfig({
   integrations: [styleguideRoute()],
   redirects: {
     '/classified': { status: 301, destination: '/archive' },
+    /*
+     * /work was the project index until the route was renamed to /projects.
+     * Those URLs were live and are linked externally, so both the index and
+     * every record keep a permanent redirect rather than 404ing.
+     */
+    '/work': { status: 301, destination: '/projects' },
+    '/work/[slug]': { status: 301, destination: '/projects/[slug]' },
   },
 
   /*

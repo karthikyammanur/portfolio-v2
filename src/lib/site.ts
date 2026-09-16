@@ -78,7 +78,6 @@ export const SiteSchema = z.object({
   index_labels: z.object({
     statement: z.literal('01 / Statement'),
     selected_work: z.literal('02 / Selected work'),
-    current: z.literal('03 / Current'),
     figure: z.literal('Fig. 01'),
   }).strict(),
   index_plate: z.object({
@@ -187,7 +186,7 @@ export const SiteSchema = z.object({
     }).strict(),
   }).strict(),
   statement: z.array(prose()).length(2),
-  colophon: z.array(prose(true)).length(3),
+  colophon: z.array(prose(true)).length(4),
   colophon_italic: prose(),
 }).strict();
 

@@ -49,8 +49,8 @@ async function verifyCommon(page: Page): Promise<void> {
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`/work ${theme}: enumeration, plate, CLS, axe, screenshot`, async ({ page }, info) => {
-    await prepare(page, '/work', theme);
+  test(`/projects ${theme}: enumeration, plate, CLS, axe, screenshot`, async ({ page }, info) => {
+    await prepare(page, '/projects', theme);
     await expect(page.locator('h1')).toHaveText(site.work.title);
     const rows = page.locator('main .row');
     await expect(rows).toHaveCount(17);
@@ -59,7 +59,7 @@ for (const theme of ['light', 'dark'] as const) {
       ordered.filter((project) => project.award).map((project) => project.award!),
     );
     for (const [index, project] of ordered.entries()) {
-      await expect(rows.nth(index).getByRole('link')).toHaveAttribute('href', `/work/${project.slug}`);
+      await expect(rows.nth(index).getByRole('link')).toHaveAttribute('href', `/projects/${project.slug}`);
       await expect(rows.nth(index)).toContainText(String(index + 1).padStart(2, '0'));
     }
     await expect(page.locator('main ol').last()).toHaveAttribute('start', '10');
@@ -76,7 +76,7 @@ for (const theme of ['light', 'dark'] as const) {
     expect(placement).toBe(true);
     await page.evaluate(() => window.scrollTo(0, 0));
     await verifyCommon(page);
-    const path = join(process.cwd(), 'docs/reference/work');
+    const path = join(process.cwd(), 'docs/reference/projects');
     mkdirSync(path, { recursive: true });
     await page.screenshot({
       path: join(path, `index-${info.project.name}-${theme === 'light' ? 'paper' : 'plate'}.png`),
@@ -86,7 +86,7 @@ for (const theme of ['light', 'dark'] as const) {
 
   for (const record of records) {
     test(`${record.slug} ${theme}: record contract, CLS, axe, screenshot`, async ({ page }, info) => {
-      await prepare(page, `/work/${record.slug}`, theme);
+      await prepare(page, `/projects/${record.slug}`, theme);
       await expect(page.locator('h1')).toHaveText(record.name);
       await expect(page.getByRole('heading', { name: site.work.overview })).toHaveCount(1);
       await expect(page.getByRole('heading', { name: site.work.stack })).toHaveCount(1);
@@ -101,7 +101,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.locator('[data-hero-title]')).toHaveCount(0);
       await expect(page.locator('[data-hover-aberration]')).toHaveCount(0);
       await verifyCommon(page);
-      const path = join(process.cwd(), 'docs/reference/work');
+      const path = join(process.cwd(), 'docs/reference/projects');
       mkdirSync(path, { recursive: true });
       await page.screenshot({
         path: join(path, `${record.slug}-${info.project.name}-${theme === 'light' ? 'paper' : 'plate'}.png`),

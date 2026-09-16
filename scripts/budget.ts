@@ -203,7 +203,7 @@ if (archiveIndex !== undefined && archiveLocation !== undefined) {
   console.log(`  Lightbox:    ${kb(lightboxBytes)} / ${kb(LIGHTBOX_LIMIT)} limit`);
 }
 const contact = rows.find((row) => row.page === '/contact/index.html');
-const baseline = rows.find((row) => row.page === '/work/index.html');
+const baseline = rows.find((row) => row.page === '/projects/index.html');
 let contactBytes = 0;
 if (contact && baseline) {
   for (const asset of contact.assetFiles) {

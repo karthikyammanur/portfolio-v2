@@ -30,16 +30,15 @@
     }
   },
   "hero": ["I'm Karthik", "Yammanur."],
-  "hero_subline": "Currently working one layer down: kernels, memory, and how fast a token actually arrives.",
+  "hero_subline": "interested in: swe, data, ai systems, agentic engineering, GPU architecture, CUDA, VLSI, ml infra, shipping things",
   "index_labels": {
     "statement": "01 / Statement",
     "selected_work": "02 / Selected work",
-    "current": "03 / Current",
     "figure": "Fig. 01"
   },
   "index_plate": {
     "public_id": "IMG_4992",
-    "caption": "Birds beneath an overcast sky",
+    "caption": "The birds pt one",
     "alt": "Birds in flight beneath layered clouds."
   },
   "work": {
@@ -137,7 +136,8 @@
   "colophon": [
     "Set in Archivo and Georgia italic",
     "Twelve columns, 12px gutters",
-    "Built with Astro, deployed on Vercel"
+    "Built with Astro, deployed on Vercel",
+    "After The Weeknd's Trilogy"
   ],
   "colophon_italic": "Every number on this site is traceable to something that was actually measured."
 }

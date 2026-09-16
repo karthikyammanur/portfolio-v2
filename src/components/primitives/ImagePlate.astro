@@ -81,14 +81,18 @@ const {
   }
 
   /*
-   * The mockup fixes the plate at 520px. That is right on a 1440px artboard and
-   * wrong on a phone, where 520px is about 1.4 screens of a single image and
-   * reads as a broken layout rather than a plate. min() keeps the intended
-   * height on desktop and yields to the viewport below it.
+   * THE WHOLE PHOTOGRAPH IS VISIBLE. The frame previously fixed a
+   * min(520px, 60vh) height and used object-fit: cover, which crops -- on a
+   * 1440px desktop that cut the top and bottom off the plate. The frame now
+   * takes its height from the image's own aspect ratio, so the full frame
+   * shows at every width and nothing is cropped.
+   *
+   * No fixed height means no reflow risk either: the ratio is declared from the
+   * intrinsic width and height the caller already has to pass, so the box is
+   * known before the image loads and the CLS budget is untouched.
    */
   .frame {
     position: relative;
-    height: min(520px, 60vh);
     overflow: hidden;
   }
 
@@ -96,8 +100,7 @@ const {
   .frame :global(.image) {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
     /* The register's filter. Desaturation is CSS, never baked into the
      * Cloudinary URL, so one asset serves the grid and the lightbox. */
     filter: var(--image-filter);
