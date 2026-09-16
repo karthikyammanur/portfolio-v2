@@ -3,12 +3,10 @@ import { expect, test } from '@playwright/test';
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import projects from '../../content/projects.json' with { type: 'json' };
-import experiences from '../../content/experiences.json' with { type: 'json' };
 import { expectJsonCopy } from './content-copy.ts';
 import { loadLocalImages } from './local-images.ts';
 
 const illustrated = readdirSync('src/assets/projects').map((file) => basename(file, extname(file)));
-const employers = readdirSync('src/assets/experiences').map((file) => basename(file, extname(file)));
 const captures = ['pondr', 'celestai'];
 const output = 'docs/reference/local-images';
 
@@ -40,6 +38,17 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), project.slug).toBe(true);
       if (illustrated.includes(project.slug)) {
         const img = figure.locator('img');
+        const destination = project.live_url ?? project.demo_video ?? project.repo;
+        const link = figure.locator('a');
+        await expect(link).toHaveCount(destination ? 1 : 0);
+        if (destination) {
+          await expect(link).toHaveAttribute('href', destination);
+          await expect(link).toHaveAttribute('target', '_blank');
+          await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        }
+        const viewport = page.viewportSize()!.width;
+        expect((await img.boundingBox())!.width, project.slug).toBeCloseTo(
+          viewport >= 1200 ? (viewport - 32 - 11 * 12) / 12 * 10 + 9 * 12 : viewport - 32, 1);
         await expect(img).toHaveCSS('filter', theme === 'light'
           ? 'grayscale(1) contrast(1.25) brightness(1.08)' : 'grayscale(1) contrast(1.15) brightness(0.82)');
         expect(await img.evaluate((element: HTMLImageElement) => element.currentSrc)).toMatch(/\/_astro\/.*\.avif$/);
@@ -48,7 +57,7 @@ for (const theme of ['light', 'dark'] as const) {
         await expectJsonCopy(page);
         expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
         await page.screenshot({ path: join(output, `${project.slug}-${info.project.name}-${register}.png`), fullPage: true });
-        const control = figure.locator('summary');
+        const control = figure.locator('a');
         const img = figure.locator('img');
         await control.scrollIntoViewIfNeeded();
         const before = await img.boundingBox();
@@ -67,10 +76,14 @@ for (const theme of ['light', 'dark'] as const) {
         await control.focus();
         await expect(img).toHaveCSS('filter', color);
         await expect(control).toHaveCSS('outline-style', 'solid');
+        const destination = project.live_url ?? project.demo_video ?? project.repo!;
+        await page.context().route(destination, (route) => route.fulfill({ status: 200, body: '<title>Destination</title>' }));
+        const opened = page.waitForEvent('popup');
         await control.press('Enter');
-        await expect(figure.locator('details')).toHaveAttribute('open', '');
-        await control.press('Tab');
-        await expect(img).toHaveCSS('filter', color);
+        const popup = await opened;
+        await popup.waitForLoadState('domcontentloaded');
+        expect(popup.url()).toBe(destination);
+        await popup.close();
         expect(await page.evaluate(() => Reflect.get(window, '__imageCLS'))).toBe(0);
       }
     }
@@ -78,32 +91,24 @@ for (const theme of ['light', 'dark'] as const) {
 
     await page.goto('/experience/');
     await loadLocalImages(page);
-    for (const entry of experiences.experiences) {
-      const figure = page.locator(`[data-experience="${entry.slug}"] [data-local-image]`);
-      await expect(figure).toHaveCount(employers.includes(entry.slug) ? 1 : 0);
-      if (employers.includes(entry.slug)) {
-        expect((await figure.boundingBox())!.width).toBeLessThanOrEqual(128);
-        await expect(figure.locator('img')).toHaveCSS('filter', theme === 'light'
-          ? 'grayscale(1) contrast(1.25) brightness(1.08)' : 'grayscale(1) contrast(1.15) brightness(0.82)');
-      }
-    }
+    await expect(page.locator('main img')).toHaveCount(0);
     expect(await page.evaluate(() => Reflect.get(window, '__imageCLS'))).toBe(0);
   });
 }
 
-test.describe('touch color control', () => {
+test.describe('touch project destination', () => {
   test.use({ hasTouch: true });
-  test('tap persists color without a script and a second tap restores grayscale', async ({ page }) => {
+  test('one tap follows the image destination without an intermediate color toggle', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/projects/pondr/');
-    const control = page.locator('[data-local-image] summary');
-    const img = control.locator('img');
-    await control.tap();
-    await expect(img).toHaveCSS('filter', 'grayscale(0) contrast(1.25) brightness(1.08)');
-    await control.tap();
-    await expect(img).toHaveCSS('filter', 'grayscale(1) contrast(1.25) brightness(1.08)');
-    await control.tap();
-    await page.reload();
-    await expect(img).toHaveCSS('filter', 'grayscale(1) contrast(1.25) brightness(1.08)');
+    const destination = projects.projects.find((project) => project.slug === 'pondr')!.demo_video!;
+    await page.context().route(destination, (route) => route.fulfill({ status: 200, body: '<title>Destination</title>' }));
+    await expect(page.locator('[data-local-image] details')).toHaveCount(0);
+    const opened = page.waitForEvent('popup');
+    await page.locator('[data-local-image] a').tap();
+    const popup = await opened;
+    await popup.waitForLoadState('domcontentloaded');
+    expect(popup.url()).toBe(destination);
+    await popup.close();
   });
 });

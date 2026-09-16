@@ -59,7 +59,6 @@ type Props = (CloudinarySource | LocalSource) & {
   readonly inlineAvif?: string;
   /** Local asset display width, independent of Cloudinary's presets. */
   readonly localSizes?: string;
-  readonly compact?: boolean;
 }
 
 const {
@@ -72,7 +71,6 @@ const {
   loading,
   inlineAvif,
   localSizes = '100vw',
-  compact = false,
 } = Astro.props;
 const publicId = Astro.props.publicId ?? src?.src ?? '';
 const width = src ? src.width : (Astro.props as CloudinarySource).width;
@@ -104,8 +102,8 @@ const fallbackWidth = Math.min(width, 1200);
 // The <img> fallback is the last resort: a browser that took neither <source>.
 const fallbackSrc = src ? undefined : imageUrl(publicId, { width: fallbackWidth });
 const loadingAttr = loading ?? (priority ? 'eager' : 'lazy');
-const widths = (compact ? [128, 256, 384] : [320, 640, 960, 1280, 1600]).filter((candidate) => candidate < width);
-widths.push(Math.min(width, compact ? 384 : 1600));
+const widths = [320, 640, 960, 1280, 1600, 1920].filter((candidate) => candidate < width);
+widths.push(Math.min(width, 1920));
 ---
 
 {src ? <Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp"

@@ -4,8 +4,23 @@ import { basename, extname, join } from 'node:path';
 import projects from '../content/projects.json';
 import experiences from '../content/experiences.json';
 import site from '../content/site.json';
+import { projectImageHref } from '../src/lib/project-image.ts';
 
 describe('local evidence assets', () => {
+  it.each([
+    ['https://live.example', 'https://demo.example', 'https://repo.example', 'https://live.example'],
+    [null, 'https://demo.example', 'https://repo.example', 'https://demo.example'],
+    [null, null, 'https://repo.example', 'https://repo.example'],
+    [null, null, null, undefined],
+  ] as const)('selects the image destination in priority order: %s / %s / %s', (live, demo, repo, expected) => {
+    expect(projectImageHref({ live_url: live, demo_video: demo, repo })).toBe(expected);
+  });
+
+  it('keeps experience text-only, including entries whose source image is retained', () => {
+    const html = readFileSync('dist/client/experience/index.html', 'utf8');
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain('data-local-image');
+  });
   for (const [kind, entries, count] of [
     ['projects', projects.projects, 14], ['experiences', experiences.experiences, 6],
   ] as const) {

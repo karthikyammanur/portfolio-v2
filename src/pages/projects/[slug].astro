@@ -11,6 +11,7 @@ import Rule from '../../components/primitives/Rule.astro';
 import SectionTitle from '../../components/primitives/SectionTitle.astro';
 import ImagePlate from '../../components/primitives/ImagePlate.astro';
 import { localImage } from '../../lib/local-images.ts';
+import { projectImageHref } from '../../lib/project-image.ts';
 import { site } from '../../lib/site.ts';
 import type { Project } from '../../../scripts/schema.ts';
 import projects from '../../../content/projects.json';
@@ -89,7 +90,7 @@ const resultValue = (value: string, tag: string) => tag.toLowerCase().startsWith
   {image && <Fragment>
     <Band>
       <ImagePlate src={image} alt={imageCaption!} caption={imageCaption} rule={false}
-        colorLabel={site.images.color_toggle.replace('{description}', imageCaption!)} />
+        href={projectImageHref(project)} />
     </Band>
     <Rule />
   </Fragment>}

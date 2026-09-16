@@ -133,7 +133,6 @@ export const SiteSchema = z.object({
     archive_link: prose(), archive_intro: prose(),
   }).strict(),
   images: z.object({
-    color_toggle: template(['description']),
     // Editorial descriptions only. File discovery never reads these records.
     projects: z.record(z.string().refine((slug) => projects.projects.some((entry) => entry.slug === slug)), prose()),
     experiences: z.record(z.string().refine((slug) => experiences.experiences.some((entry) => entry.slug === slug)), prose()),

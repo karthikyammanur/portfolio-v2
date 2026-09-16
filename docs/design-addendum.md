@@ -291,17 +291,17 @@ interface. The archive is not interface; it is the object the interface displays
 - On hover or focus of a single tile: that tile returns to full color over 120ms linear.
   No scale, no shadow, no lift. Only saturation.
 - In the lightbox: full color.
-- Project record and experience evidence images use the same grayscale rest state and
-  120ms linear return to color on hover or keyboard focus. A native disclosure keeps color
-  visible after a touch tap; another tap restores grayscale. Contrast and brightness retain
-  the active register's values. There is no scale, shadow, lift or border change.
+- Project record images use the same grayscale rest state and 120ms linear return to color
+  on hover or keyboard focus. Clicking or tapping follows the live site, demo video, or repo,
+  in that order of availability. With no destination the image is not a control. Contrast
+  and brightness retain the active register's values. There is no scale, shadow, lift or border change.
 - Editorial index plates remain grayscale, always. No project thumbnails on the indexes.
 
-Local project plates use section 9's existing measured geometry, between metadata and body,
-with a descriptive Meta caption. Band owns their section padding. Experience evidence is
-128px wide at most (`--space-10`), within the entry's metadata column, with height derived
-from the source ratio. This applies the archive interaction exception to evidence images;
-it introduces neither a primitive nor client JavaScript.
+Local project plates sit between metadata and body, with a descriptive Meta caption and
+section padding from Band. Following the image-size revision, they use ten of twelve desktop
+columns (2 to 12), and the full content width on tablets and phones. Height still follows the
+source ratio, without cropping. Editorial index plates retain section 9's six-column geometry.
+Experience is text-only. The revision introduces neither a primitive nor client JavaScript.
 
 Rationale: an archive whose contents are permanently desaturated is a worse archive. Color is the
 record. Restricting it to interaction keeps every static screenshot of the site compliant with the

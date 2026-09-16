@@ -98,7 +98,9 @@ for (const theme of ['light', 'dark'] as const) {
       const links = [record.repo, record.live_url, record.demo_video, record.devpost].filter(Boolean);
       expect(await page.locator('#record-links').count()).toBe(links.length > 0 ? 1 : 0);
       for (const href of links) {
-        await expect(page.locator(`a[href="${href}"]`)).toHaveAttribute('target', '_blank');
+        const matching = page.locator(`a[href="${href}"]`);
+        expect(await matching.count()).toBeGreaterThan(0);
+        for (const link of await matching.all()) await expect(link).toHaveAttribute('target', '_blank');
       }
       await expect(page.locator('[data-hero-title]')).toHaveCount(0);
       await expect(page.locator('[data-hover-aberration]')).toHaveCount(0);

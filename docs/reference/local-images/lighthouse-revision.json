@@ -1,0 +1,110 @@
+[
+  {
+    "url": "/experience/",
+    "fetchedAt": "2026-09-16T18:54:18.308Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1056.88,
+    "cls": 0,
+    "tbtMs": 0,
+    "firstViewBytes": 44630,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789584867741.json"
+  },
+  {
+    "url": "/experience/",
+    "fetchedAt": "2026-09-16T18:54:31.058Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1053.93,
+    "cls": 0,
+    "tbtMs": 0,
+    "firstViewBytes": 44630,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789584880269.json"
+  },
+  {
+    "url": "/experience/",
+    "fetchedAt": "2026-09-16T18:54:42.519Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1053.05,
+    "cls": 0,
+    "tbtMs": 0,
+    "firstViewBytes": 44630,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789584891578.json"
+  },
+  {
+    "url": "/projects/pondr/",
+    "fetchedAt": "2026-09-16T18:54:53.819Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1127.871,
+    "cls": 0,
+    "tbtMs": 0,
+    "firstViewBytes": 58467,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789584903202.json"
+  },
+  {
+    "url": "/projects/pondr/",
+    "fetchedAt": "2026-09-16T18:55:05.584Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1127.005,
+    "cls": 0,
+    "tbtMs": 0,
+    "firstViewBytes": 58467,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789584914925.json"
+  },
+  {
+    "url": "/projects/pondr/",
+    "fetchedAt": "2026-09-16T18:55:17.180Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1128.429,
+    "cls": 0,
+    "tbtMs": 0,
+    "firstViewBytes": 58467,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789584926480.json"
+  },
+  {
+    "url": "/projects/celestai/",
+    "fetchedAt": "2026-09-16T18:55:28.726Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1127.009,
+    "cls": 0,
+    "tbtMs": 0,
+    "firstViewBytes": 109487,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789584937902.json"
+  },
+  {
+    "url": "/projects/celestai/",
+    "fetchedAt": "2026-09-16T18:55:40.146Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1127.285,
+    "cls": 0,
+    "tbtMs": 0,
+    "firstViewBytes": 109487,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789584949244.json"
+  },
+  {
+    "url": "/projects/celestai/",
+    "fetchedAt": "2026-09-16T18:55:51.661Z",
+    "performance": 1,
+    "accessibility": 1,
+    "lcpMs": 1127.339,
+    "cls": 0,
+    "tbtMs": 0,
+    "firstViewBytes": 109487,
+    "failedImageRequests": 0,
+    "report": ".lighthouseci\\lhr-1789584960841.json"
+  }
+]

@@ -1,5 +1,40 @@
 # Local project and experience images
 
+## Image-size and destination revision
+
+The follow-up request supersedes the original experience rendering and project interaction
+described below. Experience is now text-only, with its source assets retained. Project images
+span ten desktop columns (about 1171px at a 1440px viewport, previously 698px), the full tablet
+content width (736px at 768px, previously 549px), and the available phone width (343px at 375px).
+They remain uncropped and grayscale at rest.
+
+Each project image is a native external link to the live site, otherwise the demo video,
+otherwise the repository. With none of those destinations, it stays unlinked. The previous
+tap-to-color disclosure has been removed, so one tap follows the link. No client JavaScript
+was added. `src/lib/project-image.ts` owns the destination order, with a test for every fallback.
+
+The previous push passed verification, but CI Lighthouse found Experience LCP at 1213.902ms,
+above the 1200ms gate. The revised text-only page passes the local production-build audit.
+All nine mobile Lighthouse runs pass every assertion, including successful image requests:
+
+| Page | Performance / accessibility, every run | CLS, every run | LCP range |
+| --- | --- | --- | --- |
+| Experience | 100 / 100 | 0.000 | 1053.050 to 1056.880ms |
+| Pondr | 100 / 100 | 0.000 | 1127.005 to 1128.429ms |
+| CelestAI | 100 / 100 | 0.000 | 1127.009 to 1127.339ms |
+
+[All nine revision measurements](reference/local-images/lighthouse-revision.json) retain the
+unrounded values. `pnpm verify` exits zero: 311 unit tests, 157 browser tests and 18 shell tests
+pass, with the same two existing browser skips. The focused image and experience suite also
+passes all 15 tests. Captures cover 375, 768 and 1440 in both registers; axe finds no violations,
+and all 102 project-record CLS measurements remain exactly zero. Every shipped script remains
+byte-for-byte identical to the pre-image baseline. No dependency was added by this revision.
+
+The screenshot files linked below now show this revision. The remaining prose and numerical
+measurements below document the original implementation.
+
+## Original implementation
+
 Implementation and browser evidence, September 16, 2026. Based on main at
 `09f36ea0bee502fdcaa2bdf3d2e1b09dbe1ee607`.
 

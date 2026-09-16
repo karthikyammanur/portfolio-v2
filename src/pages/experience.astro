@@ -27,8 +27,6 @@ import MetaGroup from '../components/primitives/MetaGroup.astro';
 import RowTitle from '../components/primitives/RowTitle.astro';
 import Rule from '../components/primitives/Rule.astro';
 import SectionTitle from '../components/primitives/SectionTitle.astro';
-import ImagePlate from '../components/primitives/ImagePlate.astro';
-import { localImage } from '../lib/local-images.ts';
 import { site } from '../lib/site.ts';
 import type { Experience } from '../../scripts/schema.ts';
 import experiences from '../../content/experiences.json';
@@ -41,11 +39,6 @@ const byRecency = (a: Experience, b: Experience) =>
   (b.start ?? '9999').localeCompare(a.start ?? '9999') || a.slug.localeCompare(b.slug);
 const roles = all.filter((entry) => entry.category === 'research' || entry.category === 'internship').sort(byRecency);
 const community = all.filter((entry) => entry.category === 'leadership' || entry.category === 'volunteer').sort(byRecency);
-for (const entry of all) {
-  if (localImage('experiences', entry.slug) && !site.images.experiences[entry.slug]) {
-    throw new Error(`Missing editorial image description for ${entry.slug}.`);
-  }
-}
 
 const labelPlacement = { base: [1, 4], md: [1, 3], wide: [1, 4] } as const;
 const bodyPlacement = { base: [1, -1], md: [3, 8], wide: [6, 12] } as const;
@@ -93,12 +86,7 @@ function metaLines(entry: Experience): string[] {
     </Container>
     {roles.map((entry) => (
       <div class="entry" data-experience={entry.slug}><Container>
-        <Container span={labelPlacement}>
-          <MetaGroup label={site.experience.dates} lines={metaLines(entry)} span={{ base: [1, -1] }} />
-          {localImage('experiences', entry.slug) && <ImagePlate src={localImage('experiences', entry.slug)!}
-            compact rule={false} alt={site.images.experiences[entry.slug]!}
-            colorLabel={site.images.color_toggle.replace('{description}', site.images.experiences[entry.slug]!)} />}
-        </Container>
+        <MetaGroup label={site.experience.dates} lines={metaLines(entry)} span={labelPlacement} />
         <Container span={bodyPlacement} class="gap-y-4!">
           <RowTitle as="h3" span={{ base: [1, -1] }}>{entry.role}</RowTitle>
           <Meta span={{ base: [1, -1] }}>{entry.org}</Meta>
@@ -122,12 +110,7 @@ function metaLines(entry: Experience): string[] {
     </Container>
     {community.map((entry) => (
       <div class="entry" data-experience={entry.slug}><Container>
-        <Container span={labelPlacement}>
-          <MetaGroup label={site.experience.dates} lines={metaLines(entry)} span={{ base: [1, -1] }} />
-          {localImage('experiences', entry.slug) && <ImagePlate src={localImage('experiences', entry.slug)!}
-            compact rule={false} alt={site.images.experiences[entry.slug]!}
-            colorLabel={site.images.color_toggle.replace('{description}', site.images.experiences[entry.slug]!)} />}
-        </Container>
+        <MetaGroup label={site.experience.dates} lines={metaLines(entry)} span={labelPlacement} />
         <Container span={bodyPlacement} class="gap-y-4!">
           <RowTitle as="h3" span={{ base: [1, -1] }}>{entry.role}</RowTitle>
           <Meta span={{ base: [1, -1] }}>{entry.org}</Meta>

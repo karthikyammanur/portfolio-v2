@@ -99,9 +99,11 @@ through `src/lib/image.ts`. Project screenshots and company images are versioned
 the code, through `astro:assets`; `src/lib/local-images.ts` discovers files by generated slug.
 No image path registry or vault image field. Missing files mean no image. Do not unify these
 lifecycles. Editorial captions and accessible descriptions live in `content/site.json`.
-The existing Image and ImagePlate components serve both sources. Local plates use native
-`details` for tap-to-color, with CSS hover/focus and no client JavaScript. Experience images
-are at most `--space-10` (128px) wide. Record plates sit between metadata and body inside Band.
+The existing Image and ImagePlate components serve both sources. Project plates use native
+external links, choosing live site, then demo video, then repository, or no link when all are
+absent. CSS supplies hover/focus color without client JavaScript. Project images span ten
+desktop columns and the full content width below desktop, between metadata and body inside
+Band. Experience is text-only; its source assets are retained but not rendered.
 Sharp is explicit because the prerendered image service cannot resolve Astro's transitive
 installation under pnpm on this platform. This was the image brief's approved exception.
 
