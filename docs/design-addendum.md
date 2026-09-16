@@ -468,32 +468,43 @@ on a 1440px viewport is **1080px tall** -- one photograph occupying more vertica
 hero, the statement, and three index rows combined. The plate stopped reading as a break in the
 index and became the page.
 
-Two intermediate versions were both wrong, and both are worth recording because each fixes what the
-other breaks:
+Three intermediate versions were wrong, and all three are recorded because each fix broke the one
+before it:
 
-- A fixed `min(520px, 60vh)` frame with `object-fit: cover` gave the right amount of page and
-  **cropped the photograph** -- on the birds frame it cut the water off entirely, which is most of
-  the subject.
-- Removing the crop showed the whole frame and gave back the 1080px wall.
+1. A fixed `min(520px, 60vh)` frame with `object-fit: cover` gave the right amount of page and
+   **cropped the photograph** -- on the birds frame it cut the water off entirely, which is most of
+   the subject.
+2. Removing the crop showed the whole frame and gave back the **1080px wall**.
+3. Capping the height fixed the wall, but the picture then ended wherever its own ratio put it --
+   715px at 1440, on no column line -- so it read as **misaligned** against the index rows above and
+   below it, even though every left edge matched.
 
-What ships does both. The figure carries the page measure and is itself a grid; the picture is
-sized by `width: auto` against a `max-height` ceiling, so it scales down to the cap and takes
-exactly the width its own ratio implies.
+**What ships: the plate is placed on the grid and the picture fills its columns.** Width is the only
+constraint; height follows from the intrinsic ratio. Nothing is cropped, nothing is letterboxed, and
+the right edge is a column line like everything else on the page.
 
-**`width: auto` rather than `object-fit: contain`.** Contain inside a full-width box produces the
-same visible picture but leaves the box's unused area either side of it, which renders as grey bars
-and reads as a border this design does not have. Sizing the element to its content leaves no unused
-area to show.
+The plate takes **six columns** from 768px up -- six of eight at tablet, six of twelve at desktop,
+so it gives back more of the page the wider the viewport gets -- and the full four below that, where
+a phone has nothing to spare. On a 4:3 frame at 1440 that is 698px wide and 524px tall, about a
+third of the viewport: a break in the index rather than a page of its own.
 
-The height ceiling is `320px` below 768px, `420px` to 1200px, and `520px` above -- **not** spacing
-tokens. `--space-*` expresses rhythm between elements, and no rung of that scale is a sensible
-picture height. It is the one numeric exception in the primitive layer besides Container's measure
-and breakpoints.
+The empty columns beside the plate are deliberate. Rejection checklist item 7 fails a page where
+"every section fills all 12 columns", and this is the same grid asymmetry the index rows already
+use. The caption sits on the same columns, so it aligns to the image's left edge as section 7
+requires.
 
-The plate occupies columns 1 to 9 at desktop and 1 to 7 at tablet, full width below that. The empty
-columns beside it are deliberate: rejection checklist item 7 fails a page where "every section fills
-all 12 columns", and this is the same grid asymmetry the index rows already use. The caption sits on
-the same columns, so it aligns to the image's left edge as section 7 requires.
+**No raw pixel heights.** An earlier version capped the height at 320/420/520px, which needed a
+documented exception to the spacing scale. Sizing by columns removes it: the only numbers left in
+this component are the grid arithmetic Container already owns.
+
+**`width: 100%` on the picture, not `object-fit`.** Contain inside a fixed box shows the same
+picture but leaves the box's unused area beside it, which renders as grey bars and reads as a border
+this design does not have. Sizing the element and letting the ratio supply the height leaves no
+unused area at all.
+
+`tests/e2e/home.spec.ts` asserts the picture's right edge against column arithmetic derived from the
+viewport, so a future change that puts it back on an arbitrary pixel fails the build rather than
+looking slightly wrong.
 
 The `--ink` rule above the plate still spans the full viewport. The rule is band structure; the
 photograph is content.

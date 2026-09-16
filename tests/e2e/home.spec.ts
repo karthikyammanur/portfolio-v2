@@ -75,9 +75,13 @@ for (const theme of ['light', 'dark'] as const) {
     const positions = await page.evaluate(() => {
       const rowElements = [...document.querySelectorAll('main .row')];
       const plate = document.querySelector('main figure')!;
+      const picture = document.querySelector('main figure img')!;
       return { before: rowElements[2]!.getBoundingClientRect().bottom <= plate.getBoundingClientRect().top,
         after: plate.getBoundingClientRect().bottom <= rowElements[3]!.getBoundingClientRect().top,
-        width: plate.getBoundingClientRect().width };
+        width: plate.getBoundingClientRect().width,
+        pictureLeft: Math.round(picture.getBoundingClientRect().left),
+        pictureRight: Math.round(picture.getBoundingClientRect().right),
+        plateLeft: Math.round(plate.getBoundingClientRect().left) };
     });
     /*
      * The plate sits inside the page measure now rather than bleeding edge to
@@ -85,7 +89,32 @@ for (const theme of ['light', 'dark'] as const) {
      * It still spans the grid, so it matches the Container measure exactly.
      */
     const measure = Math.min(page.viewportSize()!.width - 32, 1440);
-    expect(positions).toEqual({ before: true, after: true, width: measure });
+    expect(positions.before, 'plate breaks the index after row three').toBe(true);
+    expect(positions.after, 'plate breaks the index before row four').toBe(true);
+    expect(positions.width, 'figure spans the page measure').toBe(measure);
+
+    /*
+     * THE PICTURE'S RIGHT EDGE IS A COLUMN LINE.
+     *
+     * This is the assertion that was missing while the plate went through three
+     * wrong shapes. Capping the height made the picture end wherever its own
+     * 4:3 ratio put it -- 715px at 1440, on no column line -- which read as
+     * misaligned against the index rows even though every left edge matched.
+     *
+     * The plate occupies six columns from 768px up, and the full four below,
+     * so the expected right edge is computed from the same grid arithmetic the
+     * Container uses rather than hardcoded per width.
+     */
+    const width = page.viewportSize()!.width;
+    const columns = width >= 1200 ? 12 : width >= 768 ? 8 : 4;
+    const spanned = width >= 768 ? 6 : 4;
+    const gap = 12;
+    const columnWidth = (measure - gap * (columns - 1)) / columns;
+    const expectedRight = Math.round(
+      positions.plateLeft + columnWidth * spanned + gap * (spanned - 1),
+    );
+    expect(positions.pictureLeft, 'picture starts on the page measure').toBe(positions.plateLeft);
+    expect(positions.pictureRight, JSON.stringify(positions)).toBe(expectedRight);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.mouse.move(0, 0);
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('[data-text]')!, '::before').opacity)).toBe('0');

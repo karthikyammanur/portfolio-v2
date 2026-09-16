@@ -95,84 +95,50 @@ const {
     gap: var(--space-3);
   }
 
-  @media (width >= 768px) {
-    .plate { grid-template-columns: repeat(8, 1fr); }
-    .frame { grid-column: 1 / 7; }
-    .caption { grid-column: 1 / 7; }
-  }
-
-  @media (width >= 1200px) {
-    .plate { grid-template-columns: repeat(12, 1fr); }
-    .frame { grid-column: 1 / 9; }
-    .caption { grid-column: 1 / 9; }
-  }
-
   /*
-   * THE WHOLE PHOTOGRAPH IS VISIBLE, AND IT IS NOT FULL BLEED.
+   * THE WHOLE PHOTOGRAPH IS VISIBLE, IT IS NOT FULL BLEED, AND ITS RIGHT EDGE
+   * LANDS ON A COLUMN LINE.
    *
-   * Two earlier versions were both wrong. A fixed min(520px, 60vh) height with
-   * object-fit: cover showed the right amount of page but cropped the frame,
-   * cutting the water off a 4:3 photograph on desktop. Removing the crop fixed
-   * that and introduced the opposite problem: edge to edge at 4:3 is 1080px
-   * tall on a 1440px viewport, so one photograph became a wall.
+   * Three earlier versions were each wrong in a different way, and all three
+   * are worth recording because every fix broke the previous one:
    *
-   * The plate now sits inside the page measure rather than bleeding, and caps
-   * its own height. object-fit: contain means the cap never crops -- the image
-   * scales down inside the box and keeps its whole frame, which is the point.
+   *   1. A fixed min(520px, 60vh) frame with object-fit: cover gave the right
+   *      amount of page but CROPPED the frame -- on the birds photograph it cut
+   *      the water off entirely, which is most of the subject.
+   *   2. Removing the crop showed the whole frame and made it a WALL: 4:3 edge
+   *      to edge is 1080px tall on a 1440px viewport.
+   *   3. Capping the height fixed the wall, but the picture then ended wherever
+   *      its own ratio put it -- 715px at 1440, on no column line -- so it read
+   *      as MISALIGNED against the index rows above and below it.
    *
-   * The inset is the Container measure, so the plate lines up with the index
-   * rows above and below it instead of running past them. That is a deliberate
-   * departure from design-system.md section 7's full-bleed plate; see
-   * docs/design-addendum.md.
+   * The plate is placed on the grid and the picture fills its columns. Width is
+   * the only constraint; height follows from the image's own ratio, so nothing
+   * is cropped, nothing is letterboxed, and the right edge is a column line.
+   *
+   * Six of twelve columns at desktop is 698px wide and 524px tall on a 4:3
+   * frame -- about a third of the viewport height, which is a break in the
+   * index rather than a page of its own.
    */
   .frame {
-    /*
-     * Not a spacing token: --plate-height is an image height ceiling, not a
-     * gap, padding, or margin. --space-* expresses rhythm between elements and
-     * none of its rungs is a sensible picture height.
-     */
-    --plate-height: 320px;
-
     grid-column: 1 / -1;
     position: relative;
     overflow: hidden;
-    /* The frame hugs the picture rather than the measure, so it has no area
-     * beyond the photograph and the grain overlay covers the image exactly. */
-    display: flex;
-    justify-content: flex-start;
   }
 
   .frame :global(picture),
   .frame :global(.image) {
     display: block;
     /*
-     * Capped, not cropped, and no letterboxing.
-     *
-     * width: auto with a max-height is what does it: the image shrinks to the
-     * height ceiling and takes exactly the width that ratio implies, so the box
-     * is the picture and there is no leftover area to fill. object-fit: contain
-     * inside a 100%-wide box produced the same visible size but left grey bars
-     * either side, which reads as a border the design does not have.
-     *
-     * max-width keeps it inside the measure if a very wide image would
-     * otherwise overflow before hitting the height cap.
+     * The picture fills the placed columns. No max-height, no object-fit: the
+     * element is sized by width and the intrinsic ratio supplies the height, so
+     * there is no fixed box for the image to be cropped into or letterboxed
+     * inside. This is also why no raw pixel height is needed anywhere here.
      */
-    width: auto;
-    max-width: 100%;
+    width: 100%;
     height: auto;
-    max-height: var(--plate-height);
     /* The register's filter. Desaturation is CSS, never baked into the
      * Cloudinary URL, so one asset serves the grid and the lightbox. */
     filter: var(--image-filter);
-  }
-
-
-  @media (width >= 768px) {
-    .frame { --plate-height: 420px; }
-  }
-
-  @media (width >= 1200px) {
-    .frame { --plate-height: 520px; }
   }
 
   /*
@@ -198,6 +164,27 @@ const {
   .caption {
     grid-column: 1 / -1;
     padding-block: var(--space-3) var(--space-7);
+  }
+
+  /*
+   * The placements come LAST. They were once split above the .frame base rule,
+   * where .frame's own `grid-column: 1 / -1` -- identical specificity, later in
+   * the file -- silently won and the plate spanned the full measure.
+   *
+   * Full width on a phone, where four columns leave nothing to give away. Six
+   * columns above that -- six of eight at tablet, six of twelve at desktop, so
+   * the plate gives back more of the page the wider the viewport gets. The
+   * empty columns beside it are deliberate: rejection checklist item 7 fails a
+   * page where every section fills all twelve.
+   */
+  @media (width >= 768px) {
+    .plate { grid-template-columns: repeat(8, 1fr); }
+    .frame { grid-column: 1 / 7; }
+    .caption { grid-column: 1 / 7; }
+  }
+
+  @media (width >= 1200px) {
+    .plate { grid-template-columns: repeat(12, 1fr); }
   }
 
   /*
