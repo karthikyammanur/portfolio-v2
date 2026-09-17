@@ -123,7 +123,7 @@ const proseBands = [
       <Container span={content}>
         <Body span={full}>{beyond.travel}</Body>
         <Body span={full}>{site.beyond.archive_intro}</Body>
-        <div class="archive-link"><Control href="/archive" glyph="arrow">{site.beyond.archive_link}</Control></div>
+        <div class="archive-link"><Control href="/archive" glyph="arrow" bordered>{site.beyond.archive_link}</Control></div>
       </Container>
     </Container>
   </Band>
@@ -139,6 +139,21 @@ const proseBands = [
 <style>
   .album, .favorite, .archive-link {
     grid-column: 1 / -1;
+  }
+
+  /*
+   * This is the band's call to action, and the only route to the archive from
+   * here, so it carries the bordered treatment the contact submit and lightbox
+   * controls use. The label steps up from the 10px meta size to body, which is
+   * the largest this control gets before it stops reading as an editorial
+   * control. Padding is tokens, per the section 11 geometry.
+   */
+  .archive-link :global(.control) {
+    font-size: var(--text-body);
+  }
+
+  .archive-link :global(.label) {
+    padding: var(--space-3) var(--space-5);
   }
 
   /*
