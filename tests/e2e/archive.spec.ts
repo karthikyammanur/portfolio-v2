@@ -56,6 +56,28 @@ async function traverseAndDecode(page: Page, expected: number) {
 }
 
 for (const theme of ['light', 'dark'] as const) {
+  test(`Cozumel Cruise ${theme}: archive link, photos, axe and CLS`, async ({ page }, info) => {
+    test.setTimeout(180_000);
+    const cozumel = locations.find(({ slug }) => slug === 'cozumel-cruise');
+    expect(cozumel?.count).toBe(17);
+    await setRegister(page, theme);
+    await page.goto('/archive');
+    await page.locator('[data-archive-grid] a[href="/archive/cozumel-cruise"]').click();
+    await expect(page).toHaveURL(/\/archive\/cozumel-cruise\/?$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Cozumel Cruise' })).toBeVisible();
+    await expectIntrinsicImages(page, cozumel!.count);
+    await traverseAndDecode(page, cozumel!.count);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.evaluate(() => Reflect.get(window, '__layoutShift'))).toBe(0);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.mouse.move(0, 0);
+    mkdirSync(shots, { recursive: true });
+    await page.locator('main').screenshot({
+      path: join(shots, `cozumel-cruise-${info.project.name}-${theme === 'light' ? 'paper' : 'plate'}.png`),
+    });
+  });
+
   test(`archive ${theme}: index and Dallas composition, colour states, axe, screenshot`, async ({ page }, info) => {
     await setRegister(page, theme);
     await page.goto('/archive');
@@ -212,7 +234,7 @@ test('production archive index and Dallas remain CLS 0.000 after every lazy imag
   const dallasShift = await page.evaluate(() => Reflect.get(window, '__layoutShift'));
   expect({ archive: archiveShift, dallas: dallasShift }).toEqual({ archive: 0, dallas: 0 });
   await info.attach('production-cls.json', {
-    body: JSON.stringify({ archive: { images: 8, cls: archiveShift }, dallas: { images: 57, cls: dallasShift } }),
+    body: JSON.stringify({ archive: { images: locations.length, cls: archiveShift }, dallas: { images: dallas.images.length, cls: dallasShift } }),
     contentType: 'application/json',
   });
 });

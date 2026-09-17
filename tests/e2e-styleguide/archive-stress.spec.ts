@@ -19,7 +19,7 @@ async function traverseAndDecode(page: Page) {
   });
 }
 
-test('the 184-image stress fixture decodes completely at CLS 0.000', async ({ page }, info) => {
+test('the complete archive stress fixture decodes at CLS 0.000', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'The mobile fixture is the longest and most shift-sensitive layout.');
   await page.addInitScript(() => {
     Reflect.set(window, '__layoutShift', 0);
@@ -34,7 +34,7 @@ test('the 184-image stress fixture decodes completely at CLS 0.000', async ({ pa
   });
   await page.goto('/archive-stress');
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator('[data-archive-stress] [data-archive-tile]')).toHaveCount(184);
+  await expect(page.locator('[data-archive-stress] [data-archive-tile]')).toHaveCount(gallery.images.length);
   await traverseAndDecode(page);
   const cls = await page.evaluate(() => Reflect.get(window, '__layoutShift'));
   expect(cls).toBe(0);

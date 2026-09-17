@@ -56,10 +56,13 @@ const links = [
 
 <style>
   .footer-shell { display: contents; }
+  /* The final direct metadata group is the colophon. Keep it a grid item. */
+  .footer-shell > :global([data-container]) > :global(dl:last-of-type) { text-align: right; }
 
   /*
    * Contact and links take the FULL grid width as one wrapping row, and the two
-   * reference groups share the row beneath it. Previously all three were
+   * reference groups share the row beneath it, with only the colophon right-aligned.
+   * Previously all three were
    * side-by-side columns of a third each, which is what forced six link entries
    * into a narrow stack and set the footer's height from its shortest content.
    */

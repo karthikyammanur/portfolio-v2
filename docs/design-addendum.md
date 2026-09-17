@@ -452,8 +452,10 @@ the width while the remaining two thirds sat empty, setting the band's height fr
 content -- **554px at 1440**.
 
 Contact and links now take the **full grid width as one wrapping row**, with the stack inventory and
-technical colophon sharing the row beneath. **336px at 1440**, a 39 percent reduction. The Georgia
-italic closing line is unchanged and stays where it was.
+technical colophon sharing the row below it from 768px up. Stack Inventory stays on the left;
+only Technical Colophon aligns its heading and text to the right edge of the grid. Below 768px
+the groups stack, with the colophon still right-aligned. Contact links and the Georgia italic
+closing line retain their existing alignment. Spacing still comes from the grid tokens and `Band`.
 
 ### Band rhythm
 

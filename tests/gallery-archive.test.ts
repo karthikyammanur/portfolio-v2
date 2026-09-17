@@ -13,6 +13,7 @@ const expectedCounts = new Map([
   ['houston', 42],
   ['vegas', 34],
   ['boston', 24],
+  ['cozumel-cruise', 17],
   ['san-antonio', 11],
   ['austin', 6],
   ['san-diego', 6],
@@ -22,13 +23,13 @@ const expectedCounts = new Map([
 describe('archive grouping', () => {
   const locations = groupGallery(gallery.images);
 
-  it('places all 184 records exactly once across the eight expected locations', () => {
-    expect(locations).toHaveLength(8);
+  it('places all 201 records exactly once across the nine expected locations', () => {
+    expect(locations).toHaveLength(9);
     expect(locations.map(({ slug }) => slug)).toEqual([...expectedCounts.keys()]);
     expect(locations.map(({ slug, images }) => [slug, images.length])).toEqual([...expectedCounts]);
     const ids = locations.flatMap(({ images }) => images.map(({ public_id }) => public_id));
-    expect(ids).toHaveLength(184);
-    expect(new Set(ids)).toHaveLength(184);
+    expect(ids).toHaveLength(201);
+    expect(new Set(ids)).toHaveLength(201);
     expect(new Set(ids)).toEqual(new Set(gallery.images.map(({ public_id }) => public_id)));
   });
 

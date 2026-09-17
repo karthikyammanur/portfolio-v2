@@ -5,6 +5,8 @@
  * hour on this plan) and this script spends one call per image to read EXIF.
  * The archive changes a few times a year. Run it when it does, commit the JSON,
  * and let every build read the committed file.
+ * For one folder: pnpm export:cloudinary --location=cozumel-cruise.
+ * A scoped refresh retains the other locations without rereading their EXIF.
  *
  * That is why this is NOT wired into prebuild, unlike scripts/extract-vault.ts.
  *
@@ -30,6 +32,7 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { slugify } from './schema.ts';
 
 const ROOT = resolve(process.cwd());
 const OUT = join(ROOT, 'content', 'gallery.json');
@@ -37,6 +40,11 @@ const ENV_FILE = join(ROOT, '.env.local');
 
 /** The archive lives under this Cloudinary folder. Everything else is ignored. */
 const ARCHIVE_FOLDER = 'gallery';
+/** Optional scoped refresh; preserves other locations' existing export records. */
+const LOCATION = process.argv.find((arg) => arg.startsWith('--location='))?.slice('--location='.length);
+if (LOCATION !== undefined && (!LOCATION || slugify(LOCATION) !== LOCATION)) {
+  throw new Error('--location must be a nonempty location slug.');
+}
 
 /**
  * Cloudinary seeds every new account with these demo assets. They sit at the
@@ -151,20 +159,19 @@ async function listAll(): Promise<CloudinaryResource[]> {
  * falling back to a `location:` tag if one is ever added. Today no asset carries
  * tags, but the fallback costs nothing and the brief allows either source.
  *
- * The folder segment is used verbatim: it is already the lowercase, hyphenated
- * form a URL wants, and inventing a display name here would put a second naming
- * authority in the codebase. The gallery page can title-case for display.
+ * Normalize folder names for routes, including names containing spaces such as
+ * "cozumel cruise". The gallery page title-cases the resulting slug for display.
  */
 function locationOf(resource: CloudinaryResource): string | null {
   const folder = resource.asset_folder ?? '';
   if (folder.startsWith(`${ARCHIVE_FOLDER}/`)) {
     const segment = folder.slice(ARCHIVE_FOLDER.length + 1).split('/')[0] ?? '';
-    if (segment !== '') return segment;
+    if (segment !== '') return slugify(segment) || null;
   }
   for (const tag of resource.tags ?? []) {
     if (tag.startsWith('location:')) {
       const value = tag.slice('location:'.length).trim();
-      if (value !== '') return value;
+      if (value !== '') return slugify(value) || null;
     }
   }
   return null;
@@ -245,17 +252,18 @@ console.log(`  ${resources.length} image(s) in the account`);
 
 const archive = resources.filter((resource) => {
   const folder = resource.asset_folder ?? '';
-  return folder === ARCHIVE_FOLDER || folder.startsWith(`${ARCHIVE_FOLDER}/`);
+  return (folder === ARCHIVE_FOLDER || folder.startsWith(`${ARCHIVE_FOLDER}/`))
+    && (LOCATION === undefined || locationOf(resource) === LOCATION);
 });
 
 const skipped = resources.length - archive.length;
 if (skipped > 0) {
   const demo = resources.filter((r) => DEMO_ASSETS.includes(r.public_id)).length;
-  console.log(`  ${skipped} outside ${ARCHIVE_FOLDER}/ (${demo} Cloudinary demo asset(s)), skipped`);
+  console.log(`  ${skipped} outside selected archive scope (${demo} Cloudinary demo asset(s)), skipped`);
 }
 
 if (archive.length === 0) {
-  console.error(`export:cloudinary: no images found under ${ARCHIVE_FOLDER}/.`);
+  console.error(`export:cloudinary: no images found under ${ARCHIVE_FOLDER}/${LOCATION ?? ''}.`);
   process.exit(1);
 }
 
@@ -329,7 +337,19 @@ for (const image of images) byLocation.set(image.location, (byLocation.get(image
 
 const totalBytes = archive.reduce((sum, resource) => sum + (resource.bytes ?? 0), 0);
 
-writeFileSync(OUT, `${JSON.stringify({ images }, null, 2)}\n`, 'utf8');
+const retained = LOCATION !== undefined && existsSync(OUT)
+  ? (JSON.parse(readFileSync(OUT, 'utf8')) as { images: GalleryImage[] }).images
+    .filter((image) => image.location !== LOCATION)
+  : [];
+const output = [...retained, ...images].sort((a, b) => {
+  const keyA = `${a.location}/${a.public_id}`;
+  const keyB = `${b.location}/${b.public_id}`;
+  return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
+});
+if (new Set(output.map((image) => image.public_id)).size !== output.length) {
+  throw new Error('Duplicate image across locations; run a full export to reconcile moved assets.');
+}
+writeFileSync(OUT, `${JSON.stringify({ images: output }, null, 2)}\n`, 'utf8');
 
 console.log('---------------------------------------------');
 for (const [location, count] of [...byLocation].sort((a, b) => b[1] - a[1])) {
@@ -341,4 +361,5 @@ console.log(`  locations:    ${byLocation.size}`);
 console.log(`  captured_at:  ${withExif} from EXIF, ${images.length - withExif} null`);
 console.log(`  archive size: ${(totalBytes / 1048576).toFixed(2)} MB`);
 console.log(`  wrote content/gallery.json`);
+if (LOCATION !== undefined) console.log(`  retained ${retained.length} images; total ${output.length}`);
 console.log('');

@@ -106,6 +106,12 @@ for (const theme of ['light', 'dark'] as const) {
           return [style.paddingTop, style.paddingBottom];
         }),
         footerStarts: footerGroups.map((element) => getComputedStyle(element).gridColumnStart),
+        footerRects: footerGroups.map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+        }),
+        colophonTextAlignment: [...footerGroups[2]!.children]
+          .map((element) => getComputedStyle(element).textAlign),
         linksSpan: (() => {
           const style = getComputedStyle(document.querySelector('footer .links')!);
           return [style.gridColumnStart, style.gridColumnEnd];
@@ -161,13 +167,18 @@ for (const theme of ['light', 'dark'] as const) {
     expect(geometry.ruleTop - geometry.headerBottom).toBe(0);
     /*
      * Contact and links span the full width as one row; the two reference
-     * groups share the row beneath it.
+     * groups share the row beneath it, with only the colophon right-aligned.
      *
      * The links dl is not itself a grid item -- the .links wrapper is, and
      * carries the placement -- so its own grid-column-start is auto. The two
      * reference groups are placed directly, as before.
      */
     expect(geometry.footerStarts).toEqual(width >= 1200 ? ['auto', '1', '6'] : width >= 768 ? ['auto', '1', '5'] : ['auto', '1', '1']);
+    expect(geometry.footerRects[2]!.right).toBe(geometry.footerRects[0]!.right);
+    expect(geometry.footerRects[2]!.right - geometry.footerRects[2]!.left).toBeGreaterThan(geometry.gridWidth * 0.45);
+    expect(geometry.footerRects[1]!.left).toBe(geometry.footerRects[0]!.left);
+    expect(geometry.colophonTextAlignment.length).toBeGreaterThan(0);
+    expect(geometry.colophonTextAlignment.every((alignment) => alignment === 'right')).toBe(true);
     expect(geometry.linksSpan).toEqual(['1', '-1']);
     /*
      * Reads ACROSS, not down. Seven entries on one line at 1440; at 768 the row
