@@ -30,3 +30,7 @@ Thumbs.db
 #
 # Regenerate locally with `pnpm sync:vault` (needs VAULT_PATH) then `pnpm extract`.
 content/vault/
+
+# Staging area for source artwork. The copies that ship live in
+# src/assets/{albums,posters}/ and are versioned with the code.
+images/

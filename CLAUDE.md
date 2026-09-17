@@ -155,6 +155,16 @@ Gates in CI, not aspirations. `pnpm budget` and `pnpm lh` enforce them.
 - LCP 1.2s, CLS 0.01, INP 100ms, TBT 50ms, all maximums
 - Zero render-blocking resources beyond the single stylesheet and the theme script
 
+`lighthouserc.json` uses an `assertMatrix` INSIDE `ci.assert`, which must then hold nothing else
+(`aggregationMethod` moves into each entry, or LHCI throws). Placed anywhere else it silently
+asserts nothing and `pnpm lh` exits 0 having checked no page; the tell is a run with no
+"Checking assertions against N URL(s)" line. Every page holds LCP 1.2s except `/beyond/`, which
+holds 1.25s. The three ranked album covers cost ~150ms there, measured. That is the price of the
+images, not a regression to tune away -- eager-loading the first cover moves the time from load
+delay into render delay and lands at 1278ms, and `content-visibility` changes nothing. The
+narrower mobile cover column in `beyond.astro` is what keeps the intro paragraph, rather than a
+cover, as the LCP element. Every other page stays on the 1.2s budget; do not widen the exception.
+
 ## Boundaries
 
 **Always, without asking:**

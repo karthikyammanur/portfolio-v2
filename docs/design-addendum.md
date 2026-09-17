@@ -13,6 +13,15 @@ and hackathon row dividers, table borders, form fields and focus outlines stay v
 The existing theme script and rule interface are unchanged. The styleguide demonstrates the
 same invisible section rules and visible within-section separators as the published pages.
 
+**Ranked album artwork:** Beyond keeps its labels in columns 1 to 3 and album rows in its
+existing content columns (6 to 11 on desktop). Each row divides its available width after the
+gap between the cover and the rank/title/artist group: 40:60 from 768px up, and 33:67 below it,
+where a 40% cover would outweigh the intro paragraph and take the LCP measurement with it.
+The gap is `--space-4` below 768px and `--space-5` above; text is vertically centered. Covers keep their original
+colors in both registers, with no filter, crop, frame, background, link or hover effect.
+The existing Image component emits local AVIF/WebP variants with intrinsic dimensions.
+Files match the slugified album title, never its rank. `Band` still owns all section padding.
+
 Four things the original does not cover, all of them required by the build:
 
 1. Dark mode (the original defines one register only)

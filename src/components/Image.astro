@@ -59,6 +59,13 @@ type Props = (CloudinarySource | LocalSource) & {
   readonly inlineAvif?: string;
   /** Local asset display width, independent of Cloudinary's presets. */
   readonly localSizes?: string;
+  /**
+   * Candidate widths for a local asset whose rendered slot is far smaller than
+   * the default ladder's first rung. Without it a 1280px source offers 320w at
+   * the narrowest, and a slot that paints ~130px downloads several times the
+   * pixels it can use.
+   */
+  readonly localWidths?: readonly number[];
 }
 
 const {
@@ -71,6 +78,7 @@ const {
   loading,
   inlineAvif,
   localSizes = '100vw',
+  localWidths,
 } = Astro.props;
 const publicId = Astro.props.publicId ?? src?.src ?? '';
 const width = src ? src.width : (Astro.props as CloudinarySource).width;
@@ -102,8 +110,13 @@ const fallbackWidth = Math.min(width, 1200);
 // The <img> fallback is the last resort: a browser that took neither <source>.
 const fallbackSrc = src ? undefined : imageUrl(publicId, { width: fallbackWidth });
 const loadingAttr = loading ?? (priority ? 'eager' : 'lazy');
-const widths = [320, 640, 960, 1280, 1600, 1920].filter((candidate) => candidate < width);
-widths.push(Math.min(width, 1920));
+const widths = (localWidths ?? [320, 640, 960, 1280, 1600, 1920])
+  .filter((candidate) => candidate < width);
+// An explicit ladder is a ceiling, not a floor: appending the intrinsic width
+// would put a 1280w candidate back on a slot that never paints above 276px.
+// Without one, the intrinsic width is the last rung so a small source is never
+// upscaled and a large one keeps a full-resolution candidate.
+widths.push(localWidths === undefined ? Math.min(width, 1920) : Math.min(width, Math.max(...localWidths)));
 ---
 
 {src ? <Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp"

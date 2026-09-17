@@ -72,11 +72,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm exec astro dev --port 4324',
-    // Astro 7 automatically detaches when it detects a coding agent. This is
-    // its child-process flag: keep this test-owned process in the foreground
-    // so Playwright can wait for readiness and terminate it after the suite.
-    env: { ASTRO_DEV_BACKGROUND: '1' },
+    // The programmatic API avoids the CLI's checkout-wide lock, so the test
+    // server can coexist with the author's dev server on port 4321.
+    command: 'pnpm exec node scripts/styleguide-dev.ts',
     url: 'http://localhost:4324',
     reuseExistingServer: false,
     // A cold Astro dev start plus the first compile of the largest page in the

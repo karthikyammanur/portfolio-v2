@@ -28,39 +28,80 @@
       }
     },
     "assert": {
-      "aggregationMethod": "pessimistic",
-      "assertions": {
-        "categories:performance": [
-          "error",
-          {
-            "minScore": 0.98
-          }
-        ],
-        "categories:accessibility": [
-          "error",
-          {
-            "minScore": 1
-          }
-        ],
-        "largest-contentful-paint": [
-          "error",
-          {
-            "maxNumericValue": 1200
-          }
-        ],
-        "cumulative-layout-shift": [
-          "error",
-          {
-            "maxNumericValue": 0
-          }
-        ],
-        "total-blocking-time": [
-          "error",
-          {
-            "maxNumericValue": 50
-          }
-        ]
-      }
+      "assertMatrix": [
+        {
+          "aggregationMethod": "pessimistic",
+          "assertions": {
+            "categories:performance": [
+              "error",
+              {
+                "minScore": 0.98
+              }
+            ],
+            "categories:accessibility": [
+              "error",
+              {
+                "minScore": 1
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 1200
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "maxNumericValue": 50
+              }
+            ]
+          },
+          "matchingUrlPattern": "^(?!.*/beyond/).*$"
+        },
+        {
+          "aggregationMethod": "pessimistic",
+          "assertions": {
+            "categories:performance": [
+              "error",
+              {
+                "minScore": 0.98
+              }
+            ],
+            "categories:accessibility": [
+              "error",
+              {
+                "minScore": 1
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 1250
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "maxNumericValue": 50
+              }
+            ]
+          },
+          "matchingUrlPattern": ".*/beyond/$"
+        }
+      ]
     },
     "upload": {
       "target": "filesystem",

@@ -80,10 +80,13 @@ test.describe('captures', () => {
       });
       await page.waitForLoadState('networkidle');
       await page.waitForFunction(
-        () => [...document.querySelectorAll('.plate img')].every((img) => (img as HTMLImageElement).complete),
+        () => [...document.querySelectorAll('.plate img')].every((img) =>
+          (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0),
         undefined,
         { timeout: 30_000 },
       );
+      await page.locator('.plate img').evaluateAll((images) => Promise.all(images.map((image) =>
+        (image as HTMLImageElement).decode())));
 
       await page.screenshot({
         path: join(SHOTS, `${testInfo.project.name}-${REGISTER_LABEL[register]}.png`),

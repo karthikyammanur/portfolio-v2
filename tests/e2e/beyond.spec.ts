@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import beyond from '../../content/beyond.json' with { type: 'json' };
 import site from '../../content/site.json' with { type: 'json' };
 import { expectJsonCopy } from './content-copy.ts';
+import { slugify } from '../../scripts/schema.ts';
 
 for (const theme of ['light', 'dark'] as const) {
   test(`/beyond ${theme}: content, archive, colophon, scripts, CLS, axe and screenshot`, async ({ page }, info) => {
@@ -23,6 +24,40 @@ for (const theme of ['light', 'dark'] as const) {
     }, theme);
     expect((await page.goto('/beyond'))?.status()).toBe(200);
     await page.evaluate(() => document.fonts.ready);
+    const albums = page.locator('li.album');
+    await expect(albums).toHaveCount(3);
+    for (const [index, album] of beyond.music.albums.entries()) {
+      const row = albums.nth(index);
+      await expect(row).toHaveAttribute('data-album', slugify(album.title));
+      const cover = row.locator('img');
+      await cover.scrollIntoViewIfNeeded();
+      await cover.evaluate((image: HTMLImageElement) => image.decode());
+      await expect(cover).toHaveAttribute('alt', '');
+      await expect(cover).toHaveAttribute('loading', 'lazy');
+      // No candidate may exceed twice the widest slot this cover ever paints.
+      const srcset = (await cover.getAttribute('srcset')) ?? '';
+      const candidates = [...srcset.matchAll(/\s(\d+)w/g)].map((match) => Number(match[1]));
+      expect(candidates.length).toBeGreaterThan(0);
+      expect(Math.max(...candidates)).toBeLessThanOrEqual(552);
+      await expect(cover).toHaveCSS('filter', 'none');
+      await expect(row.locator('a, button, dialog')).toHaveCount(0);
+      const dimensions = await cover.evaluate((image: HTMLImageElement) => ({
+        width: image.getBoundingClientRect().width, height: image.getBoundingClientRect().height,
+        originalWidth: image.naturalWidth, originalHeight: image.naturalHeight, src: image.currentSrc,
+      }));
+      expect(dimensions.src).toContain(slugify(album.title));
+      expect(dimensions.src).toMatch(/\.avif$/);
+      expect(dimensions.originalWidth).toBeGreaterThan(0);
+      expect(dimensions.originalWidth).toBe(dimensions.originalHeight);
+      expect(dimensions.width).toBeCloseTo(dimensions.height, 1);
+      // Mobile gives the cover a narrower column than tablet and desktop, so the
+      // intro paragraph stays the LCP element. See the note in beyond.astro.
+      const wide = page.viewportSize()!.width >= 768;
+      const gap = wide ? 24 : 16;
+      const share = wide ? 2 / 5 : 1 / 3;
+      expect(dimensions.width).toBeCloseTo(((await row.boundingBox())!.width - gap) * share, 1);
+    }
+    await page.evaluate(() => scrollTo(0, 0));
     await expect(page.locator('h1')).toHaveText(site.beyond.title);
     await expect(page.locator('header [aria-current="page"]')).toHaveAttribute('href', '/beyond');
     await expect(page.locator('header')).toContainText(site.shell.navigation.beyond);

@@ -52,25 +52,27 @@ export function extractBeyond(body: string) {
     music: {
       albums: table(section(music, 'Ranked albums', 3), ['Rank', 'Album', 'Artist'])
         .map(([rank, title, artist]) => ({ rank: Number(rank), title, artist })),
-      favorites: bullets(favoriteSection).map((text) => text.replace('his most-loved', 'my most-loved')),
+      favorites: bullets(favoriteSection).map((text) => text.replace(/\s*\(one of (?:his|my) most-loved albums\)/i, '')),
       lean: select(paragraphs(favoriteSection), 'Leans toward ').replace(/^Leans/, 'I lean'),
       live: bullets(section(music, 'Playing and live', 3)).map((text) => text
-        .replace(/^Used to/, 'I used to').replace(/^Loves concerts\. Seen so far:/, "I love concerts. So far, I've seen:")),
+        .replace(/^Used to play guitar(?:, not much anymore)?\.?$/, 'I used to play guitar.')
+        .replace(/^Loves concerts\. Seen so far:/, "I love concerts. So far, I've seen:")),
     },
     film: [
       select(film, 'All-time #1:').replace('All-time #1:', 'My favorite film is'),
       select(film, 'Also loves:').replace('Also loves:', 'I also love:'),
-      select(film, 'Does not watch').replace('Does not watch', "I don't watch"),
+      select(film, 'Does not watch').replace(/^Does not watch[^.]*\.\s*/, ''),
     ],
     reading: [
       select(reading, 'All-time favorite:').replace('All-time favorite:', 'My favorite book is')
         .replace('Describes it as the most inspirational book he has read; his', "It's the most inspirational book I've read; my"),
-      select(reading, 'Also read:').replace('Also read:', "I've also read:"),
+      select(reading, 'Also read:').replace(/^Also read:\s*/, ''),
     ],
     games: ['Chess', 'Table tennis', '8-ball pool'].map((name) => {
       const matches = sports.filter((row) => row[0] === name);
       if (matches.length !== 1) throw new Error(`Beyond: expected one activity ${name}`);
-      return { name, detail: matches[0]![1]!.replace(/^Plays regularly$/, 'I play regularly.') };
+      return { name, detail: matches[0]![1]!.replace(/^Plays regularly$/, 'I play regularly.')
+        .replace(/\s*Did not place or rank\./i, '').replace(/\s*Not currently playing\./i, '') };
     }),
     travel: select(paragraphs(section(body, 'Travel').split(/\n\s*\n/)[0]!), 'Standout trips so far:')
       .replace('Wants to visit', 'I want to visit'),

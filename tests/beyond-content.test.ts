@@ -76,11 +76,22 @@ it('fails closed when a table, required row, or selected paragraph changes shape
   ]) expect(() => extractBeyond(hub.replace(before!, after!))).toThrow();
 });
 
+it('removes personal asides while preserving favorites, reading and sporting achievements', () => {
+  const result = extractBeyond(hub.replace('Another artist\n', 'Another artist (one of his most-loved albums)\n')
+    .replace('Used to play guitar\n', 'Used to play guitar, not much anymore\n')
+    .replace('Played competitively', 'Competitive. Reached Under-18 Nationals level. Did not place or rank. Not currently playing.'));
+  expect(result.music.favorites).toEqual(['Another album: Another artist']);
+  expect(result.music.live[0]).toBe('I used to play guitar.');
+  expect(result.reading[1]).toBe('Another book.');
+  expect(result.film[2]).toBe('Recent standout: A show.');
+  expect(result.games[1]?.detail).toBe('Competitive. Reached Under-18 Nationals level.');
+});
+
 it('accepts the committed projection and rejects extra private fields', () => {
   expect(BeyondSchema.safeParse(beyond).success).toBe(true);
   expect(BeyondSchema.safeParse({ ...beyond, food: 'private' }).success).toBe(false);
   expect(beyond.music.albums.map((album) => album.title)).toEqual(['i met you when i was 18.', 'Dawn FM', 'Trilogy']);
-  expect(beyond.games.find((game) => game.name === 'Table tennis')?.detail).toContain('Did not place or rank');
+  expect(beyond.games.find((game) => game.name === 'Table tennis')?.detail).toBe('Competitive. Reached Under-18 Nationals level.');
   expect(beyond.reading[0]).toContain('Common App essay');
 });
 
