@@ -131,9 +131,10 @@ and one hover-aberrating element per page. The header rule's activation-only sig
 ## Conventions
 
 - Astro components render to HTML with no client JS by default. Keep it that way.
-- There are exactly four pieces of client JavaScript on this site: the exposure control (theme
-  toggle), the colophon instrument, the contact form, and the image lightbox. All vanilla
-  TypeScript. Adding a fifth is an "ask first" action.
+- The four authored client features are the exposure control (theme toggle), the colophon
+  instrument, the contact form, and the image lightbox. All use vanilla TypeScript.
+  Vercel Web Analytics is the user-approved fifth client feature, through the official Astro
+  component in Base and only on production builds. Further client features require approval.
 - Every gap, padding, and margin resolves to a spacing token. No arbitrary values. No
   `text-[13.5px]`, no `p-[22px]`, no `#f2f2f0` outside `tokens.css`.
 - Section vertical padding is set in exactly one component (`Band`), never per page. Section rhythm
@@ -176,7 +177,7 @@ cover, as the LCP element. Every other page stays on the 1.2s budget; do not wid
 **Ask first:**
 
 - Adding any dependency
-- Adding a fifth piece of client JavaScript
+- Adding client JavaScript beyond the four authored features and approved Vercel Web Analytics
 - Adding a UI framework island of any kind
 - Changing `src/styles/tokens.css`
 - Changing a schema in `scripts/schema.ts`

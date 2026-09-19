@@ -5,6 +5,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import { imageUrl } from '../lib/image.ts';
 import { site } from '../lib/site.ts';
 import { readFileSync } from 'node:fs';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   readonly title: string;
@@ -80,6 +81,7 @@ const archiveFontFace = `@font-face{font-family:Archivo;font-style:normal;font-w
     <SiteHeader />
     <main><slot /></main>
     <SiteFooter />
+    {import.meta.env.PROD && <Analytics debug={false} />}
   </body>
 </html>
 
