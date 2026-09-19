@@ -7,8 +7,10 @@ has debug logging disabled. Development pages do not record analytics.
 
 This is the approved fifth client feature. It records page views, with no custom
 events or contact-field instrumentation. No analytics API key belongs in browser
-code or environment variables. Vercel hosts the deferred collection script at
-`/_vercel/insights/script.js`; the Astro SDK queues one pageview per document.
+code or environment variables. Vercel hosts the deferred collection script on
+the site's own origin. The default path is `/_vercel/insights/script.js`; Vercel
+can supply a generated intake path at deployment. The official SDK handles that
+configuration and queues one pageview per document.
 
 Enable Web Analytics on the existing `portfolio-v2` project, then deploy the
 integration. The Vercel CLI requires a human to confirm its usage limits:
