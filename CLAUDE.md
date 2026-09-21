@@ -234,4 +234,5 @@ Every path excluded from lint, stylelint, or the color test. Add a line here whe
 you add one, with the reason. An exclusion nobody can find is how gates rot.
 
 - `dist/` — build output
+- `public/favicon.svg` — the sole public source allowed color literals; hand-authored plate ground and plate ink from `src/styles/tokens.css`.
 - `docs/reference/mockup/` — vendored Claude Design export, reference only, never imported

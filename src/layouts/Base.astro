@@ -2,7 +2,6 @@
 import '../styles/tokens.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { imageUrl } from '../lib/image.ts';
 import { site } from '../lib/site.ts';
 import { readFileSync } from 'node:fs';
 import Analytics from '@vercel/analytics/astro';
@@ -15,11 +14,7 @@ interface Props {
 const { title, archive = false } = Astro.props;
 const description = site.statement[0];
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
-const socialImage = imageUrl(site.index_plate.public_id, {
-  width: 1200,
-  height: 630,
-  format: 'webp',
-});
+const socialImage = new URL('/og.png', canonical.origin);
 // The archive has a real photographic LCP. Keep its existing Archivo outlines
 // in the document alongside the small first-image candidate, saving two cold
 // connections. The committed subset is reproducible with subset-font.py
@@ -51,6 +46,9 @@ const archiveFontFace = `@font-face{font-family:Archivo;font-style:normal;font-w
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -58,12 +56,12 @@ const archiveFontFace = `@font-face{font-family:Archivo;font-style:normal;font-w
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={site.index_plate.alt} />
+    <meta property="og:image:alt" content={site.social_card} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
-    <meta name="twitter:image:alt" content={site.index_plate.alt} />
+    <meta name="twitter:image:alt" content={site.social_card} />
 
     <!-- Archivo, self-hosted. crossorigin is mandatory even same-origin: fonts
          are CORS-mode fetches, and omitting it causes a second download. -->

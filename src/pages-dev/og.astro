@@ -1,0 +1,64 @@
+---
+import '../styles/tokens.css';
+import { site } from '../lib/site.ts';
+import Band from '../components/primitives/Band.astro';
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.social_card}</title>
+  </head>
+  <body>
+    <main data-og-card>
+  <Band as="div" rhythm="loose" class="og-content">
+    <svg aria-hidden="true" viewBox="6 26 52 12" fill="currentColor">
+      <circle cx="12" cy="32" r="6" />
+      <circle cx="32" cy="32" r="6" />
+      <circle cx="52" cy="32" r="6" />
+    </svg>
+    <h1>{site.social_card}</h1>
+  </Band>
+</main>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-grotesque);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main {
+  box-sizing: border-box;
+  width: 1200px;
+  height: 630px;
+  padding-inline: var(--space-9);
+}
+
+:global(.og-content) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+  svg {
+    width: var(--space-10);
+    flex-shrink: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: calc(var(--text-hero) * 0.875);
+    font-weight: var(--weight-display);
+    line-height: var(--leading-hero);
+    letter-spacing: var(--tracking-hero);
+    white-space: nowrap;
+  }
+</style>

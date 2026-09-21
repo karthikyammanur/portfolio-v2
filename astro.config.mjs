@@ -36,6 +36,10 @@ function styleguideRoute() {
           entrypoint: './src/pages-dev/styleguide.astro',
         });
         injectRoute({
+          pattern: '/og',
+          entrypoint: './src/pages-dev/og.astro',
+        });
+        injectRoute({
           pattern: '/archive-stress',
           entrypoint: './src/pages-dev/archive-stress.astro',
         });

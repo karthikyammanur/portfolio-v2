@@ -8,6 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "icons": "node scripts/icons.ts",
     "dev": "node --env-file-if-exists=.env.local node_modules/astro/bin/astro.mjs dev",
     "sync:vault": "node scripts/sync-vault.ts",
     "extract": "node scripts/extract-vault.ts",

@@ -22,6 +22,7 @@ describe('launch discovery files', () => {
     expect(new Set(listed).size).toBe(listed.length);
     expect(sitemap).not.toContain('/classified');
     expect(sitemap).not.toContain('/styleguide');
+    expect(sitemap).not.toContain(`${ORIGIN}/og<`);
   });
 });
 
@@ -33,10 +34,28 @@ describe('launch page metadata', () => {
   it('publishes canonical Open Graph and large-card metadata', () => {
     const html = readFileSync(join(DIST, 'index.html'), 'utf8');
     expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/">`);
-    expect(html).toContain('<meta property="og:image" content="https://res.cloudinary.com/');
+    expect(html).toContain(`<meta property="og:image" content="${ORIGIN}/og.png">`);
     expect(html).toContain('<meta property="og:image:width" content="1200">');
     expect(html).toContain('<meta property="og:image:height" content="630">');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
-    expect(html).toContain('<meta name="twitter:image" content="https://res.cloudinary.com/');
+    expect(html).toContain(`<meta name="twitter:image" content="${ORIGIN}/og.png">`);
+  });
+
+  it('includes the icon and social metadata on every static and runtime route', () => {
+    for (const route of publicRoutes) {
+      const file = route === '/contact' ? '.astro/server-pages/contact/index.html'
+        : join(DIST, route, 'index.html');
+      const html = readFileSync(file, 'utf8');
+      expect(html, route).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
+      expect(html, route).toContain('<link rel="icon" href="/favicon.ico" sizes="32x32">');
+      expect(html, route).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png">');
+      expect(html, route).toContain(`<meta property="og:image" content="${ORIGIN}/og.png">`);
+      expect(html, route).toContain('<meta property="og:type" content="website">');
+      expect(html, route).toMatch(/<meta property="og:url" content="https:\/\/karthikyammanur\.me\//);
+      expect(html, route).toContain('<meta property="og:image:width" content="1200">');
+      expect(html, route).toContain('<meta property="og:image:height" content="630">');
+      expect(html, route).toContain('<meta name="twitter:card" content="summary_large_image">');
+      expect(html, route).toContain(`<meta name="twitter:image" content="${ORIGIN}/og.png">`);
+    }
   });
 });

@@ -37,6 +37,7 @@ function template(placeholders: readonly string[]) {
 
 /** Edition and the grid specification describe the site, not portfolio metrics. */
 export const SiteSchema = z.object({
+  social_card: prose(),
   edition: z.string().regex(/^\d{2}$/),
   edition_date: z.string().regex(/^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) \d{4}$/),
   shell: z.object({

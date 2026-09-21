@@ -21,7 +21,7 @@ const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.astro', '.vercel', 
  * "mockup" is still gated.
  */
 const SKIP_PATHS = [join('docs', 'reference', 'mockup')];
-const EXTENSIONS = ['.astro', '.ts', '.tsx', '.mts', '.cts', '.js', '.mjs'];
+const EXTENSIONS = ['.astro', '.ts', '.tsx', '.mts', '.cts', '.js', '.mjs', '.svg'];
 
 /**
  * CSS named colors. `transparent`, `currentColor`, `inherit`, and the
@@ -106,7 +106,8 @@ describe('no color literals outside src/styles/tokens.css', () => {
 
     for (const file of sourceFiles(ROOT)) {
       const rel = relative(ROOT, file);
-      if (rel === EXEMPT || isSelfOrFixture(rel)) continue;
+      // Approved static icon source; its palette is checked against tokens separately.
+      if (rel === EXEMPT || rel === join('public', 'favicon.svg') || isSelfOrFixture(rel)) continue;
 
       const lines = readFileSync(file, 'utf8').split(/\r?\n/);
       lines.forEach((line, i) => {
