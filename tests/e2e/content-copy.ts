@@ -52,8 +52,6 @@ sources.push(normalize(site.hero.join(' ')), school, major,
     project.stack_primary.join(' · '),
     project.stack.join(' · '),
     [String(project.team_size), project.team_size_note].filter((part) => part !== null).join(' '),
-    ...project.metrics.filter((metric) => metric.tag.toLowerCase().startsWith('estimated'))
-      .map((metric) => site.work.estimated_value.replace('{value}', metric.value)),
   ]),
   ...projects.projects.map((_, index) => `${site.work.record_label} / ${String(index + 1).padStart(2, '0')}`),
   // /experience: the role count and the per-role stack string. Both are

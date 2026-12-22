@@ -190,9 +190,14 @@ export function isMissingTag(tagText: string): boolean {
   return tagText.trim().toLowerCase().startsWith('missing');
 }
 
-export const ProjectBodyBlockSchema = z.discriminatedUnion('kind', [
+/**
+ * A project page's body: the vault's "## On the site" section and nothing else.
+ * Text keeps two inline marks the page renders, **bold** and `code`.
+ * A diagram carries its Mermaid source (scanned by the leak gate), a plain-text
+ * label, and the static SVG rendered at extraction with intrinsic dimensions.
+ */
+export const ProjectSiteBlockSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('paragraph'), text: z.string().min(1) }).strict(),
-  z.object({ kind: z.literal('subheading'), text: z.string().min(1) }).strict(),
   z
     .object({
       kind: z.literal('list'),
@@ -200,14 +205,30 @@ export const ProjectBodyBlockSchema = z.discriminatedUnion('kind', [
       items: z.array(z.string().min(1)).min(1),
     })
     .strict(),
+  z
+    .object({
+      kind: z.literal('diagram'),
+      source: z.string().min(1),
+      label: z.string().min(1),
+      svg: z.string().startsWith('<svg ').refine(
+        (svg) => !/(?<![\w-])#[0-9a-f]{3,8}(?![\w-])|\b(?:rgba?|hsla?)\(|<style|\sstyle=|<script|<foreignObject/i.test(svg),
+        'diagram SVG must carry no color, style, script, or HTML',
+      ),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+    })
+    .strict(),
 ]);
 
-export const ProjectBodySectionSchema = z
+export const ProjectSiteSectionSchema = z
   .object({
     heading: z.string().min(1),
-    blocks: z.array(ProjectBodyBlockSchema).min(1),
+    blocks: z.array(ProjectSiteBlockSchema).min(1),
   })
   .strict();
+
+/** Link fields a project note may withhold from its page with `site_hide_links`. */
+export const HideableLinkSchema = z.enum(['repo', 'demo_video', 'live_url', 'backup_url', 'devpost']);
 
 export const ProjectFrontmatterSchema = z
   .object({
@@ -233,6 +254,7 @@ export const ProjectFrontmatterSchema = z
     featured: z.boolean().default(false),
     resume_ready: z.boolean().default(false),
     experience: wikilink,
+    site_hide_links: z.array(HideableLinkSchema).default([]),
 
     // Accepted so `.strict()` does not reject the note, but NOT emitted.
     // domain_status is registrar bookkeeping; on_live_site describes the OLD
@@ -331,9 +353,8 @@ export const ProjectSchema = z
     devpost: z.string().nullable(),
     featured: z.boolean(),
     resume_ready: z.boolean(),
-    overview: z.string().nullable(),
-    body_sections: z.array(ProjectBodySectionSchema),
-    metrics: z.array(MetricSchema),
+    lead: z.string().min(1),
+    sections: z.array(ProjectSiteSectionSchema).min(1),
     experience_slug: z.string().nullable(),
   })
   .strict();
@@ -446,8 +467,8 @@ export const CountsSchema = z
   .strict();
 
 export type Metric = z.infer<typeof MetricSchema>;
-export type ProjectBodyBlock = z.infer<typeof ProjectBodyBlockSchema>;
-export type ProjectBodySection = z.infer<typeof ProjectBodySectionSchema>;
+export type ProjectSiteBlock = z.infer<typeof ProjectSiteBlockSchema>;
+export type ProjectSiteSection = z.infer<typeof ProjectSiteSectionSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
 export type Experience = z.infer<typeof ExperienceSchema>;
 export type Hackathon = z.infer<typeof HackathonSchema>;

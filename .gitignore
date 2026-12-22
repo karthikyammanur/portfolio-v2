@@ -34,3 +34,6 @@ content/vault/
 # Staging area for source artwork. The copies that ship live in
 # src/assets/{albums,posters}/ and are versioned with the code.
 images/
+
+# Local Claude Code config: holds a machine-specific path. Never commit.
+.claude/settings.local.json

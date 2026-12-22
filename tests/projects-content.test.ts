@@ -22,22 +22,53 @@ const typedProjects = projects.projects as Project[];
  */
 const publishedProse = [
   ...typedProjects.flatMap((project) => [
-    project.overview,
-    ...project.body_sections.flatMap((section) => [
+    project.lead,
+    ...project.sections.flatMap((section) => [
       section.heading,
-      ...section.blocks.flatMap((block) => block.kind === 'list' ? block.items : [block.text]),
+      ...section.blocks.flatMap((block) =>
+        block.kind === 'list' ? block.items : block.kind === 'diagram' ? [block.label, block.source] : [block.text]),
     ]),
   ]),
   ...experiences.experiences.map((experience) => experience.overview),
 ].filter((text): text is string => text !== null);
 
 describe('projects content boundary', () => {
-  it('publishes seventeen typed project records with a result table', () => {
+  it('publishes seventeen typed project records, each with its "On the site" section', () => {
     expect(projects.projects).toHaveLength(17);
     for (const project of typedProjects) {
       expect(ProjectSchema.safeParse(project).success, project.slug).toBe(true);
-      expect(project.metrics.length, `${project.slug} has no publishable result rows`).toBeGreaterThan(0);
+      expect(project.lead.length, project.slug).toBeGreaterThan(0);
+      expect(project.sections.map((section) => section.heading).slice(0, 2), project.slug)
+        .toEqual(['What it does', 'How it works']);
     }
+  });
+
+  it('renders ten diagrams, every one as static SVG with intrinsic dimensions', () => {
+    const diagrams = typedProjects.flatMap((project) => project.sections.flatMap((section) =>
+      section.blocks.filter((block) => block.kind === 'diagram')));
+    expect(diagrams).toHaveLength(10);
+    for (const diagram of diagrams) {
+      expect(diagram.svg).toMatch(new RegExp(`^<svg [^>]*width="${diagram.width}" height="${diagram.height}"`));
+    }
+  });
+
+  it('publishes no other section of a project note on any page', () => {
+    const root = existsSync('dist/client') ? 'dist/client' : 'dist';
+    expect(existsSync(root), 'Run the static build first').toBe(true);
+    const pages = readdirSync(root, { recursive: true })
+      .map(String).filter((file) => file.endsWith('.html')).map((file) => join(root, file));
+    for (const file of pages) {
+      const html = readFileSync(file, 'utf8');
+      for (const phrase of ['Database models', 'Documentation', 'My contribution', 'Previous version', 'from the poster']) {
+        expect(html.includes(phrase), `${file} contains "${phrase}"`).toBe(false);
+      }
+    }
+  });
+
+  it('withholds every link a note lists in site_hide_links', () => {
+    const portfolio = typedProjects.find((project) => project.slug === 'portfolio-site');
+    expect(portfolio?.repo).toBeNull();
+    expect(portfolio?.live_url).not.toBeNull();
   });
 
   it('excludes the unpublished project from every generated JSON and built page', () => {
@@ -61,9 +92,8 @@ describe('projects content boundary', () => {
     expect(records).toHaveLength(17);
   });
 
-  it('drops missing and unverified metric rows from projects and experiences', () => {
-    const tags = [...typedProjects, ...experiences.experiences]
-      .flatMap((record) => record.metrics.map((metric) => metric.tag));
+  it('drops missing and unverified metric rows from experiences', () => {
+    const tags = experiences.experiences.flatMap((record) => record.metrics.map((metric) => metric.tag));
     expect(tags.some(isMissingTag)).toBe(false);
     expect(tags.some(isUnverifiedTag)).toBe(false);
     expect(isMissingTag('missing, follow up')).toBe(true);

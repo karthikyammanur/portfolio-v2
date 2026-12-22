@@ -128,6 +128,18 @@
       ]
     },
     {
+      "name": "AI-assisted development",
+      "slug": "ai-assisted-development",
+      "skills": [
+        "Claude Code (primary)",
+        "Codex",
+        "Cursor (used a lot",
+        "including at hackathons)",
+        "GitHub Copilot",
+        "MCP (Playwright MCP). Cursor and Codex confirmed by Karthik 2026-10-03."
+      ]
+    },
+    {
       "name": "Methodologies",
       "slug": "methodologies",
       "skills": [

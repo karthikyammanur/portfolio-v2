@@ -316,9 +316,9 @@ interface. The archive is not interface; it is the object the interface displays
 - Editorial index plates remain grayscale, always. No project thumbnails on the indexes.
 
 Local project plates sit between metadata and body, with a descriptive Meta caption and
-section padding from Band. Following the image-size revision, they use ten of twelve desktop
-columns (2 to 12), and the full content width on tablets and phones. Height still follows the
-source ratio, without cropping. Editorial index plates retain section 9's six-column geometry.
+section padding from Band. Following the project-page revision they read as evidence beside the
+text rather than a plate of their own: six columns, centred (4 to 10 of twelve on desktop, 2 to 8
+of eight on tablet), and the full content width on phones. Height still follows the source ratio, without cropping. Editorial index plates retain section 9's six-column geometry.
 Experience is text-only. The revision introduces neither a primitive nor client JavaScript.
 
 Rationale: an archive whose contents are permanently desaturated is a worse archive. Color is the
@@ -543,3 +543,20 @@ looking slightly wrong.
 
 The `--ink` rule above the plate still spans the full viewport. The rule is band structure; the
 photograph is content.
+
+---
+
+## 10. Body size and project records
+
+The project-page brief raised `--text-body` from 15px to 17px on every page. Leading (1.5),
+tracking (0), and the 62ch measure are unchanged, so line length stays near 62 characters and the
+tight-to-loose tracking inversion holds. This supersedes the 15px in section 3 of the original.
+
+A project record's body is the vault's `## On the site` section only. Its `###` subsections sit in
+one band. The space before a subsection heading (`--space-8`) is several times the space after it
+(`--space-3`), so a heading belongs to the text below it. Repository, demo, and live-site links are
+bordered controls directly under the metadata. The article column runs from the prose column to
+the content edge; text stays at the 62ch measure, and the extra width holds diagrams. Diagrams are
+static SVG coloured from the tokens: 1px strokes, square corners, body-size labels. A diagram wider
+than its column shrinks by at most 15 percent, then scrolls horizontally in its own frame. Inline `code` stays in the body face at `--ink` with no ground, because the
+site has no monospace token.

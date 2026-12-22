@@ -64,16 +64,11 @@
     "event": "Event",
     "award": "Award",
     "stack": "Full stack",
-    "links": "Links",
     "repo": "Repository",
     "live": "Live site",
     "demo": "Demo video",
     "devpost": "Devpost",
-    "results": "Results",
-    "result_item": "Item",
-    "result_value": "Value",
-    "result_basis": "Basis",
-    "estimated_value": "Approximately {value}"
+    "diagram": "Diagram"
   },
   "hackathons": {
     "title": "Hackathons",

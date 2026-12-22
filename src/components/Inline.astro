@@ -1,0 +1,33 @@
+---
+/**
+ * Renders a project string's **bold** and `code` marks as elements.
+ * Code stays in the body face at --ink, with no ground or border: the site has
+ * no monospace token, and a tinted chip would be decoration.
+ */
+import { inlineSegments } from '../lib/inline.ts';
+
+interface Props {
+  readonly text: string;
+}
+
+const segments = inlineSegments(Astro.props.text);
+---
+
+{segments.map((segment) => segment.kind === 'strong'
+  ? <strong class="inline-strong">{segment.text}</strong>
+  : segment.kind === 'code'
+    ? <code class="inline-code">{segment.text}</code>
+    : segment.text)}
+
+<style>
+  .inline-strong {
+    font-weight: var(--weight-display);
+    color: var(--ink);
+  }
+
+  .inline-code {
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--ink);
+  }
+</style>

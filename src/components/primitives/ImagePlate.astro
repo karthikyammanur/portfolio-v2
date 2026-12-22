@@ -1,8 +1,9 @@
 ---
 /**
  * A measured image plate with an optional caption. Addendum section 9 owns
- * editorial geometry. Project plates use ten desktop columns and the full
- * content width below desktop. Local images can link to project destinations.
+ * editorial geometry. Project plates are centred at six of twelve columns on
+ * desktop, six of eight on tablet, and the full content width on a phone.
+ * Local images can link to project destinations.
  * Cloudinary editorial plates
  * retain their grayscale treatment. Image owns both sources' dimensions.
  */
@@ -51,8 +52,9 @@ const {
 const source = src ? { src } : {
   publicId: Astro.props.publicId!, width: Astro.props.width!, height: Astro.props.height!,
 };
-// Ten of twelve columns on desktop; full content width on tablet and phone.
-const localSizes = '(min-width: 1472px) 1198px, (min-width: 1200px) calc(83.333333vw - 28.666667px), calc(100vw - 32px)';
+// Six of twelve columns on desktop, six of eight on tablet, full width on a phone.
+const localSizes = '(min-width: 1472px) 714px, (min-width: 1200px) calc(50vw - 22px), ' +
+  '(min-width: 768px) calc(75vw - 27px), calc(100vw - 32px)';
 ---
 
 {rule && <Rule tone="band" />}
@@ -259,9 +261,19 @@ const localSizes = '(min-width: 1472px) 1198px, (min-width: 1200px) calc(83.3333
     .local :global(img) { transition: filter 120ms linear; }
   }
 
+  /*
+   * Evidence, not a plate of its own: six columns, centred, the same geometry
+   * as the editorial plates. Aligned to the prose column instead, it sat off
+   * centre with three empty columns on one side and one on the other.
+   */
+  @media (width >= 768px) {
+    .local .frame,
+    .local .caption { grid-column: 2 / 8; }
+  }
+
   @media (width >= 1200px) {
     .local .frame,
-    .local .caption { grid-column: 2 / 12; }
+    .local .caption { grid-column: 4 / 10; }
   }
 
   .local { margin-block: 0; }

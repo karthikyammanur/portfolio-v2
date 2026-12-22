@@ -7,9 +7,12 @@ import Control from '../../components/primitives/Control.astro';
 import Meta from '../../components/primitives/Meta.astro';
 import MetaGroup from '../../components/primitives/MetaGroup.astro';
 import RowTitle from '../../components/primitives/RowTitle.astro';
+import Diagram from '../../components/Diagram.astro';
+import Inline from '../../components/Inline.astro';
 import Rule from '../../components/primitives/Rule.astro';
 import SectionTitle from '../../components/primitives/SectionTitle.astro';
 import ImagePlate from '../../components/primitives/ImagePlate.astro';
+import { codeRuns } from '../../lib/inline.ts';
 import { localImage } from '../../lib/local-images.ts';
 import { projectImageHref } from '../../lib/project-image.ts';
 import { site } from '../../lib/site.ts';
@@ -48,13 +51,11 @@ const metadata = [
 ].filter((item): item is { label: string; value: string } => item !== null);
 const links = [
   project.repo === null ? null : { label: site.work.repo, href: project.repo },
-  project.live_url === null ? null : { label: site.work.live, href: project.live_url },
   project.demo_video === null ? null : { label: site.work.demo, href: project.demo_video },
+  project.live_url === null ? null : { label: site.work.live, href: project.live_url },
   project.devpost === null ? null : { label: site.work.devpost, href: project.devpost },
 ].filter((link): link is { label: string; href: string } => link !== null);
-const resultValue = (value: string, tag: string) => tag.toLowerCase().startsWith('estimated')
-  ? site.work.estimated_value.replace('{value}', value)
-  : value;
+const headingId = (heading: string) => `section-${heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 ---
 
 <Base title={project.name}>
@@ -64,7 +65,7 @@ const resultValue = (value: string, tag: string) => tag.toLowerCase().startsWith
         {site.work.record_label} / {String(recordIndex).padStart(2, '0')}
       </Meta>
       <SectionTitle as="h1" id="record-title" span={{ base: [1, -1], md: [1, 8], wide: [1, 10] }}>
-        {project.name}
+        {codeRuns(project.name).map((run) => run.code ? <span class="code-run">{run.text}</span> : run.text)}
       </SectionTitle>
       <Container span={{ base: [2, -1], md: [5, -1], wide: [8, -1] }} class="mt-7">
         <Body span={{ base: [1, -1] }}>{project.tagline}</Body>
@@ -82,6 +83,9 @@ const resultValue = (value: string, tag: string) => tag.toLowerCase().startsWith
         {metadata.map((item) => <div class="metadata-item">
           <MetaGroup label={item.label} lines={[item.value]} />
         </div>)}
+        {links.length > 0 && <div class="link-list" id="record-links">
+          {links.map((link) => <Control href={link.href} external bordered>{link.label}</Control>)}
+        </div>}
       </Container>
     </Container>
   </Band>
@@ -100,38 +104,28 @@ const resultValue = (value: string, tag: string) => tag.toLowerCase().startsWith
       <Meta as="h2" id="record-overview" span={{ base: [1, 4], md: [1, 3], wide: [1, 4] }}>
         {site.work.overview}
       </Meta>
-      <Body span={prosePlacement}>{project.overview}</Body>
+      <div class="record-article">
+        <Body><Inline text={project.lead} /></Body>
+        {project.sections.map((section) => <section class="record-section" aria-labelledby={headingId(section.heading)}>
+          <RowTitle as="h3" id={headingId(section.heading)}>{section.heading}</RowTitle>
+          <div class="record-blocks">
+            {section.blocks.map((block) => block.kind === 'paragraph'
+              ? <Body><Inline text={block.text} /></Body>
+              : block.kind === 'diagram'
+                ? <Diagram svg={block.svg} width={block.width} />
+                : block.ordered
+                  ? <ol class="record-list">
+                      {block.items.map((item) => <li><Body as="div" measure={false}><Inline text={item} /></Body></li>)}
+                    </ol>
+                  : <ul class="record-list">
+                      {block.items.map((item) => <li><Body as="div" measure={false}><Inline text={item} /></Body></li>)}
+                    </ul>)}
+          </div>
+        </section>)}
+      </div>
     </Container>
   </Band>
   <Rule />
-
-  {project.body_sections.map((section) => <Fragment>
-    <Band labelledBy={`section-${section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
-      <Container>
-        <SectionTitle
-          as="h2"
-          id={`section-${section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-          span={{ base: [1, -1], md: [1, 6], wide: [1, 5] }}
-        >
-          {section.heading}
-        </SectionTitle>
-        <Container span={prosePlacement} class="gap-y-5!">
-          {section.blocks.map((block) => block.kind === 'paragraph'
-            ? <Body span={{ base: [1, -1] }}>{block.text}</Body>
-            : block.kind === 'subheading'
-              ? <RowTitle as="h3" span={{ base: [1, -1] }}>{block.text}</RowTitle>
-              : block.ordered
-                ? <ol class="record-list">
-                    {block.items.map((item) => <li><Body as="div" measure={false}>{item}</Body></li>)}
-                  </ol>
-                : <ul class="record-list">
-                    {block.items.map((item) => <li><Body as="div" measure={false}>{item}</Body></li>)}
-                  </ul>)}
-        </Container>
-      </Container>
-    </Band>
-    <Rule />
-  </Fragment>)}
 
   <Band labelledBy="record-stack">
     <Container>
@@ -141,49 +135,6 @@ const resultValue = (value: string, tag: string) => tag.toLowerCase().startsWith
       <Body span={prosePlacement}>{project.stack.join(' · ')}</Body>
     </Container>
   </Band>
-  <Rule />
-
-  {links.length > 0 && <Fragment>
-    <Band labelledBy="record-links">
-      <Container>
-        <Meta as="h2" id="record-links" span={{ base: [1, 4], md: [1, 3], wide: [1, 4] }}>
-          {site.work.links}
-        </Meta>
-        <div class="link-list">
-          {links.map((link) => <Control href={link.href} external>{link.label}</Control>)}
-        </div>
-      </Container>
-    </Band>
-    <Rule />
-  </Fragment>}
-
-  <Band labelledBy="record-title record-results">
-    <Container>
-      <SectionTitle as="h2" id="record-results" span={{ base: [1, -1], md: [1, 5], wide: [1, 5] }}>
-        {site.work.results}
-      </SectionTitle>
-      <Container span={prosePlacement}>
-        <div class="results-table">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col"><Meta as="span">{site.work.result_item}</Meta></th>
-                <th scope="col"><Meta as="span">{site.work.result_value}</Meta></th>
-                <th scope="col"><Meta as="span">{site.work.result_basis}</Meta></th>
-              </tr>
-            </thead>
-            <tbody>
-              {project.metrics.map((metric) => <tr>
-                <td><Body as="div" measure={false}>{metric.item}</Body></td>
-                <td><Body as="div" measure={false}>{resultValue(metric.value, metric.tag)}</Body></td>
-                <td><Meta as="span" tone={metric.tag.toLowerCase().startsWith('estimated') ? 'accent' : 'default'}>{metric.tag}</Meta></td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div>
-      </Container>
-    </Container>
-  </Band>
 </Base>
 
 <style>
@@ -191,51 +142,60 @@ const resultValue = (value: string, tag: string) => tag.toLowerCase().startsWith
     grid-column: 1 / -1;
   }
 
+  /* A hyphenated code in the title (ICD-10) never breaks at its hyphen. */
+  .code-run {
+    white-space: nowrap;
+  }
+
+  /* Directly under the metadata: the record's ways out, as bordered controls. */
   .link-list {
     grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3) var(--space-5);
+    gap: 0 var(--space-4);
+    margin-block-start: var(--space-4);
   }
 
-  .record-list {
+  /*
+   * The article: a lead, then one group per subsection. Space BEFORE a heading
+   * (--space-8 between groups) is several times the space AFTER it (--space-3),
+   * so each heading reads as belonging to the text below it.
+   */
+  .record-article {
     grid-column: 1 / -1;
-    margin: 0;
-    padding-inline-start: var(--space-5);
     display: grid;
-    gap: var(--space-3);
-    @apply text-(--gray-700);
-  }
-
-  .results-table {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-8);
     min-width: 0;
   }
 
-  table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
+  .record-section {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
   }
 
-  th,
-  td {
-    padding-block: var(--space-3);
-    padding-inline: var(--space-2);
-    border-bottom: 1px solid var(--gray-300);
-    text-align: start;
-    vertical-align: top;
-    overflow-wrap: anywhere;
+  .record-blocks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    min-width: 0;
   }
 
-  th:first-child,
-  td:first-child {
-    padding-inline-start: 0;
+  .record-list {
+    margin: 0;
+    padding-inline-start: var(--space-5);
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--measure-body);
+    /* Preflight removes markers; square matches the site's square corners. */
+    list-style: square;
+    @apply text-(--gray-700);
   }
 
-  th:last-child,
-  td:last-child {
-    padding-inline-end: 0;
+  ol.record-list {
+    list-style: decimal;
   }
 
   @media (width >= 768px) {
@@ -243,14 +203,18 @@ const resultValue = (value: string, tag: string) => tag.toLowerCase().startsWith
       grid-column: span 4;
     }
 
-    .link-list {
+    .record-article {
       grid-column: 3 / -1;
     }
   }
 
+  /*
+   * Starts on the prose column and runs to the content edge. Text is capped at
+   * the 62ch measure regardless; the extra width is for diagrams.
+   */
   @media (width >= 1200px) {
-    .link-list {
-      grid-column: 5 / 12;
+    .record-article {
+      grid-column: 5 / -1;
     }
   }
 </style>

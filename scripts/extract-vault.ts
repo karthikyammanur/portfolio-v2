@@ -44,15 +44,14 @@ import {
   parseTeamSize,
   slugify,
   wikilinkTarget,
-  isMissingTag,
-  isUnverifiedTag,
   type Project,
   type Experience,
   type Hackathon,
-  type Metric,
-  type ProjectBodyBlock,
-  type ProjectBodySection,
+  HideableLinkSchema,
+  type ProjectSiteBlock,
+  type ProjectSiteSection,
 } from './schema.ts';
+import { diagramLabel, renderDiagrams } from './diagrams.ts';
 
 const ROOT = resolve(process.cwd());
 const VAULT = join(ROOT, 'content', 'vault');
@@ -159,38 +158,6 @@ function firstParagraph(body: string, heading: string): string | null {
 
 
 
-/**
- * Sections that are source-workspace material rather than public case-study
- * prose. Exact headings are intentional: the safe default for a newly authored
- * section is to publish it, while paragraph-level guards below still remove
- * private annotations and unresolved claims.
- */
-const INTERNAL_PROJECT_SECTIONS = new Set([
-  'Build methodology',
-  'My contribution',
-  'Commands',
-  'Deployment',
-  'Domain status',
-  'Engineering details',
-  'Environment variables',
-  'Future work',
-  'License',
-  'Links',
-  'Listed projects',
-  'Not implemented',
-  'Overview',
-  'Planned features',
-  'Planned rebuild',
-  'Provenance of the commit history',
-  'Provenance of the commit history and the role table',
-  'Recorded discrepancies',
-  'Repository contents',
-  'Results and metrics',
-  'Setup notes',
-  'Team',
-  'Tech stack',
-]);
-
 /** Markdown emphasis and links become plain editorial text in generated JSON. */
 function plainVaultText(raw: string): string {
   return raw
@@ -236,79 +203,133 @@ function publicVaultText(raw: string): string | null {
   return text;
 }
 
-/**
- * Public case-study prose as structured blocks. Tables and code are omitted:
- * results have their own typed table, and setup/code listings are not prose.
- * Blockquotes are private annotations throughout this vault and are never read.
+/* ------------------------------------------------------------------ *
+ * Project pages -- "## On the site", and nothing else
+ * ------------------------------------------------------------------ *
+ *
+ * Every other section of a project note is technical reference written for
+ * the author's own use: Overview, Architecture, API, Database models, Team,
+ * and the rest. None of it reaches a page. "## On the site" is written for
+ * visitors, and it is the ONLY body text a project emits.
+ *
+ * The section runs from its heading to the next "## " heading. Anything above
+ * it -- including the blockquotes some notes keep just before it -- is outside
+ * the section and is never read.
+ *
+ * Inside: a lead paragraph, then "###" subsections holding paragraphs, lists,
+ * and ```mermaid blocks. Text is published as written. Unlike the experience
+ * path there is no rewriting and no silent dropping here: unsupported markup
+ * fails the build naming the note, and tests/leak-gate.test.ts fails it on any
+ * private phrasing. Either way the fix is in the vault.
  */
-function extractProjectBody(body: string): ProjectBodySection[] {
-  const sections: ProjectBodySection[] = [];
-  let sectionHeading: string | null = null;
-  let blocks: ProjectBodyBlock[] = [];
+const SITE_SECTION = 'On the site';
+
+/**
+ * Inline markdown the page renders: **bold** and `code`. Links and wikilinks
+ * collapse to their text; whitespace collapses to single spaces.
+ */
+function siteInlineText(raw: string): string {
+  return raw
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+interface PendingDiagram {
+  readonly block: { kind: 'diagram'; source: string; label: string; svg: string; width: number; height: number };
+  readonly id: string;
+}
+const pendingDiagrams: PendingDiagram[] = [];
+
+function extractSiteSection(note: Note): { lead: string; sections: ProjectSiteSection[] } | null {
+  const lines = note.body.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.trim() === `## ${SITE_SECTION}`);
+  if (start === -1) {
+    fail(note.file, `published project has no "## ${SITE_SECTION}" section`);
+    return null;
+  }
+
+  const lead: string[] = [];
+  const sections: { heading: string; blocks: ProjectSiteBlock[] }[] = [];
+  let current: { heading: string; blocks: ProjectSiteBlock[] } | null = null;
   let paragraph: string[] = [];
-  let listItems: string[] = [];
-  let listOrdered = false;
-  let inCode = false;
-  let inTable = false;
+  let list: { ordered: boolean; items: string[] } | null = null;
+  let code: { lang: string; lines: string[] } | null = null;
+  let diagramIndex = 0;
 
   const flushParagraph = (): void => {
     if (paragraph.length === 0) return;
-    const text = publicVaultText(paragraph.join(' '));
-    if (text !== null) blocks.push({ kind: 'paragraph', text });
+    const text = siteInlineText(paragraph.join(' '));
     paragraph = [];
+    if (current === null) lead.push(text);
+    else current.blocks.push({ kind: 'paragraph', text });
   };
   const flushList = (): void => {
-    if (listItems.length > 0) blocks.push({ kind: 'list', ordered: listOrdered, items: listItems });
-    listItems = [];
-  };
-  const flushSection = (): void => {
-    flushParagraph();
-    flushList();
-    if (sectionHeading !== null && blocks.length > 0) {
-      sections.push({ heading: sectionHeading, blocks });
-    }
-    blocks = [];
+    if (list === null) return;
+    if (current === null) fail(note.file, `${SITE_SECTION}: a list sits before the first "###" subsection`);
+    else current.blocks.push({ kind: 'list', ordered: list.ordered, items: list.items });
+    list = null;
   };
 
-  for (const line of body.split(/\r?\n/)) {
-    const trimmed = line.trim();
+  for (let i = start + 1; i < lines.length; i += 1) {
+    const raw = lines[i] ?? '';
+    const trimmed = raw.trim();
+
+    if (code !== null) {
+      if (trimmed.startsWith('```')) {
+        if (code.lang !== 'mermaid') {
+          fail(note.file, `${SITE_SECTION}: a \`\`\`${code.lang || '(plain)'} code block cannot be published; only mermaid renders`);
+        } else if (current === null) {
+          fail(note.file, `${SITE_SECTION}: a diagram sits before the first "###" subsection`);
+        } else {
+          const source = code.lines.join('\n').trim();
+          const block = { kind: 'diagram' as const, source, label: diagramLabel(source), svg: '', width: 0, height: 0 };
+          current.blocks.push(block);
+          pendingDiagrams.push({ block, id: `${note.slug}-diagram-${diagramIndex}` });
+          diagramIndex += 1;
+        }
+        code = null;
+      } else {
+        code.lines.push(raw);
+      }
+      continue;
+    }
+
+    if (raw.startsWith('## ')) break;
+
     if (trimmed.startsWith('```')) {
       flushParagraph();
       flushList();
-      inCode = !inCode;
+      code = { lang: trimmed.slice(3).trim(), lines: [] };
       continue;
     }
-    if (inCode) continue;
 
-    const levelTwo = /^## ([^#].*)$/.exec(trimmed)?.[1]?.trim();
-    if (levelTwo !== undefined) {
-      flushSection();
-      const heading = plainVaultText(levelTwo);
-      sectionHeading = INTERNAL_PROJECT_SECTIONS.has(heading) ? null : heading;
-      inTable = false;
-      continue;
-    }
-    if (sectionHeading === null) continue;
-
-    if (trimmed.startsWith('|')) {
-      flushParagraph();
-      flushList();
-      inTable = true;
-      continue;
-    }
-    if (inTable && trimmed === '') {
-      inTable = false;
-      continue;
-    }
-    if (inTable) continue;
-    if (trimmed.startsWith('>')) continue;
-
-    const subheading = /^### ([^#].*)$/.exec(trimmed)?.[1]?.trim();
+    const subheading = /^### (.+)$/.exec(trimmed)?.[1]?.trim();
     if (subheading !== undefined) {
       flushParagraph();
       flushList();
-      const text = publicVaultText(subheading);
-      if (text !== null) blocks.push({ kind: 'subheading', text });
+      current = { heading: siteInlineText(subheading), blocks: [] };
+      sections.push(current);
+      continue;
+    }
+
+    if (trimmed.startsWith('#')) {
+      fail(note.file, `${SITE_SECTION}: heading "${trimmed}" is not a "###" subsection`);
+      continue;
+    }
+    if (trimmed.startsWith('>')) {
+      fail(note.file, `${SITE_SECTION}: a blockquote cannot be published: "${trimmed.slice(0, 60)}"`);
+      continue;
+    }
+    if (trimmed.startsWith('|')) {
+      fail(note.file, `${SITE_SECTION}: a table cannot be published; write it as a list`);
+      continue;
+    }
+    if (/^-{3,}$/.test(trimmed)) {
+      flushParagraph();
+      flushList();
       continue;
     }
 
@@ -317,10 +338,9 @@ function extractProjectBody(body: string): ProjectBodySection[] {
     if (unordered !== undefined || ordered !== undefined) {
       flushParagraph();
       const isOrdered = ordered !== undefined;
-      if (listItems.length > 0 && listOrdered !== isOrdered) flushList();
-      listOrdered = isOrdered;
-      const item = publicVaultText(ordered ?? unordered ?? '');
-      if (item !== null) listItems.push(item);
+      if (list !== null && list.ordered !== isOrdered) flushList();
+      list ??= { ordered: isOrdered, items: [] };
+      list.items.push(siteInlineText(ordered ?? unordered ?? ''));
       continue;
     }
 
@@ -329,61 +349,36 @@ function extractProjectBody(body: string): ProjectBodySection[] {
       flushList();
       continue;
     }
-    if (listItems.length > 0) {
-      const continued = publicVaultText(`${listItems.at(-1) ?? ''} ${trimmed}`);
-      if (continued === null) listItems.pop();
-      else listItems[listItems.length - 1] = continued;
+    // An indented continuation of the last list item.
+    if (list !== null && /^\s+/.test(raw)) {
+      list.items[list.items.length - 1] = siteInlineText(`${list.items.at(-1) ?? ''} ${trimmed}`);
       continue;
     }
+    flushList();
     paragraph.push(trimmed);
   }
-  flushSection();
-  return sections;
-}
+  if (code !== null) fail(note.file, `${SITE_SECTION}: a code block is never closed`);
+  flushParagraph();
+  flushList();
 
-/**
- * One project records reproducible results as a Method / RMSE / Behavior table
- * and puts the confidence tag in prose immediately below it. Convert that
- * source shape to the same typed result rows used by the other records.
- */
-function extractProjectMetrics(body: string): Metric[] {
-  const metrics = extractMetrics(body);
-  if (metrics.length > 0) return metrics;
-
-  const verification = sectionLines(body, 'Results and metrics').join(' ');
-  const tag = /`\[([^\]]+)\]`/.exec(verification)?.[1]?.trim();
-  if (tag === undefined || isUnverifiedTag(tag) || isMissingTag(tag)) return [];
-
-  const lines = sectionLines(body, 'Results');
-  const headerIndex = lines.findIndex((line) => {
-    const cells = tableCells(line);
-    return cells !== null && cells.length >= 2;
-  });
-  if (headerIndex === -1) return [];
-  const headers = tableCells(lines[headerIndex] ?? '');
-  if (headers === null) return [];
-
-  const out: Metric[] = [];
-  for (const line of lines.slice(headerIndex + 1)) {
-    const cells = tableCells(line);
-    if (cells === null) {
-      if (out.length > 0) break;
-      continue;
-    }
-    if (isSeparatorRow(cells)) continue;
-    if (cells.length !== headers.length) break;
-
-    const item = publicVaultText(cells[0] ?? '');
-    const details = cells.slice(1).map((cell, index) => {
-      const label = plainVaultText(headers[index + 1] ?? '');
-      const value = plainVaultText(cell);
-      return `${label}: ${value}`;
-    }).join('. ');
-    const value = publicVaultText(details);
-    if (item !== null && value !== null) out.push({ item, value, tag });
+  if (lead.length !== 1) {
+    fail(note.file, `${SITE_SECTION}: expected exactly one lead paragraph before the first "###", found ${lead.length}`);
+    return null;
   }
-  return out;
+  for (const section of sections) {
+    if (section.blocks.length === 0) fail(note.file, `${SITE_SECTION}: "### ${section.heading}" is empty`);
+  }
+  for (const text of [lead[0] ?? '', ...sections.flatMap((section) => section.blocks.flatMap((block) =>
+    block.kind === 'paragraph' ? [block.text] : block.kind === 'list' ? block.items : []))]) {
+    if (isAcademicDetail(text) || isNonPlacement(text)) {
+      fail(note.file, `${SITE_SECTION}: the publication policy excludes "${text.slice(0, 80)}"`);
+    }
+  }
+  return { lead: lead[0] ?? '', sections };
 }
+
+/** Link fields a note can withhold with `site_hide_links`; the schema owns the list. */
+type HideableLink = (typeof HideableLinkSchema.options)[number];
 
 /* ------------------------------------------------------------------ *
  * Dates
@@ -760,6 +755,7 @@ function resolveLink(
 
 // Stage 4/5/7 -- validate, resolve, extract.
 const projects: Project[] = [];
+const projectDrafts: { file: string; project: unknown }[] = [];
 for (const note of projectNotes) {
   const parsed = ProjectFrontmatterSchema.safeParse(note.data);
   if (!parsed.success) {
@@ -772,9 +768,10 @@ for (const note of projectNotes) {
   if (!fm.publish) continue;
   const team = parseTeamSize(fm.team_size);
   const dates = parseDates(fm.dates);
-  const overviewSource = firstParagraph(note.body, 'Overview');
-  const overview = overviewSource === null ? null : publicVaultText(overviewSource);
-  if (overview === null) fail(note.file, 'no "## Overview" section with a paragraph');
+  const site = extractSiteSection(note);
+  if (site === null) continue;
+  const hidden = new Set<string>(fm.site_hide_links);
+  const link = (field: HideableLink): string | null => hidden.has(field) ? null : fm[field];
 
   const project = {
     slug: note.slug,
@@ -794,23 +791,34 @@ for (const note of projectNotes) {
     stack_primary: fm.stack_primary,
     index_order: fm.index_order,
     domains: fm.domains,
-    repo: fm.repo,
-    demo_video: fm.demo_video,
-    live_url: fm.live_url,
-    backup_url: fm.backup_url,
-    devpost: fm.devpost,
+    repo: link('repo'),
+    demo_video: link('demo_video'),
+    live_url: link('live_url'),
+    backup_url: link('backup_url'),
+    devpost: link('devpost'),
     featured: fm.featured,
     resume_ready: fm.resume_ready,
-    overview,
-    body_sections: extractProjectBody(note.body),
-    metrics: extractProjectMetrics(note.body),
+    lead: site.lead,
+    sections: site.sections,
     experience_slug: resolveLink(fm.experience, note.file, 'experience', experienceSlugs),
   };
+  projectDrafts.push({ file: note.file, project });
+}
 
+// Diagrams render in one browser session, after every note has been read and
+// before validation, so the schema checks the finished blocks.
+try {
+  const rendered = await renderDiagrams(pendingDiagrams.map(({ id, block }) => ({ id, source: block.source })));
+  for (const [index, pending] of pendingDiagrams.entries()) Object.assign(pending.block, rendered[index]);
+} catch (error) {
+  errors.push(`  content/vault/projects\n    diagram rendering failed: ${(error as Error).message.split('\n')[0] ?? ''}`);
+}
+
+for (const { file, project } of projectDrafts) {
   const checked = ProjectSchema.safeParse(project);
   if (!checked.success) {
     for (const issue of checked.error.issues) {
-      fail(note.file, `output ${issue.path.join('.') || '(root)'}: ${issue.message}`);
+      fail(file, `output ${issue.path.join('.') || '(root)'}: ${issue.message}`);
     }
     continue;
   }

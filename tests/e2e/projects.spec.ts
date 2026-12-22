@@ -15,10 +15,10 @@ test.describe.configure({ mode: 'serial' });
 const ordered = [...projects.projects].sort((a, b) =>
   (b.date_start ?? '').localeCompare(a.date_start ?? '') || a.slug.localeCompare(b.slug),
 );
-const records = [
-  projects.projects.find((project) => project.slug === 'icd-10-coding-assistant')!,
-  projects.projects.find((project) => project.slug === 'pocket-secretary')!,
-];
+// ICD-10 and Matcha carry diagrams; Portfolio Site withholds its repo link;
+// Pocket Secretary has no image.
+const records = ['icd-10-coding-assistant', 'matcha', 'portfolio-site', 'pocket-secretary']
+  .map((slug) => projects.projects.find((project) => project.slug === slug)!);
 
 async function prepare(page: Page, path: string, theme: 'light' | 'dark'): Promise<void> {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'no-preference' });
@@ -92,11 +92,19 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.locator('h1')).toHaveText(record.name);
       await expect(page.getByRole('heading', { name: site.work.overview })).toHaveCount(1);
       await expect(page.getByRole('heading', { name: site.work.stack })).toHaveCount(1);
-      await expect(page.getByRole('heading', { name: site.work.results })).toHaveCount(1);
       await expect(page.getByText(record.stack.join(' · '), { exact: true })).toHaveCount(1);
-      await expect(page.locator('tbody tr')).toHaveCount(record.metrics.length);
+      await expect(page.locator('table')).toHaveCount(0);
+      await expect(page.locator('main h3')).toHaveText(record.sections.map((section) => section.heading));
+      const diagrams = record.sections.flatMap((section) => section.blocks.filter((block) => block.kind === 'diagram'));
+      await expect(page.locator('main svg.diagram-svg')).toHaveCount(diagrams.length);
       const links = [record.repo, record.live_url, record.demo_video, record.devpost].filter(Boolean);
       expect(await page.locator('#record-links').count()).toBe(links.length > 0 ? 1 : 0);
+      if (links.length > 0) {
+        // The links sit above the body, not after it.
+        const order = await page.evaluate(() => document.querySelector('#record-links')!
+          .compareDocumentPosition(document.querySelector('#record-overview')!) & Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(order).toBeTruthy();
+      }
       for (const href of links) {
         const matching = page.locator(`a[href="${href}"]`);
         expect(await matching.count()).toBeGreaterThan(0);

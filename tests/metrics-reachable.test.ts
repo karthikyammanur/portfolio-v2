@@ -1,5 +1,8 @@
 /**
- * Gate 9 -- every note with a metrics table emits at least one metric.
+ * Gate 9 -- every experience note with a metrics table emits at least one metric.
+ *
+ * Projects no longer publish metrics: a project page's body is its
+ * "## On the site" section, and results live in that prose.
  *
  * scripts/extract-vault.ts finds metrics by TABLE SHAPE anywhere in the body
  * rather than under a "## Results and metrics" heading. That looks like an
@@ -63,7 +66,6 @@ function metricsTableCount(body: string): number {
 }
 
 const byKind = [
-  ['projects', 'projects.json', 'projects'],
   ['experiences', 'experiences.json', 'experiences'],
 ] as const;
 
@@ -118,20 +120,5 @@ describe.skipIf(!hasVault)('metrics are reachable', () => {
             'heading is still read. experiences/Community Involvement.md is that note. If ' +
             'extraction was switched to heading-matching, this is the note it broke.',
     ).toEqual([]);
-  });
-
-  it('converts a verified project-specific results table to public result rows', () => {
-    // CT records Method / RMSE / Behavior rather than Item / Value / Tag, then
-    // marks all of those rows verified in the Results and metrics prose. The
-    // record page still needs a results table, so the extractor preserves that
-    // explicit confidence statement while converting the source table shape.
-    const projects = load('projects.json', 'projects');
-    const ct = projects.find((project) => project.slug === 'ct-scan-reconstruction');
-
-    expect(ct, 'ct-scan-reconstruction is missing from projects.json').toBeDefined();
-    expect(ct?.metrics).toHaveLength(3);
-    expect(ct?.metrics).toEqual(expect.arrayContaining([
-      expect.objectContaining({ item: 'ART', tag: 'verified' }),
-    ]));
   });
 });

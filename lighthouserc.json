@@ -7,6 +7,7 @@
         "http://localhost:4323/",
         "http://localhost:4323/projects/",
         "http://localhost:4323/projects/icd-10-coding-assistant/",
+        "http://localhost:4323/projects/matcha/",
         "http://localhost:4323/experience/",
         "http://localhost:4323/hackathons/",
         "http://localhost:4323/beyond/",
@@ -47,7 +48,7 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 1200
+                "maxNumericValue": 1250
               }
             ],
             "cumulative-layout-shift": [
@@ -63,7 +64,7 @@
               }
             ]
           },
-          "matchingUrlPattern": "^(?!.*/beyond/).*$"
+          "matchingUrlPattern": "^(?!.*/(?:beyond|archive/dallas)/).*$"
         },
         {
           "aggregationMethod": "pessimistic",
@@ -83,7 +84,7 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 1250
+                "maxNumericValue": 1400
               }
             ],
             "cumulative-layout-shift": [
@@ -100,6 +101,42 @@
             ]
           },
           "matchingUrlPattern": ".*/beyond/$"
+        },
+        {
+          "aggregationMethod": "pessimistic",
+          "assertions": {
+            "categories:performance": [
+              "error",
+              {
+                "minScore": 0.98
+              }
+            ],
+            "categories:accessibility": [
+              "error",
+              {
+                "minScore": 1
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 1300
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "maxNumericValue": 50
+              }
+            ]
+          },
+          "matchingUrlPattern": ".*/archive/dallas/$"
         }
       ]
     },

@@ -1,0 +1,106 @@
+---
+/**
+ * A project diagram: static SVG rendered from Mermaid at extraction
+ * (scripts/diagrams.ts). No client JavaScript.
+ *
+ * The SVG carries geometry and class names only. Every color comes from the
+ * token custom properties below, so one SVG serves Paper and Plate. Strokes are
+ * 1px, corners square, labels in the body face at the body size the geometry
+ * was measured at.
+ *
+ * The SVG keeps its intrinsic aspect ratio (width and height attributes, no
+ * CLS). Wider than its column, it shrinks to fit by at most 15 percent; past
+ * that it holds 85 percent of its size and scrolls horizontally inside its own
+ * frame, so labels never shrink until they are unreadable.
+ * The frame is focusable so a keyboard can scroll it.
+ */
+import { site } from '../lib/site.ts';
+
+interface Props {
+  readonly svg: string;
+  /** Intrinsic width in px, from the extractor. */
+  readonly width: number;
+}
+---
+
+<figure class="diagram">
+  <div class="diagram-scroll" tabindex="0" role="group" aria-label={site.work.diagram}
+    style={`--diagram-width: ${Astro.props.width}`}>
+    <Fragment set:html={Astro.props.svg} />
+  </div>
+</figure>
+
+<style>
+  .diagram {
+    grid-column: 1 / -1;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .diagram-scroll {
+    overflow-x: auto;
+    padding-block: var(--space-2);
+  }
+
+  .diagram-scroll:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .diagram-scroll :global(.diagram-svg) {
+    display: block;
+    max-width: 100%;
+    min-width: calc(var(--diagram-width) * 0.85px);
+    height: auto;
+    overflow: visible;
+  }
+
+  .diagram-scroll :global(.diagram-svg text) {
+    font-family: var(--font-grotesque);
+    font-size: var(--text-body);
+    font-weight: var(--weight-body);
+    fill: var(--ink);
+    /* Mermaid centres labels from its own stylesheet, which is stripped. */
+    text-anchor: middle;
+  }
+
+  .diagram-scroll :global(.diagram-svg .label-container),
+  .diagram-scroll :global(.diagram-svg .node rect),
+  .diagram-scroll :global(.diagram-svg .node path),
+  .diagram-scroll :global(.diagram-svg .node polygon),
+  .diagram-scroll :global(.diagram-svg .node circle) {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1px;
+    rx: 0;
+    ry: 0;
+  }
+
+  .diagram-scroll :global(.diagram-svg .node .label rect),
+  .diagram-scroll :global(.diagram-svg .edgeLabel rect),
+  .diagram-scroll :global(.diagram-svg rect.background) {
+    fill: none;
+    stroke: none;
+  }
+
+  .diagram-scroll :global(.diagram-svg .edgeLabel text) {
+    @apply fill-(--gray-700);
+  }
+
+  .diagram-scroll :global(.diagram-svg .flowchart-link) {
+    fill: none;
+    @apply stroke-(--gray-500);
+    stroke-width: 1px;
+  }
+
+  .diagram-scroll :global(.diagram-svg .arrowMarkerPath) {
+    @apply fill-(--gray-500);
+    stroke: none;
+  }
+
+  .diagram-scroll :global(.diagram-svg .cluster rect) {
+    fill: none;
+    @apply stroke-(--gray-300);
+    stroke-width: 1px;
+  }
+</style>

@@ -122,5 +122,7 @@ describe('project index content', () => {
         rmSync(fixture, { recursive: true, force: true });
       }
     },
+    // Three full extractions, each rendering the diagrams in a browser.
+    60_000,
   );
 });

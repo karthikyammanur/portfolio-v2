@@ -100,16 +100,11 @@ export const SiteSchema = z.object({
     event: prose(),
     award: z.literal('Award'),
     stack: prose(),
-    links: prose(),
     repo: prose(),
     live: prose(),
     demo: prose(),
     devpost: prose(),
-    results: prose(),
-    result_item: prose(),
-    result_value: prose(),
-    result_basis: prose(),
-    estimated_value: prose().refine(validValueTemplate, 'Use exactly one {value} placeholder.'),
+    diagram: prose(),
   }).strict(),
   hackathons: z.object({
     title: prose(),
@@ -229,7 +224,3 @@ function validPaletteTemplate(value: string): boolean {
     !/[{}]/.test(value.replace('{stock}', '').replace('{ink}', ''));
 }
 
-function validValueTemplate(value: string): boolean {
-  return (value.match(/\{value\}/g) ?? []).length === 1 &&
-    !/[{}]/.test(value.replace('{value}', ''));
-}

@@ -148,7 +148,10 @@
   --text-row-title: clamp(1.25rem, 2vw, 2rem);
   --leading-row-title: 1.05;
   --tracking-row-title: -0.03em;
-  --text-body: 15px;
+
+  /* Raised from 15px by the project-page brief, which approved this change.
+   * The 62ch measure is in ch, so line length stays near 62 characters. */
+  --text-body: 17px;
   --leading-body: 1.5;
   --tracking-body: 0;
   --measure-body: 62ch;
