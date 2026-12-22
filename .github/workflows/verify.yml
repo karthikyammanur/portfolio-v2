@@ -73,4 +73,6 @@ jobs:
         with:
           name: lighthouse-reports
           path: .lighthouseci/lhr-*.json
+          # .lighthouseci is a dot directory, which upload-artifact v4 skips by default.
+          include-hidden-files: true
           retention-days: 14
