@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import projects from '../content/projects.json';
 import type { Project } from '../scripts/schema.ts';
@@ -20,7 +21,10 @@ describe('build-time diagrams', () => {
 
   // Labels are measured at --text-body. If that token changes without a fresh
   // `pnpm extract`, committed geometry no longer matches what the page draws.
-  it('match a fresh render at the current body size, so the geometry is not stale', async () => {
+  // Authoring machine only, like the other vault checks: text measures a few
+  // pixels differently in another OS's Chromium (CI's Linux gave 431 for 424),
+  // and the committed SVG is whatever the extracting machine rendered.
+  it.skipIf(!existsSync('content/vault'))('match a fresh render at the current body size, so the geometry is not stale', async () => {
     const sample = diagrams.reduce((small, entry) => entry.block.width < small.block.width ? entry : small);
     const [fresh] = await renderDiagrams([{ id: sample.id, source: sample.block.source }]);
     expect({ width: fresh?.width, height: fresh?.height }).toEqual({ width: sample.block.width, height: sample.block.height });
