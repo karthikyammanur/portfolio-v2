@@ -64,3 +64,13 @@ jobs:
       # cleanup (EPERM removing its temp profile dir); that flake is local-only.
       - name: Lighthouse CI
         run: pnpm lh
+
+      # Keep the raw reports, pass or fail, so a CI-only regression can be read
+      # (LCP element, phase breakdown, requests) instead of guessed at.
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/lhr-*.json
+          retention-days: 14
