@@ -238,11 +238,13 @@ test('links follow the arrow convention and keyboard focus is visible', async ({
   await page.keyboard.press('Tab');
   const wordmark = page.locator(':focus');
   await expect(wordmark).toHaveAttribute('href', '/');
-  const wordmarkOutline = await wordmark.evaluate((element) => {
+  // Polled for the same reason as the second link below: a single read can
+  // land a frame early and see the user-agent ring (3px, offset 0), which
+  // failed a CI run with the focus style in fact correct.
+  await expect.poll(() => wordmark.evaluate((element) => {
     const style = getComputedStyle(element);
     return { width: style.outlineWidth, offset: style.outlineOffset, style: style.outlineStyle };
-  });
-  expect(wordmarkOutline).toEqual({ width: '1px', offset: '2px', style: 'solid' });
+  })).toEqual({ width: '1px', offset: '2px', style: 'solid' });
   await page.keyboard.press('Tab');
   const focused = page.locator(':focus');
   await expect(focused).toHaveAttribute('href', '/projects');
