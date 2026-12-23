@@ -386,6 +386,11 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
 
   /* Phones: shorter journey frames, so five stops do not run the page long. */
   @media (width < 768px) {
+    /* A smaller interests box: at full body size it ran five lines and
+     * outweighed the name above it. The scale has no step between body and
+     * meta, so this scales the body token, as the hero name scales its own. */
+    .interests { padding: var(--space-2) var(--space-3); }
+    .interests :global([data-editorial-serif]) { font-size: calc(var(--text-body) * 0.82); }
     .journey :global(img) { aspect-ratio: 16 / 9; }
     .journey li:not(:last-child) { padding-bottom: var(--space-6); }
   }
@@ -425,6 +430,9 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
 
   @media (height < 680px) {
     .hero :global(.introduction) { margin-bottom: var(--space-4); }
+  }
+
+  @media (width >= 768px) and (height < 680px) {
     .interests { padding: var(--space-3); }
   }
 
