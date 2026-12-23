@@ -164,6 +164,8 @@ for (const theme of ['light', 'dark'] as const) {
     } else {
       expect(geometry.navTop).toBeGreaterThanOrEqual(geometry.nameBottom);
       expect(geometry.exposureTop).toBeGreaterThanOrEqual(geometry.metadataBottom);
+      // Brief 9.1: the nav starts at the wordmark's left edge, not the right.
+      expect(geometry.navLeft).toBe(geometry.exposureLeft);
     }
     // The rule closes the band immediately beneath it.
     expect(geometry.ruleTop - geometry.headerBottom).toBe(0);
@@ -180,7 +182,8 @@ for (const theme of ['light', 'dark'] as const) {
     expect(geometry.footerRects[2]!.right - geometry.footerRects[2]!.left).toBeGreaterThan(geometry.gridWidth * 0.45);
     expect(geometry.footerRects[1]!.left).toBe(geometry.footerRects[0]!.left);
     expect(geometry.colophonTextAlignment.length).toBeGreaterThan(0);
-    expect(geometry.colophonTextAlignment.every((alignment) => alignment === 'right')).toBe(true);
+    // Brief 9.1: stacked on a phone, the colophon starts on the left edge.
+    expect(geometry.colophonTextAlignment.every((alignment) => alignment === (width >= 768 ? 'right' : 'start'))).toBe(true);
     expect(geometry.linksSpan).toEqual(['1', '-1']);
     /*
      * Reads ACROSS, not down. Seven entries on one line at 1440; at 768 the row
@@ -191,6 +194,8 @@ for (const theme of ['light', 'dark'] as const) {
      */
     if (width >= 1200) expect(geometry.linkRows).toBe(1);
     else if (width >= 768) expect(geometry.linkRows).toBeLessThanOrEqual(2);
+    // Phones: the address on its own line, then the short links three to a row.
+    else expect(geometry.linkRows).toBe(1 + Math.ceil((geometry.linkCount - 1) / 3));
     expect(geometry.linkRows).toBeLessThan(geometry.linkCount);
     expect(geometry.targets.every((height) => height >= 44)).toBe(true);
     expect(geometry.rules.every((rule) => rule.width === width && rule.border === '1px')).toBe(true);

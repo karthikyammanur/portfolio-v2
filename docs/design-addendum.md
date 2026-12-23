@@ -357,11 +357,15 @@ These six layout decisions apply only to the homepage.
    without a frame, using a small label, row title, problem, idea and project link.
 5. The postcard panel eases from vertical into horizontal travel and back again
    as the reader scrolls. Keyboard, touch and Previous and Next remain available. With reduced
-   motion or without script, use native scrolling and scroll snap without pinning.
+   motion, without script, or below 768px, use native scrolling and scroll snap without pinning;
+   on a phone, page-driven travel left cards at arbitrary offsets and a tall empty track (brief 9.1).
 6. The text-only journey heading sticks beside the five stops on wide screens.
    The final stop uses an accent marker and label.
 
-The name sits on the left above a right-aligned interests box. One italic line of copy wraps inside the frame without a separate label. On short screens the box moves below the photo. The figure caption follows the photo.
+The name sits on the left above a right-aligned interests box. One italic line of copy wraps inside the frame without a separate label. On short screens the box moves below the photo: below 540px tall, or on phones below 620px
+(660px under 375px wide), measured in brief 9.1 so a phone browser's ~660px viewport keeps the box
+on the photo. Below 768px the statement uses the full content width and journey photos use a 16:9
+frame instead of 4:3. The figure caption follows the photo.
 On plain ground the bands run 01 / Statement, 02 / Selected work (ending in a
 "View all work" link to /projects/), 03 / About,
 04 / Postcards, followed by the shared colophon. The first statement paragraph
@@ -429,8 +433,10 @@ it buys nothing. It carries transparent padding to the 44px tap target required 
 visible type is unchanged.
 
 Below 768px the four-column grid has no room for two columns, so the band stacks in document order:
-name, nav, metadata, exposure. The navigation wraps rather than overflowing, and its separators are
-**trailing** so a wrapped line never begins with a glyph.
+name, nav, metadata, exposure. The navigation wraps rather than overflowing, left-aligned with the
+name, and its separators are **trailing** so a wrapped line never begins with a glyph. The four
+metadata values sit as two pairs on two lines, and the band's row gap drops to `--space-1`: the
+nav and exposure control already carry 16px of transparent tap padding (brief 9.1).
 
 ### Footer
 
@@ -441,7 +447,8 @@ content -- **554px at 1440**.
 Contact and links now take the **full grid width as one wrapping row**, with the stack inventory and
 technical colophon sharing the row below it from 768px up. Stack Inventory stays on the left;
 only Technical Colophon aligns its heading and text to the right edge of the grid. Below 768px
-the groups stack, with the colophon still right-aligned. Contact links and the Georgia italic
+the groups stack, all left-aligned, with `--space-5` between them; the address takes its own line
+and the five short links sit three to a row (brief 9.1). Contact links and the Georgia italic
 closing line retain their existing alignment. Spacing still comes from the grid tokens and `Band`.
 
 ### Band rhythm

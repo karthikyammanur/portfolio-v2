@@ -65,7 +65,8 @@ const current = currentNavigation(Astro.url.pathname);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
+    /* Left-aligned with the wordmark on phones, where the header stacks. */
+    justify-content: flex-start;
     /*
      * --space-3 each side of the separator, which reproduces the spacing the
      * previous markup got from the literal spaces inside its " / " text node.
@@ -80,6 +81,10 @@ const current = currentNavigation(Astro.url.pathname);
    * --space-3 the row uses between units, so the rhythm is identical whether or
    * not a line has wrapped.
    */
+  @media (width >= 768px) {
+    .nav-items { justify-content: flex-end; }
+  }
+
   .nav-item {
     display: inline-flex;
     align-items: center;

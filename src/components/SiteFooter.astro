@@ -57,7 +57,11 @@ const links = [
 <style>
   .footer-shell { display: contents; }
   /* The final direct metadata group is the colophon. Keep it a grid item. */
-  .footer-shell > :global([data-container]) > :global(dl:last-of-type) { text-align: right; }
+  /* Right-aligned from 768px, where it shares a row. Stacked on a phone, it
+   * starts on the left edge with every other group. */
+  @media (width >= 768px) {
+    .footer-shell > :global([data-container]) > :global(dl:last-of-type) { text-align: right; }
+  }
 
   /*
    * Contact and links take the FULL grid width as one wrapping row, and the two
@@ -97,6 +101,25 @@ const links = [
   .links > :global(dl) > :global(dt) {
     flex-basis: 100%;
     margin-block-end: var(--space-2);
+  }
+
+  /*
+   * Phones: the address takes its own line and the five short links sit in a
+   * three-column grid, so the rows break evenly instead of wherever the
+   * address happens to push them.
+   */
+  @media (width < 768px) {
+    /* Stacked and left-aligned, the groups need a step between them to read as two. */
+    .footer-shell > :global([data-container]) { row-gap: var(--space-5); }
+
+    .links > :global(dl) {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      justify-content: start;
+      row-gap: 0;
+    }
+
+    .links > :global(dl) > :global(:is(dt, dd:first-of-type)) { grid-column: 1 / -1; }
   }
 
   /*

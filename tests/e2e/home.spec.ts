@@ -160,6 +160,7 @@ test('touch has no hover aberration', async ({ browser, baseURL }) => {
 });
 
 test('page scrolling carries the postcards across and releases the section', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 768, 'Phones swipe the strip natively; covered below.');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const track = page.locator('.postcard-track');
@@ -180,6 +181,28 @@ test('page scrolling carries the postcards across and releases the section', asy
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(track).not.toHaveClass(/tracking/);
   await expect(strip).toHaveCSS('scroll-snap-type', 'x mandatory');
+});
+
+test('phones swipe the postcards natively and snap each card to the left edge', async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 768, 'Phone layout only.');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const track = page.locator('.postcard-track');
+  const strip = page.locator('.strip');
+  await strip.scrollIntoViewIfNeeded();
+  await expect(track).not.toHaveClass(/tracking/);
+  await expect(strip).toHaveCSS('scroll-snap-type', 'x mandatory');
+  // No empty track: the band ends where its panel ends.
+  const heights = await track.evaluate((el) => [el.getBoundingClientRect().height, el.firstElementChild!.getBoundingClientRect().height]);
+  expect(heights[0]).toBe(heights[1]);
+  const cards = await strip.locator('figure').evaluateAll((figures) => figures.map((figure) => figure.getBoundingClientRect().width));
+  expect(new Set(cards.map(Math.round)).size).toBe(1);
+  await page.getByRole('button', { name: site.home.next }).click();
+  await expect.poll(() => strip.evaluate((el) => {
+    const second = el.querySelectorAll('figure')[1]!;
+    // Cards are 85% of the strip, a fractional width: allow subpixel rounding.
+    return Math.abs(second.getBoundingClientRect().left - el.getBoundingClientRect().left);
+  })).toBeLessThanOrEqual(1);
 });
 
 test('postcard controls move in both directions and the strip supports the keyboard', async ({ page }) => {

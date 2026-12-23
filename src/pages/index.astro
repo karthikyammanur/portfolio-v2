@@ -60,7 +60,7 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
     <Band labelledBy="statement">
       <Container>
         <Meta as="h2" id="statement" span={{ base: [1, 4] }}>{labels.statement}</Meta>
-        <Container span={{ ...right, base: [2, -1] }} class="gap-y-5!">
+        <Container span={right} class="gap-y-5!">
           <Body span={full} class="opening">{site.statement[0]}</Body>
           <Body span={full}>{site.statement[1]}</Body>
         </Container>
@@ -157,6 +157,9 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
   const track = document.querySelector<HTMLElement>('.postcard-track')!;
   const panel = document.querySelector<HTMLElement>('.postcard-panel')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // Phones swipe the strip natively and snap each card to the edge. Driving it
+  // from page scroll left cards at arbitrary offsets and a tall empty track.
+  const phone = matchMedia('(width < 768px)');
   let distance = 0;
   let pinTop = 0;
   let previous = 0;
@@ -179,7 +182,7 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
   }
 
   function measure() {
-    distance = reduced.matches ? 0 : strip.scrollWidth - strip.clientWidth;
+    distance = reduced.matches || phone.matches ? 0 : strip.scrollWidth - strip.clientWidth;
     pinTop = Math.round((window.innerHeight - panel.offsetHeight) / 2);
     track.classList.toggle('tracking', distance > 0);
     track.style.height = distance ? panel.offsetHeight + distance + 'px' : '';
@@ -200,6 +203,7 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
   new ResizeObserver(measure).observe(panel);
   window.addEventListener('resize', measure);
   reduced.addEventListener('change', measure);
+  phone.addEventListener('change', measure);
   window.addEventListener('scroll', advance, { passive: true });
 
   // Land on a card edge. Scroll-snap is off while the page drives the strip,
@@ -377,6 +381,12 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
   .strip figure { flex: 0 0 85%; scroll-snap-align: start; }
   .strip :global(img) { aspect-ratio: 4 / 3; object-fit: cover; }
 
+  /* Phones: shorter journey frames, so five stops do not run the page long. */
+  @media (width < 768px) {
+    .journey :global(img) { aspect-ratio: 16 / 9; }
+    .journey li:not(:last-child) { padding-bottom: var(--space-6); }
+  }
+
   @media (width >= 768px) {
     .hero :global(.introduction) {
       margin-bottom: var(--space-8);
@@ -415,8 +425,11 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
     .interests { padding: var(--space-3); }
   }
 
-  /* Give the name the bottom of the photograph when the box cannot fit. */
-  @media (height < 540px), (width < 768px) and (height < 720px), (width < 375px) and (height < 750px) {
+  /* Give the name the bottom of the photograph when the box cannot fit.
+   * Brief 9.1 measured the phone thresholds with the compact header: at 620px
+   * tall (660px below 375px wide) at least 80px of photograph still separates
+   * the header from the name, so a phone browser's ~660px viewport keeps the box. */
+  @media (height < 540px), (width < 768px) and (height < 620px), (width < 375px) and (height < 660px) {
     .hero { height: auto; }
     .hero :global(picture) { height: 100dvh; align-self: start; }
     .hero :global(.introduction) { grid-template-rows: 100dvh auto; }

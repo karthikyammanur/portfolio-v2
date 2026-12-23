@@ -131,6 +131,22 @@ const stack = [
   }
 
   /*
+   * Phones stack the band, so every gap is paid in height above the hero. The
+   * nav and the exposure control already carry 16px of transparent tap padding,
+   * which is the visible gap; the grid adds only a hairline more. The four
+   * metadata values read as two pairs: two lines instead of four, at any width.
+   */
+  @media (width < 768px) {
+    .header-shell > :global([data-container]) { row-gap: var(--space-1); }
+    .stack {
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      column-gap: var(--space-4);
+      row-gap: var(--space-1);
+    }
+  }
+
+  /*
    * The two rows are explicit rather than auto-placed. Without them the four
    * children flow in document order and the metadata stack lands beside the
    * nav instead of under the name.
