@@ -24,13 +24,15 @@ const copy = site.contact;
       <SectionTitle as="h1" id="contact-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 9] }}>
         {copy.title}
       </SectionTitle>
-      <Body span={{ base: [1, 5], md: [1, 7], wide: [1, 7] }}>{copy.intro}</Body>
     </Container>
   </PageTitleBand>
 
   <Rule />
 
   <Band rhythm="tight" labelledBy="contact-form-label">
+    <Container class="mb-5">
+      <Body span={{ base: [1, -1], md: [1, 7], wide: [1, 7] }}>{copy.intro}</Body>
+    </Container>
     <Container>
       <Meta as="h2" id="contact-form-label" span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>
         {copy.form_label}

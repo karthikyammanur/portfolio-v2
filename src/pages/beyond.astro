@@ -50,11 +50,13 @@ const proseBands = [
   <PageTitleBand slot="title" labelledBy="beyond-title">
     <Container>
       <SectionTitle as="h1" id="beyond-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>{site.beyond.title}</SectionTitle>
-      <Body span={content}>{site.beyond.intro}</Body>
     </Container>
   </PageTitleBand>
   <Rule />
   <Band labelledBy="music">
+    <Container class="mb-5">
+      <Body span={{ base: [1, -1], md: [1, 7], wide: [1, 7] }}>{site.beyond.intro}</Body>
+    </Container>
     <Container>
       <Meta as="h2" id="music" span={label}>{site.beyond.music}</Meta>
       <Container span={content}>
@@ -157,14 +159,7 @@ const proseBands = [
     padding: var(--space-3) var(--space-5);
   }
 
-  /*
-   * The cover column is narrower than the tablet and desktop 2fr below.
-   * At 2fr the mobile cover paints 131px square, 17161px2, which is larger
-   * than the intro paragraph that is otherwise this page's LCP element
-   * (343x45, 15435px2). An image LCP carries a load delay that a text LCP
-   * does not, and the swap costs ~150ms against a 1200ms budget. At 1fr the
-   * cover is 111px, 12361px2, so the paragraph stays the LCP element.
-   */
+  /* Give compact screens more room for the album text. */
   .album {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);

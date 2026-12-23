@@ -343,10 +343,10 @@ shift from images is zero, not small.
 
 Brief 9.2 extends the monochrome background treatment to the title bands of Work,
 Experience, Hackathons, Beyond, Contact and Archive. Each uses its own archive
-photograph spanning the transparent masthead and title, cropped to cover. Each
-opening uses the selected register's stock, ink and photo filter. Image opacity
+photograph spanning at least the first viewport, cropped to cover behind the
+transparent masthead and title. Each opening uses the selected register's stock, ink and photo filter. Image opacity
 keeps the text legible. Backgrounds have no hover response or visible caption.
-The page returns to plain stock below its title.
+Body content starts in the next section, on plain stock below the photo.
 
 These six layout decisions apply only to the homepage.
 

@@ -9,6 +9,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: theme });
     const output = join(process.cwd(), 'docs/reference/page-plates');
     mkdirSync(output, { recursive: true });
+    const viewport = page.viewportSize()!;
     for (const [route, pick] of Object.entries(site.page_plates)) {
       await page.goto('/' + route + '/');
       const band = page.locator('.page-title-band');
@@ -29,7 +30,11 @@ for (const theme of ['light', 'dark'] as const) {
       expect(backdrop!.y).toBe(header!.y);
       expect(backdrop!.y + backdrop!.height).toBeCloseTo(title!.y + title!.height);
       expect(backdrop!.width).toBe(header!.width);
-      const width = page.viewportSize()!.width;
+      const content = await page.locator('.page-title-band + div').boundingBox();
+      expect(content!.y).toBeCloseTo(backdrop!.y + backdrop!.height);
+      expect(content!.y).toBeGreaterThanOrEqual(viewport.height);
+      await expect(band.locator('p')).toHaveCount(0);
+      const { width } = viewport;
       if (info.project.name !== 'tablet') {
         await scenery.screenshot({ path: join(output, `${route}-${width}-${theme === 'light' ? 'paper' : 'plate'}.png`) });
       }

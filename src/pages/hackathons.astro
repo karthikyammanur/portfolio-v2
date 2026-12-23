@@ -39,11 +39,13 @@ const ordered = [...hackathons.hackathons].sort((a, b) =>
       <SectionTitle as="h1" id="hackathons-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>
         {site.hackathons.title}
       </SectionTitle>
-      <Body span={{ base: [1, 4], md: [4, 8], wide: [6, 12] }}>{site.hackathons.intro}</Body>
     </Container>
   </PageTitleBand>
   <Rule />
   <Band as="div">
+    <Container class="mb-5">
+      <Body span={{ base: [1, -1], md: [1, 7], wide: [1, 7] }}>{site.hackathons.intro}</Body>
+    </Container>
     {/* IndexRow binds its sole link to its title and its details to a stack.
         This view needs an event heading, a placement column, and a separately
         named project link. Compose the existing primitives without changing it. */}

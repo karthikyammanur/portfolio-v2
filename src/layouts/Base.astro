@@ -117,14 +117,27 @@ const archiveFontFace = `@font-face{font-family:Archivo;font-style:normal;font-w
 
   /*
    * The photo spans the header and title rows. Subgrid keeps the title in
-   * main and lets both rows size to their content at any viewport width.
+   * main. The shared minimum keeps the content below the full opening,
+   * and the rows can still grow when the header or title needs more room.
    */
   .page-opening {
     position: relative;
     isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
+    grid-template-rows: min-content auto auto;
+  }
+
+  .page-opening::before {
+    content: '';
+    grid-area: 1 / 1 / 3 / 2;
+    min-block-size: 100svh;
+    pointer-events: none;
+  }
+
+  .page-opening .page-title-band {
+    display: grid;
+    align-content: center;
   }
 
   .page-opening-header { grid-area: 1 / 1; }

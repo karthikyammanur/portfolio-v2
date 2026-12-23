@@ -50,8 +50,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(dimensions.originalWidth).toBeGreaterThan(0);
       expect(dimensions.originalWidth).toBe(dimensions.originalHeight);
       expect(dimensions.width).toBeCloseTo(dimensions.height, 1);
-      // Mobile gives the cover a narrower column than tablet and desktop, so the
-      // intro paragraph stays the LCP element. See the note in beyond.astro.
+      // Mobile gives the cover a narrower column than tablet and desktop.
       const wide = page.viewportSize()!.width >= 768;
       const gap = wide ? 24 : 16;
       const share = wide ? 2 / 5 : 1 / 3;
