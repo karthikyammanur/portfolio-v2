@@ -2,7 +2,7 @@
 // Each visit needs a fresh signed timestamp, including when JavaScript is off.
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
-import Base from '../layouts/Base.astro';
+import PhotoPage from '../layouts/PhotoPage.astro';
 import PageTitleBand from '../components/PageTitleBand.astro';
 import Band from '../components/primitives/Band.astro';
 import Container from '../components/primitives/Container.astro';
@@ -17,7 +17,7 @@ const copy = site.contact;
 // The same projection SiteFooter builds, minus the colophon link: this page is
 ---
 
-<Base title={copy.title} pagePlate="contact">
+<PhotoPage title={copy.title} pagePlate="contact">
   <PageTitleBand slot="title" labelledBy="contact-title">
     <Container>
       <Meta sectionLabel span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>{copy.direct_label}</Meta>
@@ -61,4 +61,4 @@ const copy = site.contact;
       */}
     </Container>
   </Band>
-</Base>
+</PhotoPage>

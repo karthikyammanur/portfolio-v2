@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
+import PhotoPage from '../../layouts/PhotoPage.astro';
 import ArchiveGrid, { type ArchiveEntry } from '../../components/ArchiveGrid.astro';
 import PageTitleBand from '../../components/PageTitleBand.astro';
 import Band from '../../components/primitives/Band.astro';
@@ -18,7 +18,7 @@ const entries: ArchiveEntry[] = locations.map((location) => ({
 }));
 ---
 
-<Base title={site.shell.navigation.archive} archive pagePlate="archive">
+<PhotoPage title={site.shell.navigation.archive} archive pagePlate="archive">
   <PageTitleBand slot="title" compact labelledBy="archive-title">
     <Container>
       <SectionTitle as="h1" id="archive-title" span={{ base: [1, 4], md: [1, 6], wide: [1, 8] }}>
@@ -34,7 +34,7 @@ const entries: ArchiveEntry[] = locations.map((location) => ({
       <ArchiveGrid entries={entries} as="nav" ariaLabel={site.archive.location_navigation} />
     </Container>
   </Band>
-</Base>
+</PhotoPage>
 
 <style>
   /* Split the former title/grid gap across the two bands. */

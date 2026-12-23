@@ -48,7 +48,8 @@ export const MIME_TYPES: Readonly<Record<Format, string>> = {
  * this list is deliberately short -- every entry multiplies storage and the
  * first-request latency for a cold image.
  */
-export const WIDTHS = [400, 800, 1200, 1600, 2400] as const;
+const MAX_ARCHIVE_WIDTH = 2400;
+export const WIDTHS = [400, 800, 1200, 1600, MAX_ARCHIVE_WIDTH] as const;
 
 export interface ImageUrlOptions {
   /** Target width in pixels. Height follows the source aspect ratio. */
@@ -56,7 +57,7 @@ export interface ImageUrlOptions {
   readonly format?: Format;
   /** Crop to an exact box. Omit to scale within the width. */
   readonly height?: number;
-  readonly titleBand?: boolean;
+  readonly grayscale?: boolean;
 }
 
 /**
@@ -67,8 +68,7 @@ export interface ImageUrlOptions {
  * height is given the crop becomes c_fill with automatic subject detection.
  */
 export function imageUrl(publicId: string, options: ImageUrlOptions): string {
-  const { width, format } = options;
-  const height = options.titleBand ? Math.min(320, Math.round(width * 0.56)) : options.height;
+  const { width, height, format, grayscale } = options;
 
   const transforms: string[] = [];
   if (height === undefined) {
@@ -76,9 +76,8 @@ export function imageUrl(publicId: string, options: ImageUrlOptions): string {
   } else {
     transforms.push(`w_${width}`, `h_${height}`, 'c_fill', 'g_auto');
   }
-  // Backgrounds never reveal color. Discard chroma before transfer.
-  if (options.titleBand) transforms.push('e_grayscale', width <= 400 ? 'q_15' : 'q_25');
-  else transforms.push(QUALITY);
+  if (grayscale) transforms.push('e_grayscale');
+  transforms.push(QUALITY);
   if (format !== undefined) transforms.push(`f_${format}`);
 
   const encoded = publicId.split('/').map(encodeURIComponent).join('/');
@@ -93,13 +92,34 @@ export function imageUrl(publicId: string, options: ImageUrlOptions): string {
  * descriptor would be a lie and the browser could pick it over a genuinely
  * larger candidate.
  */
-export function srcSet(publicId: string, format: Format, intrinsicWidth: number, titleBand = false): string {
-  const widths = WIDTHS.filter((width) => width <= intrinsicWidth && (!titleBand || width <= 1200));
-  // Always offer at least one candidate, even for an image smaller than the
-  // narrowest step.
-  if (widths.length === 0) widths.push(intrinsicWidth as (typeof WIDTHS)[number]);
+export function srcSet(publicId: string, format: Format, intrinsicWidth: number, archive = false): string {
+  const widths: number[] = WIDTHS.filter((width) => width <= intrinsicWidth);
+  // On the archive, keep the remaining detail in originals between rungs.
+  if (widths.length === 0 || (archive && intrinsicWidth < MAX_ARCHIVE_WIDTH && !widths.includes(intrinsicWidth))) {
+    widths.push(intrinsicWidth);
+  }
+  return widths.map((width) => `${imageUrl(publicId, { width, format })} ${width}w`).join(', ');
+}
 
-  return widths.map((width) => `${imageUrl(publicId, { width, format, titleBand })} ${width}w`).join(', ');
+const COVER_WIDTHS = [480, 640, 800, 1024, 1280, 1600, 1920, 2400, 3200] as const;
+
+// Most specific first. Sizes describe the width an image actually paints
+// after cover scales it to fill both axes of the viewport.
+export const COVER_SOURCES = [
+  { media: '(min-aspect-ratio: 3/2)', ratio: 16 / 9, sizes: 'max(100vw, calc(100svh * 16 / 9))' },
+  { media: '(min-aspect-ratio: 1/1)', ratio: 4 / 3, sizes: 'max(100vw, calc(100svh * 4 / 3))' },
+  { media: '(min-aspect-ratio: 2/3)', ratio: 3 / 4, sizes: 'max(100vw, 75svh)' },
+  { media: undefined, ratio: 1 / 2, sizes: 'max(100vw, 50svh)' },
+] as const;
+
+export function coverSrcSet(publicId: string, format: Format, width: number, height: number, ratio: number): string {
+  const limit = Math.min(width, Math.floor(height * ratio));
+  const widths: number[] = COVER_WIDTHS.filter((candidate) => candidate <= limit);
+  if ((widths.at(-1) ?? 0) < limit) widths.push(limit);
+  return widths.map((candidate) => {
+    const url = imageUrl(publicId, { width: candidate, height: Math.round(candidate / ratio), format, grayscale: true });
+    return `${url} ${candidate}w`;
+  }).join(', ');
 }
 
 /**
@@ -115,9 +135,9 @@ export const SIZES = {
   /** The archive grid: one column on phones, two on tablets, three above. */
   grid: '(max-width: 39.999rem) 100vw, (max-width: 63.999rem) 50vw, 33vw',
   /** A portrait archive tile: one across, then two, then three. */
-  archivePortrait: '(max-width: 767px) calc(100vw - 32px), (max-width: 1199px) 50vw, 33vw',
+  archivePortrait: '(width < 768px) calc(100vw - 32px), (width < 1200px) calc((100vw - 44px) / 2), calc((min(100vw - 32px, 1440px) - 24px) / 3)',
   /** A landscape archive tile: one across, then the width of two portrait tiles. */
-  archiveLandscape: '(max-width: 767px) calc(100vw - 32px), (max-width: 1199px) calc(100vw - 32px), 66vw',
+  archiveLandscape: '(width < 1200px) calc(100vw - 32px), calc((min(100vw - 32px, 1440px) * 2 - 12px) / 3)',
   /** A half-width figure inside body text. */
   half: '(max-width: 39.999rem) 100vw, 50vw',
 } as const;

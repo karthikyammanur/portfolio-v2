@@ -76,7 +76,12 @@ for (const theme of ['light', 'dark'] as const) {
       };
       const accent = resolve('--accent');
       const grey = resolve('--gray-500');
-      return [...main.querySelectorAll('.meta.default')].every((element) => getComputedStyle(element).color === grey) &&
+      const ink = resolve('--ink');
+      const metadata = [...main.querySelectorAll('.meta.default')];
+      return metadata.every((element) => {
+        const expected = element.closest('.page-title-band') ? ink : grey;
+        return getComputedStyle(element).color === expected;
+      }) &&
         [...main.querySelectorAll('.accent')].every((element) => getComputedStyle(element).color === accent) &&
         [...main.querySelectorAll('h2, a')].every((element) => getComputedStyle(element).color !== accent);
     })).toBe(true);

@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
+import PhotoPage from '../../layouts/PhotoPage.astro';
 import PageTitleBand from '../../components/PageTitleBand.astro';
 import Band from '../../components/primitives/Band.astro';
 import Container from '../../components/primitives/Container.astro';
@@ -16,7 +16,7 @@ const ordered = [...projects.projects].sort((a, b) =>
 const recordCount = `${ordered.length} ${site.work.records}`;
 ---
 
-<Base title={site.work.title} pagePlate="projects">
+<PhotoPage title={site.work.title} pagePlate="projects">
   <PageTitleBand slot="title" labelledBy="work-title">
     <Container>
       <Meta span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>
@@ -55,4 +55,4 @@ const recordCount = `${ordered.length} ${site.work.records}`;
       ))}
     </Container>
   </Band>
-</Base>
+</PhotoPage>

@@ -15,6 +15,7 @@ interface Props {
 const { image, caption, href, priority = false }: Props = Astro.props;
 const spans = archiveSpans(image);
 const style = [
+  `--archive-aspect-ratio:${image.width}/${image.height}`,
   `--archive-columns:${spans.base.columns}`,
   `--archive-rows:${spans.base.rows}`,
   `--archive-columns-md:${spans.md.columns}`,
@@ -57,14 +58,14 @@ const sizes = archiveSizePreset(image);
     margin: 0;
   }
 
-  :global(.archive-trigger) {
+  .archive-tile :global(.archive-trigger) {
     display: block;
     width: 100%;
     padding: 0;
     text-align: start;
   }
 
-  :global(.archive-trigger .label) {
+  .archive-tile :global(.archive-trigger .label) {
     display: block;
     width: 100%;
   }
@@ -77,16 +78,18 @@ const sizes = archiveSizePreset(image);
     position: relative;
     display: block;
     overflow: hidden;
+    aspect-ratio: var(--archive-aspect-ratio);
   }
 
   .archive-frame :global(picture),
   .archive-frame :global(img) {
     display: block;
     width: 100%;
+    height: 100%;
   }
 
   .archive-frame :global(img) {
-    height: auto;
+    object-fit: contain;
     filter: var(--image-filter);
   }
 

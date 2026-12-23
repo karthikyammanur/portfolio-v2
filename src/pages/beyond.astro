@@ -1,5 +1,5 @@
 ---
-import Base from '../layouts/Base.astro';
+import PhotoPage from '../layouts/PhotoPage.astro';
 import PageTitleBand from '../components/PageTitleBand.astro';
 import Band from '../components/primitives/Band.astro';
 import Body from '../components/primitives/Body.astro';
@@ -46,7 +46,7 @@ const proseBands = [
 ];
 ---
 
-<Base title={site.beyond.title} pagePlate="beyond">
+<PhotoPage title={site.beyond.title} pagePlate="beyond">
   <PageTitleBand slot="title" labelledBy="beyond-title">
     <Container>
       <SectionTitle as="h1" id="beyond-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>{site.beyond.title}</SectionTitle>
@@ -137,7 +137,7 @@ const proseBands = [
       <Body span={content}>{beyond.languages}</Body>
     </Container>
   </Band>
-</Base>
+</PhotoPage>
 
 <style>
   .album, .favorite, .archive-link {

@@ -344,8 +344,10 @@ shift from images is zero, not small.
 Brief 9.2 extends the monochrome background treatment to the title bands of Work,
 Experience, Hackathons, Beyond, Contact and Archive. Each uses its own archive
 photograph spanning at least the first viewport, cropped to cover behind the
-transparent masthead and title. Each opening uses the selected register's stock, ink and photo filter. Image opacity
-keeps the text legible. Backgrounds have no hover response or visible caption.
+transparent masthead and title. The selected register supplies the photo filter
+and a scrim protects the text. Cloudinary delivers separate crops for viewport
+shapes at the archive's normal quality. Backgrounds have no hover response or
+visible caption.
 Body content starts in the next section, on plain stock below the photo.
 
 These six layout decisions apply only to the homepage.
