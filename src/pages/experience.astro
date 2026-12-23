@@ -19,6 +19,7 @@
  * body across 6 to 11, matching the statement band on the index.
  */
 import Base from '../layouts/Base.astro';
+import PageTitleBand from '../components/PageTitleBand.astro';
 import Band from '../components/primitives/Band.astro';
 import Body from '../components/primitives/Body.astro';
 import Container from '../components/primitives/Container.astro';
@@ -65,7 +66,7 @@ function metaLines(entry: Experience): string[] {
 ---
 
 <Base title={site.experience.title}>
-  <Band rhythm="loose" labelledBy="experience-title">
+  <PageTitleBand page="experience" labelledBy="experience-title">
     <Container>
       <Meta span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>
         {`${all.length} ${site.experience.roles}`}
@@ -74,7 +75,7 @@ function metaLines(entry: Experience): string[] {
         {site.experience.title}
       </SectionTitle>
     </Container>
-  </Band>
+  </PageTitleBand>
   <Rule />
 
   <Band labelledBy="experience-roles">

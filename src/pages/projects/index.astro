@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageTitleBand from '../../components/PageTitleBand.astro';
 import Band from '../../components/primitives/Band.astro';
 import Container from '../../components/primitives/Container.astro';
 import ImagePlate from '../../components/primitives/ImagePlate.astro';
@@ -20,7 +21,7 @@ const recordCount = `${ordered.length} ${site.work.records}`;
 ---
 
 <Base title={site.work.title}>
-  <Band rhythm="loose" labelledBy="work-title">
+  <PageTitleBand page="projects" labelledBy="work-title">
     <Container>
       <Meta span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>
         {recordCount}
@@ -29,7 +30,7 @@ const recordCount = `${ordered.length} ${site.work.records}`;
         {site.work.title}
       </SectionTitle>
     </Container>
-  </Band>
+  </PageTitleBand>
   <Rule />
   <Band flush labelledBy="work-index-label">
     <Container class="mb-5">

@@ -56,6 +56,7 @@ type Props = (CloudinarySource | LocalSource) & {
   readonly class?: string;
   readonly loading?: 'lazy' | 'eager';
   /** Optional existing 400px AVIF candidate, embedded for a measured LCP slot. */
+  readonly titleBand?: boolean;
   readonly inlineAvif?: string;
   /** Local asset display width, independent of Cloudinary's presets. */
   readonly localSizes?: string;
@@ -84,6 +85,7 @@ const {
   class: className,
   loading,
   inlineAvif,
+  titleBand = false,
   localSizes = '100vw',
   localWidths,
   quality = 80,
@@ -122,7 +124,7 @@ if (alt === undefined) {
 const sizesAttr = SIZES[sizes];
 const fallbackWidth = Math.min(width, 1200);
 // The <img> fallback is the last resort: a browser that took neither <source>.
-const fallbackSrc = src ? undefined : imageUrl(publicId, { width: fallbackWidth });
+const fallbackSrc = src ? undefined : imageUrl(publicId, { width: fallbackWidth, titleBand });
 const loadingAttr = loading ?? (priority ? 'eager' : 'lazy');
 const widths = (localWidths ?? [320, 640, 960, 1280, 1600, 1920])
   .filter((candidate) => candidate < width);
@@ -142,8 +144,8 @@ widths.push(localWidths === undefined ? Math.min(width, 1920) : Math.min(width, 
       <source
         type={MIME_TYPES[format]}
         srcset={format === 'avif' && inlineAvif !== undefined
-          ? srcSet(publicId, format, width).replace(imageUrl(publicId, { width: 400, format }), inlineAvif)
-          : srcSet(publicId, format, width)}
+          ? srcSet(publicId, format, width, titleBand).replace(imageUrl(publicId, { width: 400, format, titleBand }), inlineAvif)
+          : srcSet(publicId, format, width, titleBand)}
         sizes={sizesAttr}
       />
     ))

@@ -47,6 +47,32 @@
     "journey": "03 / About",
     "postcards": "04 / Postcards"
   },
+  "page_plates": {
+    "projects": {
+      "public_id": "IMG_20230518_141343",
+      "alt": "Castle towers rising against a cloudy sky"
+    },
+    "experience": {
+      "public_id": "WhatsApp_Image_2026-09-16_at_5.15.54_PM",
+      "alt": "Sunset over the open ocean"
+    },
+    "hackathons": {
+      "public_id": "IMG_8493",
+      "alt": "Snow covering the ground beneath a sunset sky"
+    },
+    "beyond": {
+      "public_id": "IMG_6480",
+      "alt": "A concert stage lit by red lights"
+    },
+    "contact": {
+      "public_id": "IMG_20230518_193419__01",
+      "alt": "Palm trees reaching into the evening sky"
+    },
+    "archive": {
+      "public_id": "IMG_0406",
+      "alt": "Waves rolling toward a sandy beach"
+    }
+  },
   "index_plate": {
     "public_id": "IMG_4992",
     "caption": "The birds pt one",

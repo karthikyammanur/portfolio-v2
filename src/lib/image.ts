@@ -12,7 +12,7 @@
  * actually receives invisible from the codebase and untestable from here.
  * Explicit types mean the markup states the contract.
  *
- * NO GRAYSCALE TRANSFORM. The archive shows color on hover and in the lightbox,
+ * NO GRAYSCALE TRANSFORM for foreground images. The archive shows color on hover and in the lightbox,
  * so the same asset serves both states and the desaturation is a CSS filter
  * (docs/design-addendum.md section 5). Baking e_grayscale into the URL would
  * double the derived assets and make the hover state impossible.
@@ -56,6 +56,7 @@ export interface ImageUrlOptions {
   readonly format?: Format;
   /** Crop to an exact box. Omit to scale within the width. */
   readonly height?: number;
+  readonly titleBand?: boolean;
 }
 
 /**
@@ -66,7 +67,8 @@ export interface ImageUrlOptions {
  * height is given the crop becomes c_fill with automatic subject detection.
  */
 export function imageUrl(publicId: string, options: ImageUrlOptions): string {
-  const { width, height, format } = options;
+  const { width, format } = options;
+  const height = options.titleBand ? Math.min(320, Math.round(width * 0.56)) : options.height;
 
   const transforms: string[] = [];
   if (height === undefined) {
@@ -74,7 +76,9 @@ export function imageUrl(publicId: string, options: ImageUrlOptions): string {
   } else {
     transforms.push(`w_${width}`, `h_${height}`, 'c_fill', 'g_auto');
   }
-  transforms.push(QUALITY);
+  // Backgrounds never reveal color. Discard chroma before transfer.
+  if (options.titleBand) transforms.push('e_grayscale', width <= 400 ? 'q_15' : 'q_25');
+  else transforms.push(QUALITY);
   if (format !== undefined) transforms.push(`f_${format}`);
 
   const encoded = publicId.split('/').map(encodeURIComponent).join('/');
@@ -89,13 +93,13 @@ export function imageUrl(publicId: string, options: ImageUrlOptions): string {
  * descriptor would be a lie and the browser could pick it over a genuinely
  * larger candidate.
  */
-export function srcSet(publicId: string, format: Format, intrinsicWidth: number): string {
-  const widths = WIDTHS.filter((width) => width <= intrinsicWidth);
+export function srcSet(publicId: string, format: Format, intrinsicWidth: number, titleBand = false): string {
+  const widths = WIDTHS.filter((width) => width <= intrinsicWidth && (!titleBand || width <= 1200));
   // Always offer at least one candidate, even for an image smaller than the
   // narrowest step.
   if (widths.length === 0) widths.push(intrinsicWidth as (typeof WIDTHS)[number]);
 
-  return widths.map((width) => `${imageUrl(publicId, { width, format })} ${width}w`).join(', ');
+  return widths.map((width) => `${imageUrl(publicId, { width, format, titleBand })} ${width}w`).join(', ');
 }
 
 /**

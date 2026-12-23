@@ -3,6 +3,7 @@
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 import Base from '../layouts/Base.astro';
+import PageTitleBand from '../components/PageTitleBand.astro';
 import Band from '../components/primitives/Band.astro';
 import Container from '../components/primitives/Container.astro';
 import SectionTitle from '../components/primitives/SectionTitle.astro';
@@ -17,7 +18,7 @@ const copy = site.contact;
 ---
 
 <Base title={copy.title}>
-  <Band rhythm="loose" labelledBy="contact-title">
+  <PageTitleBand page="contact" labelledBy="contact-title">
     <Container>
       <Meta sectionLabel span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>{copy.direct_label}</Meta>
       <SectionTitle as="h1" id="contact-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 9] }}>
@@ -25,7 +26,7 @@ const copy = site.contact;
       </SectionTitle>
       <Body span={{ base: [1, 5], md: [1, 7], wide: [1, 7] }}>{copy.intro}</Body>
     </Container>
-  </Band>
+  </PageTitleBand>
 
   <Rule />
 

@@ -25,6 +25,7 @@ interface Props {
    * rule -- a section header immediately above index rows. The mockup's
    * `96px 64px 24px`.
    */
+  readonly continuation?: boolean;
   readonly flush?: boolean;
   /** id of the heading that names this section, for aria-labelledby. */
   readonly labelledBy?: string;
@@ -35,12 +36,13 @@ const {
   as: Tag = 'section',
   rhythm = 'tight',
   flush = false,
+  continuation = false,
   labelledBy,
   class: className,
 }: Props = Astro.props;
 ---
 
-<Tag class:list={['band', rhythm, { flush }, className]} aria-labelledby={labelledBy}>
+<Tag class:list={['band', rhythm, { flush, continuation }, className]} aria-labelledby={labelledBy}>
   <slot />
 </Tag>
 
@@ -89,4 +91,5 @@ const {
       padding-block-end: var(--space-5);
     }
   }
+  .band.continuation { padding-block-start: 0; }
 </style>

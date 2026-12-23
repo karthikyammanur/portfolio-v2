@@ -94,7 +94,8 @@ for (const theme of ['light', 'dark'] as const) {
 
     await page.goto('/experience/');
     await loadLocalImages(page);
-    await expect(page.locator('main img')).toHaveCount(0);
+    await expect(page.locator('main img')).toHaveCount(1);
+    await expect(page.locator('.page-title-band img')).toHaveCount(1);
     expect(await page.evaluate(() => Reflect.get(window, '__imageCLS'))).toBe(0);
   });
 }

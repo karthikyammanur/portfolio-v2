@@ -16,9 +16,11 @@ describe('local evidence assets', () => {
     expect(projectImageHref({ live_url: live, demo_video: demo, repo })).toBe(expected);
   });
 
-  it('keeps experience text-only, including entries whose source image is retained', () => {
+  it('keeps experience entries text-only, including entries whose source image is retained', () => {
     const html = readFileSync('dist/client/experience/index.html', 'utf8');
-    expect(html).not.toContain('<img');
+    const images = html.match(/<img\b[^>]*>/g) ?? [];
+    expect(images).toHaveLength(1);
+    expect(images[0]).toContain(site.page_plates.experience.alt);
     expect(html).not.toContain('data-local-image');
   });
   for (const [kind, entries, count, imageless] of [

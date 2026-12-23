@@ -341,6 +341,12 @@ shift from images is zero, not small.
 
 ## 6. Homepage (brief 9.0)
 
+Brief 9.2 extends the monochrome background treatment to the title bands of Work,
+Experience, Hackathons, Beyond, Contact and Archive. Each uses its own archive
+photograph, cropped to cover. The band always uses Plate stock, ink and photo
+filter. Image opacity keeps the text legible. Backgrounds have no hover response
+or visible caption. The archive grid follows the selected register below its title.
+
 These six layout decisions apply only to the homepage.
 
 1. The birds photograph fills the opening viewport, cropping to cover without
