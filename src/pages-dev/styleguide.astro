@@ -421,7 +421,6 @@ const gridCells = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2,
       [
         { label: 'glyph none / link', props: { href: '#top' } },
         { label: 'glyph bracket / link', props: { href: '#top', glyph: 'bracket' as const } },
-        { label: 'glyph arrow / link', props: { href: '#top', glyph: 'arrow' as const } },
         { label: 'bordered / link', props: { href: '#top', bordered: true } },
         {
           label: 'bordered / bracket / link',
@@ -430,7 +429,7 @@ const gridCells = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2,
         { label: 'button / type submit', props: { type: 'submit' as const } },
         { label: 'button / bordered', props: { type: 'button' as const, bordered: true } },
         {
-          label: 'external / implies the arrow glyph',
+          label: 'external / new tab',
           props: { href: 'https://github.com/karthikyammanur', external: true },
         },
         { label: 'disabled / button', props: { type: 'button' as const, disabled: true } },

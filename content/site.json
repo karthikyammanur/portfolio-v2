@@ -42,9 +42,9 @@
   "hero_subline": "interested in: swe, data, ai systems, agentic engineering, GPU architecture, CUDA, VLSI, ml infra, shipping things",
   "index_labels": {
     "statement": "01 / Statement",
-    "selected_work": "03 / Selected work",
+    "selected_work": "02 / Selected work",
     "figure": "Fig. 01",
-    "journey": "02 / About",
+    "journey": "03 / About",
     "postcards": "04 / Postcards"
   },
   "index_plate": {
@@ -144,7 +144,7 @@
     "Twelve columns, 12px gutters",
     "Built with Astro, deployed on Vercel"
   ],
-  "colophon_italic": "Every number on this site is traceable to something that was actually measured.",
+  "colophon_italic": "Built by hand, in plain HTML and CSS, with almost no JavaScript.",
   "beyond": {
     "title": "Beyond",
     "intro": "Away from the work, these are the things I keep coming back to.",
@@ -160,7 +160,7 @@
     "archive_link": "View the photo archive",
     "archive_intro": "The photographs live in the archive, organized by location."
   },
-  "colophon_origin": "The two-register design takes its starting point from The Weeknd's House of Balloons.",
+  "colophon_origin": "Website design inspired by The Weeknd's House of Balloons.",
   "images": {
     "projects": {
       "pondr": "Adaptive-learning landing page.",
@@ -195,7 +195,8 @@
     "postcards_title": "Places I've pointed a camera at",
     "previous": "Previous photo",
     "next": "Next photo",
-    "archive": "View the full archive"
+    "archive": "View the full archive",
+    "view_all": "View all work"
   },
   "journey_photos": {
     "Denver, Colorado": {
@@ -211,8 +212,8 @@
       "alt": "Downtown Houston lit up at night above the freeway."
     },
     "Dallas, Texas": {
-      "public_id": "IMG_8493",
-      "alt": "Sunset over snow and bare trees in Dallas."
+      "public_id": "IMG_3077",
+      "alt": "Downtown Dallas towers above bare winter trees on a clear day."
     }
   },
   "postcards": [

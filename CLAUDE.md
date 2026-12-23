@@ -44,6 +44,14 @@ running `fnm use` by hand, because the manual step is exactly what gets forgotte
 ends with it.
 
 While working: run only lint, typecheck, and the tests for files you touched. Run pnpm verify once at the end.
+
+Small changes skip the local `pnpm verify` (Karthik, 2026-12-23): copy, a photo swap, reordering
+sections, removing a glyph or similar. Run lint, typecheck, and the tests that cover what changed,
+then push and let CI run the full verify and Lighthouse. Report CI's result; if it fails, fix it
+immediately. Before running anything, grep for every place that pins what you changed (schema
+literals in `src/lib/site.ts`, e2e expectations) so the first run passes. Bigger changes still run
+`pnpm verify` locally before pushing: new features, layout or performance work, and anything
+touching data, schemas, the extractor, or the private-field allowlist.
 Run pnpm lh and pnpm shots only when the brief asks for them or the change affects layout, images, or loading.
 
 `pnpm shots` is deliberately NOT in it: both playwright configs bind port 4321, so

@@ -228,12 +228,12 @@ test('route marker and aria-current move together', async ({ page }) => {
   }
 });
 
-test('links follow the arrow convention and keyboard focus is visible', async ({ page }) => {
+test('links carry no arrow glyph, external links open a new tab, and keyboard focus is visible', async ({ page }) => {
   await open(page, 'light');
   for (const link of await page.locator('header a, footer a').all()) {
     const href = await link.getAttribute('href');
-    const external = href?.startsWith('https:') || href?.startsWith('mailto:');
-    expect(await link.evaluate((element) => element.classList.contains('glyph-arrow'))).toBe(Boolean(external));
+    expect(await link.evaluate((element) => getComputedStyle(element.querySelector('.label') ?? element, '::after').content)).not.toContain('\u2192');
+    if (href?.startsWith('https:')) await expect(link).toHaveAttribute('target', '_blank');
   }
   // The wordmark is the first focusable thing on every page: it is a real link
   // to the index and it precedes the navigation in the document.

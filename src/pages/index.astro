@@ -67,6 +67,38 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
       </Container>
     </Band>
     <Rule />
+    <Band labelledBy="work">
+      <Container>
+        <Meta as="h2" id="work" span={full}>{labels.selected_work}</Meta>
+        {products.map((project) => {
+          const src = localImage('projects', project.slug);
+          return <article class="product">
+            {src && <Image src={src} localSizes="(min-width: 768px) 50vw, 100vw" alt={site.images.projects[project.slug]!} />}
+            <Meta as="div">{home.shipped}</Meta>
+            <RowTitle as="h3">{project.name}</RowTitle>
+            <Body><Inline text={project.lead} /></Body>
+            <Control href={`/projects/${project.slug}`}>{home.read}</Control>
+          </article>;
+        })}
+        <article class="feature">
+          <div>
+            <Meta as="div">{home.research}</Meta>
+            <RowTitle as="h3">{research.name}</RowTitle>
+          </div>
+          <div>
+            {overview.map(({ heading, blocks }) => blocks.map((block) =>
+              block.kind === 'paragraph' && <Body>
+                <strong>{heading}.</strong> <Inline text={block.text} />
+              </Body>))}
+            <Control href={`/projects/${research.slug}`}>{home.read}</Control>
+          </div>
+        </article>
+        <div class="all-work">
+          <Control href="/projects/" bordered>{home.view_all}</Control>
+        </div>
+      </Container>
+    </Band>
+    <Rule />
     <Band labelledBy="journey">
       <Container>
         <div class="intro sticky-intro">
@@ -87,35 +119,6 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
             </li>;
           })}
         </ol>
-      </Container>
-    </Band>
-    <Rule />
-    <Band labelledBy="work">
-      <Container>
-        <Meta as="h2" id="work" span={full}>{labels.selected_work}</Meta>
-        {products.map((project) => {
-          const src = localImage('projects', project.slug);
-          return <article class="product">
-            {src && <Image src={src} localSizes="(min-width: 768px) 50vw, 100vw" alt={site.images.projects[project.slug]!} />}
-            <Meta as="div">{home.shipped}</Meta>
-            <RowTitle as="h3">{project.name}</RowTitle>
-            <Body><Inline text={project.lead} /></Body>
-            <Control href={`/projects/${project.slug}`} glyph="arrow">{home.read}</Control>
-          </article>;
-        })}
-        <article class="feature">
-          <div>
-            <Meta as="div">{home.research}</Meta>
-            <RowTitle as="h3">{research.name}</RowTitle>
-          </div>
-          <div>
-            {overview.map(({ heading, blocks }) => blocks.map((block) =>
-              block.kind === 'paragraph' && <Body>
-                <strong>{heading}.</strong> <Inline text={block.text} />
-              </Body>))}
-            <Control href={`/projects/${research.slug}`} glyph="arrow">{home.read}</Control>
-          </div>
-        </article>
       </Container>
     </Band>
     <Rule />
@@ -140,7 +143,7 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
               </figure>)}
             </div>
             <div class="archive-link">
-              <Control href="/archive/" filled glyph="arrow">{home.archive}</Control>
+              <Control href="/archive/" filled>{home.archive}</Control>
             </div>
           </Container>
         </div>
@@ -296,7 +299,11 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
   .home :global(.section-title), .home .product :global(p),
   .journey :global(p), .journey :global(img), .product :global(.meta) { margin-top: var(--space-4); }
 
-  .intro, .feature, .product, .journey, .post-heading, .strip, .archive-link { grid-column: 1 / -1; }
+  .intro, .feature, .product, .journey, .post-heading, .strip, .archive-link, .all-work { grid-column: 1 / -1; }
+  .all-work { margin-top: var(--space-6); }
+
+  /* One slot shape for every stop, portrait sources included. */
+  .journey :global(img) { aspect-ratio: 4 / 3; object-fit: cover; }
   .product, .strip, .archive-link { margin-top: var(--space-5); }
 
   .feature {

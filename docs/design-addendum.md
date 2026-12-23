@@ -362,7 +362,8 @@ These six layout decisions apply only to the homepage.
    The final stop uses an accent marker and label.
 
 The name sits on the left above a right-aligned interests box. One italic line of copy wraps inside the frame without a separate label. On short screens the box moves below the photo. The figure caption follows the photo.
-On plain ground the bands run 01 / Statement, 02 / About, 03 / Selected work,
+On plain ground the bands run 01 / Statement, 02 / Selected work (ending in a
+"View all work" link to /projects/), 03 / About,
 04 / Postcards, followed by the shared colophon. The first statement paragraph
 uses the row-title scale. The complete project index keeps its measured plate.
 

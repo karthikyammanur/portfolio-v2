@@ -29,12 +29,12 @@ interface Props {
   readonly href?: string;
   /** Renders a <button>. Mutually exclusive with `href`. */
   readonly type?: 'button' | 'submit' | 'reset';
-  /** `bracket` wraps in [ ], `arrow` appends the right arrow, `none` is bare text. */
-  readonly glyph?: 'bracket' | 'arrow' | 'none';
+  /** `bracket` wraps in [ ], `none` is bare text. No control carries an arrow (removed 2026-12-22). */
+  readonly glyph?: 'bracket' | 'none';
   /** Draw the 1px --ink border. Off by default: most controls here are text-only. */
   readonly filled?: boolean;
   readonly bordered?: boolean;
-  /** Opens in a new tab, and says so to assistive tech. Implies the arrow glyph. */
+  /** Opens in a new tab, and says so to assistive tech. */
   readonly external?: boolean;
   readonly disabled?: boolean;
   /** Overrides the accessible name when the visible text is not enough on its own. */
@@ -77,13 +77,10 @@ if (current && (href === undefined || external)) {
 }
 
 const Tag = href === undefined ? 'button' : 'a';
-// External links get the arrow whether or not the caller asked, so the
-// vocabulary stays consistent: every link that leaves the site is marked.
-const resolvedGlyph = external ? 'arrow' : glyph;
 ---
 
 <Tag
-  class:list={['control', `glyph-${resolvedGlyph}`, { filled, bordered, disabled }, className]}
+  class:list={['control', `glyph-${glyph}`, { filled, bordered, disabled }, className]}
   href={href}
   type={type}
   aria-label={ariaLabel}
@@ -155,7 +152,7 @@ const resolvedGlyph = external ? 'arrow' : glyph;
   }
 
   /*
-   * Bracket and arrow are decoration and must not reach the accessible name,
+   * Brackets are decoration and must not reach the accessible name,
    * so they are generated content rather than text nodes. A screen reader
    * announces "EXPLORE", not "left bracket EXPLORE right bracket".
    */
@@ -167,11 +164,6 @@ const resolvedGlyph = external ? 'arrow' : glyph;
   .glyph-bracket .label::after {
     content: "]";
     margin-inline-start: var(--space-2);
-  }
-
-  /* U+2192. Present in the shipped subset -- see scripts/subset-font.py. */
-  .glyph-arrow .label::after {
-    content: " \2192";
   }
 
   /*

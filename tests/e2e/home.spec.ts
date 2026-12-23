@@ -48,9 +48,10 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('.interests [data-editorial-serif]')).toHaveText(site.hero_subline);
     await expect(page.locator('main section')).toHaveCount(4);
     await expect(page.locator('main h2')).toHaveText([
-      site.index_labels.statement, site.home.journey_title, site.index_labels.selected_work, site.home.postcards_title,
+      site.index_labels.statement, site.index_labels.selected_work, site.home.journey_title, site.home.postcards_title,
     ]);
     await expect(page.locator('article h3')).toHaveText([...selected.slice(1), selected[0]!].map((project) => project.name));
+    await expect(page.getByRole('link', { name: site.home.view_all })).toHaveAttribute('href', '/projects/');
     const feature = page.locator('.feature');
     await expect(feature).toContainText(site.home.research);
     await expect(feature.locator('p')).toHaveCount(2);

@@ -591,7 +591,7 @@ Specification:
 - No fills at rest. Hover inverts to `--black` background with `--paper` text, or shifts the border to `--accent-blue`. Pick one convention and hold it.
 - Focus state is a visible 1px `--accent-blue` outline offset 2px. This is required, not optional, and must never be removed with `outline: none`.
 
-Bracket and arrow characters (`[ ]`, `↗`, `→`) are part of the vocabulary here because the aesthetic is a technical-archival one. Use them consistently across all controls or not at all. Do not append an arrow to only some links.
+Bracket characters (`[ ]`) are part of the vocabulary here because the aesthetic is a technical-archival one. Use them consistently across all controls or not at all. No control carries an appended arrow: Karthik removed the arrow glyph sitewide on 2026-12-22, external links included. External links still open a new tab and say so to assistive tech.
 
 ---
 

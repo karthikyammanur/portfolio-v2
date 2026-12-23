@@ -87,6 +87,7 @@ export const SiteSchema = z.object({
     previous: prose(),
     next: prose(),
     archive: prose(),
+    view_all: prose(),
   }).strict(),
   journey_photos: z.record(z.string().refine((place) => profile.display_journey.slice(0, -1).some((stop) => stop.place === place)),
     z.union([
@@ -95,10 +96,10 @@ export const SiteSchema = z.object({
     ]).nullable()),
   postcards: z.array(z.object({ public_id: archiveId, caption: prose() }).strict()).min(4).max(6),
   index_labels: z.object({
-    journey: z.literal('02 / About'),
+    journey: z.literal('03 / About'),
     postcards: z.literal('04 / Postcards'),
     statement: z.literal('01 / Statement'),
-    selected_work: z.literal('03 / Selected work'),
+    selected_work: z.literal('02 / Selected work'),
     figure: z.literal('Fig. 01'),
   }).strict(),
   index_plate: z.object({
