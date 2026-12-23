@@ -35,10 +35,11 @@ for (const theme of ['light', 'dark'] as const) {
     await expectJsonCopy(page);
     const rows = page.locator('main ol > li');
     await expect(rows).toHaveCount(6);
+    // The heading link carries a screen-reader-only new-tab note after the title.
     await expect(rows.locator('h2')).toHaveText([
       'HackAI 2026', 'Hacks for Hackers 2026', 'HackUTD 2025',
       'HackRice 2025', 'HackAI 2025', 'HackUTD 2024',
-    ]);
+    ].map((title) => new RegExp(`^${title}(?: ${site.shell.new_tab.replace(/[()]/g, '\\$&')})?$`)));
     await expect(page.locator('main .accent')).toHaveText(
       ordered.filter((event) => event.award !== null).map((event) => event.award!),
     );
@@ -50,6 +51,13 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(row.locator('time')).toHaveText(event.dates!);
       await expect(row.locator('time')).toHaveAttribute('datetime', event.dates!);
       const project = projects.projects.find((project) => project.slug === event.slug)!;
+      const heading = row.locator('h2 a');
+      if (project.devpost === null) {
+        await expect(heading).toHaveCount(0);
+      } else {
+        await expect(heading).toHaveAttribute('href', project.devpost);
+        await expect(heading).toHaveAttribute('target', '_blank');
+      }
       const link = row.getByRole('link', { name: event.name });
       await expect(link).toHaveAttribute('href', `/projects/${event.slug}`);
       await expect(row.locator('.project .body')).toHaveText(project.tagline);
