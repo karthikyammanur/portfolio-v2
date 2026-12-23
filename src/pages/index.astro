@@ -252,7 +252,10 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
     color: var(--ink);
     background-color: var(--paper);
     height: 100vh;
-    height: 100dvh;
+    /* svh, not dvh: a phone browser grows dvh as its toolbar collapses on the
+     * first scroll, which resized the hero and rescaled the cover photo
+     * mid-scroll, reading as a zoom (brief 9.1). svh stays put. */
+    height: 100svh;
     grid-template-rows: 1fr;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -273,7 +276,7 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
 
   .hero :global(.hero-title) {
     width: fit-content;
-    font-size: min(calc(var(--text-hero) * 1.19), 18dvh, 15.2vw);
+    font-size: min(calc(var(--text-hero) * 1.19), 18svh, 15.2vw);
   }
 
   .hero :global(img) {
@@ -394,7 +397,7 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
     /* 12.35% of the introduction container's width, from the viewport. A
      * container query here cost a ~120ms style and layout long task, which
      * failed the homepage TBT budget, measured in 9.0. */
-    .hero :global(.hero-title) { font-size: min(calc(min(100vw - var(--space-6), 1440px) * 0.1235), 20dvh); }
+    .hero :global(.hero-title) { font-size: min(calc(min(100vw - var(--space-6), 1440px) * 0.1235), 20svh); }
     .interests { grid-column: 5 / -1; }
     .intro { grid-column: 1 / 4; }
     .feature { grid-template-columns: 2fr 3fr; gap: var(--space-6); }
@@ -417,7 +420,7 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
   }
 
   @media (height < 480px) {
-    .hero :global(.hero-title) { font-size: min(12.35dvh, calc(var(--text-hero) * 0.95)); }
+    .hero :global(.hero-title) { font-size: min(12.35svh, calc(var(--text-hero) * 0.95)); }
   }
 
   @media (height < 680px) {
@@ -431,8 +434,8 @@ const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
    * the header from the name, so a phone browser's ~660px viewport keeps the box. */
   @media (height < 540px), (width < 768px) and (height < 620px), (width < 375px) and (height < 660px) {
     .hero { height: auto; }
-    .hero :global(picture) { height: 100dvh; align-self: start; }
-    .hero :global(.introduction) { grid-template-rows: 100dvh auto; }
+    .hero :global(picture) { height: 100svh; align-self: start; }
+    .hero :global(.introduction) { grid-template-rows: 100svh auto; }
     .hero :global(.hero-title) { margin-bottom: var(--space-2); }
     .interests { grid-column: 2 / -1; }
   }
