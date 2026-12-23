@@ -33,20 +33,27 @@ const publishedProse = [
 ].filter((text): text is string => text !== null);
 
 describe('projects content boundary', () => {
-  it('publishes seventeen typed project records, each with its "On the site" section', () => {
-    expect(projects.projects).toHaveLength(17);
+  it('publishes eighteen typed project records, each with its "On the site" section', () => {
+    expect(projects.projects).toHaveLength(18);
     for (const project of typedProjects) {
       expect(ProjectSchema.safeParse(project).success, project.slug).toBe(true);
       expect(project.lead.length, project.slug).toBeGreaterThan(0);
+      if (project.name === 'Pop-kernel') {
+        expect(project.sections.map((section) => section.heading))
+          .toEqual(['The problem', 'The idea', 'How it works', 'Where it stands']);
+        const diagram = project.sections[2]!.blocks.find((block) => block.kind === 'diagram');
+        expect(diagram?.label).toBe('Writer model writes a kernel, Breaker model writes tests to break it, Real GPU runs both and decides, Both models learn from the result');
+        continue;
+      }
       expect(project.sections.map((section) => section.heading).slice(0, 2), project.slug)
         .toEqual(['What it does', 'How it works']);
     }
   });
 
-  it('renders ten diagrams, every one as static SVG with intrinsic dimensions', () => {
+  it('renders eleven diagrams, every one as static SVG with intrinsic dimensions', () => {
     const diagrams = typedProjects.flatMap((project) => project.sections.flatMap((section) =>
       section.blocks.filter((block) => block.kind === 'diagram')));
-    expect(diagrams).toHaveLength(10);
+    expect(diagrams).toHaveLength(11);
     for (const diagram of diagrams) {
       expect(diagram.svg).toMatch(new RegExp(`^<svg [^>]*width="${diagram.width}" height="${diagram.height}"`));
     }
@@ -89,7 +96,7 @@ describe('projects content boundary', () => {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/agentflow/i);
     }
     const records = readdirSync(join(root, 'projects'), { withFileTypes: true }).filter((entry) => entry.isDirectory());
-    expect(records).toHaveLength(17);
+    expect(records).toHaveLength(18);
   });
 
   it('drops missing and unverified metric rows from experiences', () => {

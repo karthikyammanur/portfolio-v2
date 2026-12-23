@@ -3,65 +3,417 @@ import Base from '../layouts/Base.astro';
 import Band from '../components/primitives/Band.astro';
 import Container from '../components/primitives/Container.astro';
 import HeroTitle from '../components/primitives/HeroTitle.astro';
+import Meta from '../components/primitives/Meta.astro';
+import EditorialSerif from '../components/primitives/EditorialSerif.astro';
+import Body from '../components/primitives/Body.astro';
+import Rule from '../components/primitives/Rule.astro';
+import SectionTitle from '../components/primitives/SectionTitle.astro';
+import RowTitle from '../components/primitives/RowTitle.astro';
+import Control from '../components/primitives/Control.astro';
+import Image from '../components/Image.astro';
+import Inline from '../components/Inline.astro';
+import denver from '../assets/home/journey/denver.jpg';
+import india from '../assets/home/journey/india.jpg';
+import { SIZES } from '../lib/image.ts';
 import { site } from '../lib/site.ts';
+import { localImage } from '../lib/local-images.ts';
 import profile from '../../content/profile.json';
 import projects from '../../content/projects.json';
 import gallery from '../../content/gallery.json';
-import EditorialSerif from '../components/primitives/EditorialSerif.astro';
-import Meta from '../components/primitives/Meta.astro';
-import Body from '../components/primitives/Body.astro';
-import Rule from '../components/primitives/Rule.astro';
-import IndexRow from '../components/primitives/IndexRow.astro';
-import ImagePlate from '../components/primitives/ImagePlate.astro';
+import type { Project } from '../../scripts/schema.ts';
 
-const selected = projects.projects.filter((project) => project.index_order !== null)
+const journeyImages = { denver, india };
+const { home, index_labels: labels } = site;
+const [research, ...products] = (projects.projects as Project[])
+  .filter((project) => project.index_order !== null)
   .sort((a, b) => a.index_order! - b.index_order!);
-const plate = gallery.images.find((image) => image.public_id === site.index_plate.public_id)!;
-const prosePlacement = { base: [1, 4], md: [3, 8], wide: [6, 12] } as const;
+if (!research || products.length !== 2) {
+  throw new Error('Expected one research project and two shipped projects.');
+}
+const overview = research.sections.filter(({ heading }) =>
+  heading === 'The problem' || heading === 'The idea');
+
+function photo(publicId: string) {
+  const { width, height, blur } = gallery.images.find((item) => item.public_id === publicId)!;
+  return { publicId, width, height, blur };
+}
+const full = { base: [1, -1] } as const;
+const right = { base: [1, -1], md: [4, -1], wide: [6, -1] } as const;
 ---
 
 <Base title={profile.display_name}>
-  <Band rhythm="loose">
-    <Container>
-      <HeroTitle lines={site.hero} span={{ base: [1, 5], md: [1, 9], wide: [1, 10] }} />
-      <Container span={{ base: [2, 5], md: [5, 9], wide: [8, -1] }} class="mt-9">
-        <EditorialSerif text={site.hero_subline} span={{ base: [1, -1] }} />
-      </Container>
-    </Container>
-  </Band>
-  <Rule />
-  <Band>
-    <Container>
-      <Meta span={{ base: [1, 4], md: [1, 3], wide: [1, 4] }}>{site.index_labels.statement}</Meta>
-      <Container span={prosePlacement} class="gap-y-5!">
-        {site.statement.map((paragraph) => <Body span={{ base: [1, -1] }}>{paragraph}</Body>)}
-      </Container>
-    </Container>
-  </Band>
-  <Rule />
-  <Band flush>
-    <Container class="mb-5">
-      <Meta span={{ base: [1, 4], wide: [1, 4] }}>{site.index_labels.selected_work}</Meta>
-      <Meta span={{ base: [4, 5], md: [8, 9], wide: [12, -1] }} align="end" tone="accent">{String(selected.length).padStart(2, '0')}</Meta>
-    </Container>
-    <Rule />
-    {[
-      selected.slice(0, 3), selected.slice(3),
-    ].map((rows, group) => (
-      <Fragment>
-        {group === 1 && <Fragment>
-          <ImagePlate publicId={plate.public_id} width={plate.width} height={plate.height} blur={plate.blur}
-            alt={site.index_plate.alt} caption={`${site.index_labels.figure} / ${site.index_plate.caption}`} />
-          <Rule />
-        </Fragment>}
-        <Container as="ol" start={rows[0]!.index_order!} class="gap-y-0!">
-          {rows.map((project, i) => <IndexRow headingLevel="h2" divided={i > 0}
-            index={String(project.index_order).padStart(2, '0')} title={project.name}
-            description={project.tagline} stack_primary={project.stack_primary} award={project.award}
-            status={project.award === null ? project.status : null}
-            year={project.date_start?.slice(0, 4) ?? project.dates ?? ''} href={`/projects/${project.slug}`} />)}
+  <div class="home">
+    <figure>
+      <div class="hero fixed-plate">
+        <Image {...photo(site.index_plate.public_id)} alt={site.index_plate.alt} priority sizes="full" />
+        <Container class="introduction">
+          <HeroTitle lines={site.hero} span={{ base: [1, -1], md: [1, 9], wide: [1, 10] }} />
+          <div class="interests">
+            <EditorialSerif text={site.hero_subline} />
+          </div>
         </Container>
-      </Fragment>
-    ))}
-  </Band>
+      </div>
+      <figcaption><Container>
+        <Meta span={full}>{labels.figure} / {site.index_plate.caption}</Meta>
+      </Container></figcaption>
+    </figure>
+    <Band labelledBy="statement">
+      <Container>
+        <Meta as="h2" id="statement" span={{ base: [1, 4] }}>{labels.statement}</Meta>
+        <Container span={{ ...right, base: [2, -1] }} class="gap-y-5!">
+          <Body span={full} class="opening">{site.statement[0]}</Body>
+          <Body span={full}>{site.statement[1]}</Body>
+        </Container>
+      </Container>
+    </Band>
+    <Rule />
+    <Band labelledBy="journey">
+      <Container>
+        <div class="intro sticky-intro">
+          <Meta sectionLabel>{labels.journey}</Meta>
+          <SectionTitle as="h2" id="journey">{home.journey_title}</SectionTitle>
+        </div>
+        <ol class="journey">
+          {profile.display_journey.map((stop, index) => {
+            const last = index === profile.display_journey.length - 1;
+            const choice = site.journey_photos[stop.place];
+            return <li>
+              <Meta tone={last ? 'accent' : 'default'}>{stop.label}</Meta>
+              <RowTitle as="h3">{stop.place}</RowTitle>
+              <Body>{stop.line}</Body>
+              {choice && ('local' in choice
+                ? <Image src={journeyImages[choice.local]} localSizes={SIZES.archiveLandscape} quality={50} alt={choice.alt} />
+                : <Image {...photo(choice.public_id)} sizes="archiveLandscape" alt={choice.alt} />)}
+            </li>;
+          })}
+        </ol>
+      </Container>
+    </Band>
+    <Rule />
+    <Band labelledBy="work">
+      <Container>
+        <Meta as="h2" id="work" span={full}>{labels.selected_work}</Meta>
+        {products.map((project) => {
+          const src = localImage('projects', project.slug);
+          return <article class="product">
+            {src && <Image src={src} localSizes="(min-width: 768px) 50vw, 100vw" alt={site.images.projects[project.slug]!} />}
+            <Meta as="div">{home.shipped}</Meta>
+            <RowTitle as="h3">{project.name}</RowTitle>
+            <Body><Inline text={project.lead} /></Body>
+            <Control href={`/projects/${project.slug}`} glyph="arrow">{home.read}</Control>
+          </article>;
+        })}
+        <article class="feature">
+          <div>
+            <Meta as="div">{home.research}</Meta>
+            <RowTitle as="h3">{research.name}</RowTitle>
+          </div>
+          <div>
+            {overview.map(({ heading, blocks }) => blocks.map((block) =>
+              block.kind === 'paragraph' && <Body>
+                <strong>{heading}.</strong> <Inline text={block.text} />
+              </Body>))}
+            <Control href={`/projects/${research.slug}`} glyph="arrow">{home.read}</Control>
+          </div>
+        </article>
+      </Container>
+    </Band>
+    <Rule />
+    <Band labelledBy="postcards">
+      <div class="postcard-track">
+        <div class="postcard-panel">
+          <Container>
+            <div class="post-heading">
+              <div>
+                <Meta sectionLabel>{labels.postcards}</Meta>
+                <SectionTitle as="h2" id="postcards">{home.postcards_title}</SectionTitle>
+              </div>
+              <div class="arrows">
+                <Control type="button" ariaLabel={home.previous}>&larr;</Control>
+                <Control type="button" ariaLabel={home.next}>&rarr;</Control>
+              </div>
+            </div>
+            <div class="strip" tabindex="0" role="group" aria-labelledby="postcards">
+              {site.postcards.map((card) => <figure>
+                <Image {...photo(card.public_id)} sizes="half" alt={card.caption} />
+                <Meta as="figcaption">{card.caption}</Meta>
+              </figure>)}
+            </div>
+            <div class="archive-link">
+              <Control href="/archive/" filled glyph="arrow">{home.archive}</Control>
+            </div>
+          </Container>
+        </div>
+      </div>
+    </Band>
+  </div>
 </Base>
+
+<script>
+  const strip = document.querySelector<HTMLElement>('.strip')!;
+  const track = document.querySelector<HTMLElement>('.postcard-track')!;
+  const panel = document.querySelector<HTMLElement>('.postcard-panel')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let distance = 0;
+  let pinTop = 0;
+  let previous = 0;
+
+  // Round each corner of the scroll path. As vertical motion slows, horizontal
+  // motion picks up at the same rate. Reverse the blend on the way out.
+  function progress() {
+    const travel = pinTop - track.getBoundingClientRect().top;
+    const ramp = Math.min(distance / 4, window.innerHeight / 5);
+    const pinned = Math.max(0, Math.min(travel, distance));
+    const edge = Math.min(travel, distance - travel);
+    if (Math.abs(edge) >= ramp) {
+      panel.style.removeProperty('transform');
+      return Math.round(pinned);
+    }
+    const offset = (ramp - Math.abs(edge)) ** 2 / (4 * ramp);
+    const shift = travel < distance / 2 ? offset : -offset;
+    panel.style.transform = 'translateY(' + shift + 'px)';
+    return Math.round(pinned + shift);
+  }
+
+  function measure() {
+    distance = reduced.matches ? 0 : strip.scrollWidth - strip.clientWidth;
+    pinTop = Math.round((window.innerHeight - panel.offsetHeight) / 2);
+    track.classList.toggle('tracking', distance > 0);
+    track.style.height = distance ? panel.offsetHeight + distance + 'px' : '';
+    panel.style.setProperty('--pin-top', distance ? pinTop + 'px' : 'auto');
+    previous = progress();
+    if (distance) strip.scrollLeft = previous;
+  }
+
+  // Apply only the change in horizontal progress. Manual scrolling
+  // and the arrow buttons can change the starting point at any time.
+  function advance() {
+    if (!distance) return;
+    const current = progress();
+    if (current !== previous) strip.scrollLeft += current - previous;
+    previous = current;
+  }
+
+  new ResizeObserver(measure).observe(panel);
+  window.addEventListener('resize', measure);
+  reduced.addEventListener('change', measure);
+  window.addEventListener('scroll', advance, { passive: true });
+
+  // Land on a card edge. Scroll-snap is off while the page drives the strip,
+  // so a relative step would keep whatever offset the page scroll added.
+  document.querySelectorAll('.arrows button').forEach((button, index) => {
+    button.addEventListener('click', () => {
+      const [first, second] = strip.querySelectorAll('figure');
+      const step = second!.offsetLeft - first!.offsetLeft;
+      const card = Math.round(strip.scrollLeft / step) + (index ? 1 : -1);
+      strip.scrollTo({ left: Math.max(0, card * step) });
+    });
+  });
+</script>
+
+<style>
+  /* Capture the selected register before the hero applies Plate. */
+  .home {
+    --interest-ground: var(--paper);
+    --interest-ink: var(--ink);
+  }
+
+  .home :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: grayscale(1) var(--home-photo-tones);
+  }
+
+  @media (hover: hover) {
+    :is(.journey, .product, .strip) :global(img:hover) { filter: grayscale(0) var(--home-photo-tones); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.journey, .product, .strip) :global(img) { transition: filter 120ms linear; }
+  }
+
+  .home :global(figcaption) { margin-top: var(--space-2); }
+
+
+  .hero {
+    display: grid;
+    align-items: end;
+    position: relative;
+    isolation: isolate;
+    z-index: 2;
+    color: var(--ink);
+    background-color: var(--paper);
+    height: 100vh;
+    height: 100dvh;
+    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero :global(picture) {
+    grid-area: 1 / 1 / -1 / -1;
+    height: 100%;
+    min-height: 0;
+    z-index: -1;
+  }
+
+  .hero :global(.introduction) {
+    grid-area: 1 / 1;
+    align-items: end;
+    row-gap: var(--space-2);
+    margin-bottom: var(--space-6);
+  }
+
+  .hero :global(.hero-title) {
+    width: fit-content;
+    font-size: min(calc(var(--text-hero) * 1.19), 18dvh, 15.2vw);
+  }
+
+  .hero :global(img) {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .interests {
+    --paper: var(--interest-ground);
+    --ink: var(--interest-ink);
+
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    grid-column: 2 / -1;
+    grid-row: 2;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .home :global(.opening) {
+    font-size: var(--text-row-title);
+    line-height: var(--leading-body);
+    color: var(--ink);
+  }
+
+  .home :global(h3) { margin-top: var(--space-2); }
+  .home :global(.section-title), .home .product :global(p),
+  .journey :global(p), .journey :global(img), .product :global(.meta) { margin-top: var(--space-4); }
+
+  .intro, .feature, .product, .journey, .post-heading, .strip, .archive-link { grid-column: 1 / -1; }
+  .product, .strip, .archive-link { margin-top: var(--space-5); }
+
+  .feature {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+  }
+
+  .feature strong { color: var(--ink); font-weight: var(--weight-display); }
+  .feature :global(p + p) { margin-top: var(--space-4); }
+
+  .product { min-width: 0; }
+  .sticky-intro { align-self: start; }
+
+  .journey { margin: var(--space-5) 0 0 var(--space-2); }
+  .journey li { position: relative; padding-inline-start: var(--space-5); }
+
+  .journey li:not(:last-child) {
+    padding-bottom: var(--space-7);
+  }
+
+  .journey li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset: var(--space-3) auto calc(-1 * var(--space-3)) 0;
+    border-left: 1px solid var(--ink);
+  }
+
+  .journey li::after {
+    content: "";
+    position: absolute;
+    top: var(--space-2);
+    left: calc(-1 * var(--space-1));
+    width: var(--space-2);
+    aspect-ratio: 1;
+    background: var(--ink);
+  }
+
+  .journey li:last-child::after { background: var(--accent); }
+
+  .post-heading, .arrows, .strip {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .post-heading { flex-wrap: wrap; justify-content: space-between; align-items: end; }
+  .arrows :global(button) {
+    min-width: 44px;
+    justify-content: center;
+    border: 1px solid currentcolor;
+    font-size: var(--text-body);
+    padding: var(--space-2);
+  }
+
+  .strip {
+    min-width: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .postcard-panel {
+    position: sticky;
+    top: var(--pin-top, auto);
+  }
+
+  .postcard-track.tracking .strip { scroll-snap-type: none; }
+
+  .strip::-webkit-scrollbar { display: none; }
+  .strip:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+  .strip figure { flex: 0 0 85%; scroll-snap-align: start; }
+  .strip :global(img) { aspect-ratio: 4 / 3; object-fit: cover; }
+
+  @media (width >= 768px) {
+    .hero :global(.introduction) {
+      margin-bottom: var(--space-8);
+    }
+    /* 12.35% of the introduction container's width, from the viewport. A
+     * container query here cost a ~120ms style and layout long task, which
+     * failed the homepage TBT budget, measured in 9.0. */
+    .hero :global(.hero-title) { font-size: min(calc(min(100vw - var(--space-6), 1440px) * 0.1235), 20dvh); }
+    .interests { grid-column: 5 / -1; }
+    .intro { grid-column: 1 / 4; }
+    .feature { grid-template-columns: 2fr 3fr; gap: var(--space-6); }
+    .product { grid-column: span 4; }
+    .journey { grid-column: 4 / -1; margin-top: 0; }
+    .strip figure { flex-basis: 44%; }
+  }
+
+  @media (width >= 1200px) {
+    .interests { grid-column: 8 / -1; }
+    .intro { grid-column: 1 / 6; }
+    .sticky-intro { position: sticky; top: var(--space-5); }
+    .journey { grid-column: 6 / -1; }
+    .product { grid-column: span 6; }
+  }
+  @media (width >= 768px) and (height >= 820px) {
+    .hero :global(.introduction) {
+      margin-bottom: var(--space-9);
+    }
+  }
+
+  @media (height < 480px) {
+    .hero :global(.hero-title) { font-size: min(12.35dvh, calc(var(--text-hero) * 0.95)); }
+  }
+
+  @media (height < 680px) {
+    .hero :global(.introduction) { margin-bottom: var(--space-4); }
+    .interests { padding: var(--space-3); }
+  }
+
+  /* Give the name the bottom of the photograph when the box cannot fit. */
+  @media (height < 540px), (width < 768px) and (height < 720px), (width < 375px) and (height < 750px) {
+    .hero { height: auto; }
+    .hero :global(picture) { height: 100dvh; align-self: start; }
+    .hero :global(.introduction) { grid-template-rows: 100dvh auto; }
+    .hero :global(.hero-title) { margin-bottom: var(--space-2); }
+    .interests { grid-column: 2 / -1; }
+  }
+</style>

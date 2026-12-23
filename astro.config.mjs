@@ -91,5 +91,16 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      /*
+       * One render-blocking stylesheet per page: the shared bundle. Page-scoped
+       * CSS inlines into the document. Astro's default cut is 4 KB, and the 9.0
+       * homepage's scoped CSS (about 7.6 KB) crossed it, became a second blocking
+       * request, and cost the homepage LCP budget, measured. CSS only: every other
+       * asset keeps Vite's default (undefined falls through to it). The shared
+       * bundle (about 30 KB) stays external and cached.
+       */
+      assetsInlineLimit: (file, content) => (file.endsWith('.css') ? content.length < 12 * 1024 : undefined),
+    },
   },
 });

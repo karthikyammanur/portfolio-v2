@@ -1,6 +1,6 @@
 ---
 /**
- * 10px uppercase at 0.12em. design-system.md section 3.
+ * Uppercase at 0.12em. Section labels use the body size. design-system.md section 3.
  *
  * The technical voice of the interface: status, location, date, stack, index
  * number, figure caption, file-type string. Section 3 is explicit that it is
@@ -19,6 +19,7 @@ import { gridStyle, type Span } from './grid.ts';
 
 interface Props {
   readonly as?: 'span' | 'div' | 'p' | 'dt' | 'dd' | 'li' | 'figcaption' | 'h2' | 'h3';
+  readonly sectionLabel?: boolean;
   readonly span?: Span;
   /** `accent` is for the award line and section counts. Held under section 2's ten percent ceiling. */
   readonly tone?: 'default' | 'accent';
@@ -29,6 +30,7 @@ interface Props {
 
 const {
   as: Tag = 'span',
+  sectionLabel = Tag === 'h2' || Tag === 'h3',
   span,
   tone = 'default',
   align = 'start',
@@ -40,7 +42,7 @@ const style = gridStyle(span);
 ---
 
 <Tag
-  class:list={['meta', tone, align, { placed: span !== undefined }, className]}
+  class:list={['meta', tone, align, { placed: span !== undefined, 'section-label': sectionLabel }, className]}
   style={style}
   id={id}
 >
@@ -72,6 +74,14 @@ const style = gridStyle(span);
   .default {
     @apply text-(--gray-500);
   }
+
+  .section-label {
+    font-size: var(--text-body);
+    font-weight: var(--weight-display);
+    overflow-wrap: anywhere;
+  }
+
+  .section-label.default { color: var(--ink); }
 
   .accent {
     color: var(--accent);

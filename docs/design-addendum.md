@@ -173,8 +173,8 @@ control set in `.meta`:
 EXPOSURE   ■ PAPER   □ PLATE
 ```
 
-The active stop is a filled 6px square in `--ink`. The inactive stop is a 6px square with a 1px
-`--gray-300` border and no fill. Stop labels are 10px uppercase at 0.12em tracking, matching
+Each 6px square shows its own register's ground with a 1px ink border in both themes.
+The selected label uses full ink and the other label is muted. Stop labels are 10px uppercase at 0.12em tracking, matching
 every other metadata string on the page. No border, no fill, no background on the control itself.
 
 **Semantics.** A `<fieldset>` with two `<input type="radio">` and real `<label>` elements, or a
@@ -205,26 +205,24 @@ does not list it.
 
 ## 3. Information architecture
 
-The original's section 13 describes the index page. It remains correct and unchanged as the
-specification for `/`. The following extends it to a multi-page site.
+See sections 6 and 8 for the homepage and shared header.
 
 | Route          | Name       | Contents                                                                                                                            |
 | -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | Index      | Header band, hero, statement, selected work (five rows), one full-bleed image plate, current status. Exactly as section 13.         |
-| `/work`        | Work       | Enumerated index of all sixteen projects. Rows only. No cards. Optional filter by context.                                          |
-| `/work/[slug]` | Record     | One project. Metadata block, body, stack string, results table, links, images. Sixteen static pages.                                |
+| `/` | Home | Photographic hero, statement, journey, selected work, postcards and footer. |
+| `/projects` | Work | Full project index with a measured image plate. |
+| `/projects/[slug]` | Record | One static page per published project. |
 | `/experience`  | Experience | Three bands. Seven research and professional roles reverse-chronological, then leadership and community, then the full skills inventory. No numbering: the roles overlap in time. |
 | `/hackathons`  | Hackathons | Every hackathon with event, date, placement, team size, and the project produced. Genuinely enumerated, so numbering is legitimate. |
 | `/archive`     | Archive    | The photo archive, organised by location.                                                                                           |
 | `/contact`     | Contact    | Email form, links, and the agent connection block.                                                                                  |
 | `/colophon`    | Colophon   | The instrument panel, technical colophon, verification legend.                                                                      |
 
-**Navigation.** The header band carries `WORK / EXPERIENCE / HACKATHONS / ARCHIVE / CONTACT` in
+**Navigation.** The header band carries `WORK / EXPERIENCE / HACKATHONS / BEYOND / CONTACT` in
 `.meta`, right-aligned in columns 8 to 12, with the exposure control beneath. `COLOPHON` appears
 in the footer only, because that is where a colophon belongs.
 
-The current route is marked with a filled square preceding the label, matching the exposure
-control's vocabulary. Not an underline, not a color change, not a weight change.
+The current route is marked with a filled square preceding the label, independent of the exposure swatches.
 
 **Page rhythm.** Every page opens with the same header band and the same full-bleed `--ink` rule
 beneath it. Every page closes with the colophon footer. Between them, each page is a sequence of
@@ -313,7 +311,7 @@ interface. The archive is not interface; it is the object the interface displays
   on hover or keyboard focus. Clicking or tapping follows the live site, demo video, or repo,
   in that order of availability. With no destination the image is not a control. Contrast
   and brightness retain the active register's values. There is no scale, shadow, lift or border change.
-- Editorial index plates remain grayscale, always. No project thumbnails on the indexes.
+- Editorial index plates remain grayscale, always. The complete projects index has no thumbnails.
 
 Local project plates sit between metadata and body, with a descriptive Meta caption and
 section padding from Band. Following the project-page revision they read as evidence beside the
@@ -341,41 +339,32 @@ shift from images is zero, not small.
 
 ---
 
-## 6. Index page band order (supersedes section 13 of the original)
+## 6. Homepage (brief 9.0)
 
-The original's section 13 lists: header, hero, statement, selected work, research, colophon. Two
-changes, both following from the positioning decision recorded below.
+These six layout decisions apply only to the homepage.
 
-Revised order for `/`:
+1. The birds photograph fills the opening viewport, cropping to cover without
+   distortion. The linked wordmark uses the row-title scale.
+2. The header is fully transparent with no gradient. Use heavier type and full
+   ink for the masthead metadata.
+3. Background photographs always stay monochrome and never respond to hover.
+   Foreground images are monochrome at rest. Hover reveals only the image under
+   the pointer, preserving register brightness and contrast. Use a 120ms linear
+   transition, instant with reduced motion. The homepage photograph, name and header
+   always use Plate. The interests box follows the selected register along with
+   the caption, page content and other routes.
+4. The two shipped products lead Selected work. The current research follows
+   without a frame, using a small label, row title, problem, idea and project link.
+5. The postcard panel eases from vertical into horizontal travel and back again
+   as the reader scrolls. Keyboard, touch and Previous and Next remain available. With reduced
+   motion or without script, use native scrolling and scroll snap without pinning.
+6. The text-only journey heading sticks beside the five stops on wide screens.
+   The final stop uses an accent marker and label.
 
-1. Header band
-2. Hero
-3. `01 / STATEMENT`
-4. `02 / SELECTED WORK`, five rows, broken once by the full-bleed image plate
-5. `03 / CURRENT`
-6. Colophon footer
-
-**Research moves off the index** to `/experience`, where the research entries sit alongside the
-other roles rather than competing with the work index for the same reader.
-
-The roles are split across two bands there, professional and research in one and leadership and
-community in the other, because they are different kinds of thing and one list flattens both.
-Neither band is numbered. Two research roles run concurrently, so an index number would assert a
-sequence the content does not have; `CURRENT` in the metadata column carries that instead.
-
-**`03 / CURRENT` is new and load-bearing.** It exists to keep two things apart that the site would
-otherwise blur: what has been built, and where the work is going. Karthik's evidence is in applied
-ML and full-stack work (two hackathon placements, two things live in production, a current ML
-research role). His stated direction is inference and GPU infrastructure, which is real but
-currently a reading track with no shipped kernels.
-
-Putting both in one band makes the direction read as a claim about accomplishment. Separating them
-with a rule, which is the design's native structural device, lets each be read on its own terms.
-The band states the direction plainly, including its current stage, and does not dress it up.
-
-This is a content rule, not only a layout one. `03 / CURRENT` never carries a metric, an award, or
-a project row. If something in it becomes shippable work, it moves up into `02 / SELECTED WORK`
-and stops being a statement of intent.
+The name sits on the left above a right-aligned interests box. One italic line of copy wraps inside the frame without a separate label. On short screens the box moves below the photo. The figure caption follows the photo.
+On plain ground the bands run 01 / Statement, 02 / About, 03 / Selected work,
+04 / Postcards, followed by the shared colophon. The first statement paragraph
+uses the row-title scale. The complete project index keeps its measured plate.
 
 ---
 
@@ -389,7 +378,7 @@ The original's seventeen items all still apply, in both registers. Add:
 - [ ] A component changes structure, and not only color, between registers
 - [ ] The instrument panel causes any layout shift when a number updates
 - [ ] A missing metric renders as `NaN`, `undefined`, `0`, or a spinner
-- [ ] Color appears in the archive at rest, or anywhere outside the archive on interaction
+- [ ] Color appears on resting homepage, project or archive images, or spreads beyond the active image on interaction
 - [ ] The exposure control has acquired an icon
 - [ ] Section padding is set anywhere other than the single shared band component
 
@@ -409,12 +398,11 @@ heaviest element on the page after the hero was a block of gray reference text.
 Revised arrangement. Two columns, two rows:
 
 ```
-Karthik Yammanur                    WORK / EXPERIENCE / HACKATHONS / ARCHIVE / CONTACT
+Karthik Yammanur                    WORK / EXPERIENCE / HACKATHONS / BEYOND / CONTACT
 COMPUTER ENGINEERING                                   EXPOSURE  ■ PAPER  □ PLATE
 UT DALLAS
-RICHARDSON, TX / OPEN TO RELOCATION
+RICHARDSON, TX
 MAY 2028
-EDITION 01 / SEP 2026
 ──────────────────────────────────────────────────────────────────────────────────
 ```
 
@@ -423,7 +411,7 @@ EDITION 01 / SEP 2026
 - The **exposure control sits under the nav**, still right-aligned.
 - The **rule closes the band directly beneath**, with no trailing space.
 
-Measures **204px at 1440**, a 16 percent reduction, with the same information.
+The header omits relocation and edition metadata.
 
 **The metadata labels are accessible names, not printed lines.** Printing `EDUCATION` above
 `MAY 2028` doubles the block's height to restate what the value already says, which is rejection
@@ -432,9 +420,7 @@ The `<dt>` elements remain in the markup and remain announced; only their visual
 This is the one place on the site where a `.meta` label is not printed, and it is deliberate.
 
 **Both halves of `display_role` are printed, on their own lines** -- the degree above the school,
-rather than the single combined string. One fact per line is what keeps the stack compact, and the
-location line already owns the joined-values shape, so a second comma-joined line would read as the
-same kind of thing when it is not.
+rather than the single combined string. Each line carries one fact.
 
 **The name is a link to `/`.** A real `<a href="/">` with the standard focus ring, no underline at
 rest, and no special case on `/` itself -- a link to the current page is harmless, and branching on
@@ -464,33 +450,11 @@ Both chrome rhythms drop one rung on the spacing scale. `header` is `--space-5 -
 `Band` and nowhere else. The header and the footer are navigation and reference, not content, and
 the content bands they bracket keep `tight` and `loose` untouched.
 
-### Hero line count (supersedes section 13 item 2 of the original)
+HeroTitle supplies the only homepage h1 and the hover aberration. Its two lines sit directly on the photograph above the rule-framed interests box filled with the selected ground.
 
-The original specifies "three lines" of poster-scale display type. `HeroTitle` enforced exactly
-three and threw a build error otherwise.
+## 9. Measured image plate on the projects index
 
-It now accepts **two or three**. The bound stays -- one line is not poster scale and four stops
-being a hero -- but the exact count inside that range is an editorial decision about the copy, not
-a structural invariant. The index ships two:
-
-```
-I'm Karthik
-Yammanur.
-```
-
-Everything else about the hero is unchanged: the clamp, the leading, the tracking, the single `h1`,
-the one hover aberration, and the Georgia italic subline beside it.
-
-The e2e assertion moved with it. It no longer hardcodes three; it asserts that the rendered line
-count equals the authored line count, which is the property that actually matters -- a line too
-long for the measure wraps into an extra one, and that is the failure worth catching at poster
-scale.
-
----
-
-## 9. The image plate is measured, not full bleed (supersedes section 13 item 4 of the original)
-
-The original says: "Break the index once with a full-bleed high-key grayscale image plate spanning
+The original proposal said: "Break the index once with a full-bleed high-key grayscale image plate spanning
 columns 1 to 12." Section 6 above repeats it, and so does the `/` row of the section 3 table.
 
 Full bleed assumed a wide, shallow photograph. The archive's frames are 4:3, and at 4:3 edge to edge

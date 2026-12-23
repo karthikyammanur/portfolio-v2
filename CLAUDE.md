@@ -99,15 +99,16 @@ more. Both are build gates, not suggestions.
 Pages and MCP tools read the same JSON. They can never disagree, and that is deliberate. Do not add
 a second content path.
 
-The two image sources are deliberate. Cloudinary owns the 184 personal archive photographs,
+The Denver and India homepage photos in `src/assets/home/journey/` use
+local Astro assets. Sugar Land and Dallas use the archive. The two image sources are deliberate. Cloudinary owns the 201 personal archive photographs,
 through `src/lib/image.ts`. Project screenshots and company images are versioned locally with
 the code, through `astro:assets`; `src/lib/local-images.ts` discovers files by generated slug.
 No image path registry or vault image field. Missing files mean no image. Do not unify these
 lifecycles. Editorial captions and accessible descriptions live in `content/site.json`.
 The existing Image and ImagePlate components serve both sources. Project plates use native
 external links, choosing live site, then demo video, then repository, or no link when all are
-absent. CSS supplies hover/focus color without client JavaScript. Project images span ten
-desktop columns and the full content width below desktop, between metadata and body inside
+absent. CSS supplies hover/focus color without client JavaScript. Project record images span six centred columns
+on desktop and tablet and the full content width on phones, between metadata and body inside
 Band. Experience is text-only; its source assets are retained but not rendered.
 Sharp is explicit because the prerendered image service cannot resolve Astro's transitive
 installation under pnpm on this platform. This was the image brief's approved exception.
@@ -128,17 +129,16 @@ named `header` and `footer` rhythms; content bands keep `tight` and `loose`.
 lines from the vault, plus allowlisted email/links. Never fall back to Identity, Education, or
 Locations reference prose. Brief 2.3: render the complete `skills.json` inventory on `/experience`.
 
-`HeroTitle` owns the sole hover aberration and exactly one `h1` with three authored lines.
-Its visual layer (including `data-text` copies) is aria-hidden; the heading has one sentence
-as its accessible name. The post-build `check:serif` command also enforces at most one hero
+HeroTitle supplies the homepage h1 and its hover aberration above the interests box.
+The header wordmark remains a link. The post-build `check:serif` command also enforces at most one hero
 and one hover-aberrating element per page. The header rule's activation-only signature is separate.
 
 ## Conventions
 
 - Astro components render to HTML with no client JS by default. Keep it that way.
-- The four authored client features are the exposure control (theme toggle), the colophon
-  instrument, the contact form, and the image lightbox. All use vanilla TypeScript.
-  Vercel Web Analytics is the user-approved fifth client feature, through the official Astro
+- The five authored client features are the exposure control (theme toggle), the colophon
+  instrument, the contact form, the image lightbox, and the homepage postcard strip and its controls. All use vanilla TypeScript.
+  Vercel Web Analytics is the user-approved sixth client feature, through the official Astro
   component in Base and only on production builds. Further client features require approval.
 - Every gap, padding, and margin resolves to a spacing token. No arbitrary values. No
   `text-[13.5px]`, no `p-[22px]`, no `#f2f2f0` outside `tokens.css`.
@@ -165,14 +165,42 @@ Gates in CI, not aspirations. `pnpm budget` and `pnpm lh` enforce them.
 - LCP max 1300ms on /archive/dallas/. Measured: live code 1264ms; 8.1 runs 1241, 1269, 1278ms. Its first
   photograph is already eager with fetchpriority="high" and is the LCP element; the time is TTFB plus render
   delay, as on every other page, not image loading.
+- LCP max 1700ms on `/`, set 2026-12-22 in brief 9.0 at the worst measured run of the final version
+  (1693ms) rounded up to the next 50ms. The LCP element is the hero name (HeroTitle). A real browser
+  paints it at ~300ms, at first paint, even at 4x CPU throttling, with a single LCP entry. The gap is
+  Lighthouse's simulated layout cost: Style & Layout ~300ms on `/` against ~104ms on `/projects/`, which
+  no single homepage feature accounts for. Measured, 3 runs each, mobile simulate, built on Node 24:
+
+  | Version of `/` | LCP ms |
+  |---|---|
+  | Phase A as built (homepage CSS as a second blocking sheet) | 1718, 1670, 1664 |
+  | Font subset inlined as a data URI | 1741, 1728, 1804 |
+  | Hero photo without fetchpriority="high" | 1509, 1699, 1702 |
+  | Postcard scroll script removed | 1619, 1625, 1614 |
+  | Homepage CSS inlined (kept) | 1618, 1593, 1600 |
+  | + journey photos at quality 50 (kept; final version) | 1693, 1620, 1686 |
+  | Final version, re-measured | 1692, 1688, 1686 |
+  | content-visibility: auto on the bands below the hero | 1620, 1624, 1621 |
+  | Hero photo inlined as a data URI AVIF | 1659, 1656, 1657 |
+  | All journey photos stripped from the build | 1620, 1596, 1573 |
+  | HeroTitle removed | 1703, 1355, 1715 |
+  | Homepage grayscale and tone filters removed | 1703, 1684, 1698 |
+  | Journey column static (sticky only applies at 1200px and up) | 1700, 1687, 1687 |
+  | Hero grain overlay removed (the scrim was already gone) | 1358, 1698, 1689 |
+
+  The isolated ~1355ms runs are simulation noise, not effects. Do not widen this again without a table like
+  this one, and start any reduction from layout cost, not bytes: image, font and script removal moved nothing.
 - CLS 0.01, INP 100ms, TBT 50ms, all maximums
-- Zero render-blocking resources beyond the single stylesheet and the theme script
+- Zero render-blocking resources beyond the single stylesheet and the theme script. Page-scoped
+  CSS inlines below 12 KB (`vite.build.assetsInlineLimit` in `astro.config.mjs`, CSS only);
+  Astro's 4 KB default let the 9.0 homepage emit a second blocking sheet.
+  `tests/render-blocking.test.ts` asserts one sheet per page.
 
 `lighthouserc.json` uses an `assertMatrix` INSIDE `ci.assert`, which must then hold nothing else
 (`aggregationMethod` moves into each entry, or LHCI throws). Placed anywhere else it silently
 asserts nothing and `pnpm lh` exits 0 having checked no page; the tell is a run with no
-"Checking assertions against N URL(s)" line. Every page holds LCP 1250ms except `/beyond/`, which
-holds 1400ms. The three ranked album covers cost ~150ms there, measured. That is the price of the
+"Checking assertions against N URL(s)" line. Every page holds LCP 1250ms except `/` (1700ms, above),
+`/archive/dallas/` (1300ms), and `/beyond/`, which holds 1400ms. The three ranked album covers cost ~150ms there, measured. That is the price of the
 images, not a regression to tune away -- eager-loading the first cover moves the time from load
 delay into render delay and lands at 1278ms, and `content-visibility` changes nothing. The
 narrower mobile cover column in `beyond.astro` is what keeps the intro paragraph, rather than a
@@ -189,7 +217,7 @@ cover, as the LCP element.
 **Ask first:**
 
 - Adding any dependency
-- Adding client JavaScript beyond the four authored features and approved Vercel Web Analytics
+- Adding client JavaScript beyond the five authored features and approved Vercel Web Analytics
 - Adding a UI framework island of any kind
 - Changing `src/styles/tokens.css`
 - Changing a schema in `scripts/schema.ts`

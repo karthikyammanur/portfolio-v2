@@ -539,6 +539,7 @@ function buildProfile(main: Note): unknown {
     display_role: main.data['display_role'],
     display_graduation: main.data['display_graduation'],
     display_location: main.data['display_location'],
+    display_journey: main.data['display_journey'],
     display_relocation: main.data['display_relocation'],
     stack_headline: main.data['stack_headline'],
     email: requireField(identity, 'Email (applications)', main.file, 'Identity'),

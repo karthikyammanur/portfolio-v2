@@ -21,8 +21,11 @@ describe('local evidence assets', () => {
     expect(html).not.toContain('<img');
     expect(html).not.toContain('data-local-image');
   });
-  for (const [kind, entries, count] of [
-    ['projects', projects.projects, 14], ['experiences', experiences.experiences, 6],
+  for (const [kind, entries, count, imageless] of [
+    ['projects', projects.projects, 14,
+      ['dsa-in-c-plus-plus', 'gpu-kernel-verification-research', 'portfolio-site', 'whack-a-mole-arduino']],
+    ['experiences', experiences.experiences, 6,
+      ['community-involvement', 'irvl-robotics-research', 'sukha-foundation']],
   ] as const) {
     it(`${kind}: files identify published entries and have editorial descriptions`, () => {
       const files = readdirSync(`src/assets/${kind}`);
@@ -34,7 +37,8 @@ describe('local evidence assets', () => {
         expect(entries.some((entry) => entry.slug === slugs[index]), file).toBe(true);
         expect(statSync(join('src/assets', kind, file)).size, file).toBeLessThan(1_000_000);
       }
-      expect(entries.filter((entry) => !slugs.includes(entry.slug))).toHaveLength(3);
+      expect(entries.filter((entry) => !slugs.includes(entry.slug)).map((entry) => entry.slug).sort())
+        .toEqual([...imageless]);
     });
   }
 

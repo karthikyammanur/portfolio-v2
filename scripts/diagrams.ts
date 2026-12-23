@@ -88,8 +88,8 @@ function sized(svg: string, label: string): RenderedDiagram {
 /** Node labels in source order, as a plain-text alternative for the image. */
 export function diagramLabel(source: string): string {
   const labels: string[] = [];
-  for (const match of source.matchAll(/\w+\s*(?:\[\(|\(\[|\[|\(\(|\(|\{)"([^"]+)"/g)) {
-    const text = (match[1] ?? '').replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ').trim();
+  for (const match of source.matchAll(/\w+\s*(?:\[\(|\(\[|\[|\(\(|\(|\{)"([^"]+)"|\w+\[([^"\]\n]+)\]/g)) {
+    const text = (match[1] ?? match[2] ?? '').replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ').trim();
     if (text !== '' && !labels.includes(text)) labels.push(text);
   }
   return labels.join(', ');

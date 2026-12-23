@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { readColorTokens } from '../../src/lib/tokens.ts';
+import site from '../../content/site.json' with { type: 'json' };
 import profile from '../../content/profile.json' with { type: 'json' };
 
 /*
@@ -40,15 +41,16 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('body > main')).toHaveCount(1);
     await expect(page.locator('body > footer')).toHaveCount(1);
     await expect(page.getByRole('group', { name: 'Exposure' })).toHaveCount(1);
-    // One masthead list, five printed lines. The three side-by-side groups were
+    // One masthead list, four printed lines. The three side-by-side groups were
     // replaced by a compact stack whose labels are announced but not printed.
     await expect(page.locator('header dl')).toHaveCount(1);
-    await expect(page.locator('header dl dd')).toHaveCount(5);
+    await expect(page.locator('header dl dd')).toHaveCount(4);
     await expect(page.locator('footer dl')).toHaveCount(3);
     await expect(page.locator('header')).toContainText(profile.display_name);
     await expect(page.locator('header')).toContainText(profile.display_graduation);
     await expect(page.locator('header')).toContainText(profile.display_location);
-    await expect(page.locator('header')).toContainText(profile.display_relocation);
+    await expect(page.locator('header')).not.toContainText(profile.display_relocation);
+    await expect(page.locator('header')).not.toContainText(site.edition_date);
     /*
      * Both halves of display_role are printed, on their own lines rather than as
      * the single combined string: one fact per line is what keeps the stack

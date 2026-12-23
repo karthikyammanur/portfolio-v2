@@ -32,6 +32,7 @@ interface Props {
   /** `bracket` wraps in [ ], `arrow` appends the right arrow, `none` is bare text. */
   readonly glyph?: 'bracket' | 'arrow' | 'none';
   /** Draw the 1px --ink border. Off by default: most controls here are text-only. */
+  readonly filled?: boolean;
   readonly bordered?: boolean;
   /** Opens in a new tab, and says so to assistive tech. Implies the arrow glyph. */
   readonly external?: boolean;
@@ -47,6 +48,7 @@ const {
   href,
   type,
   glyph = 'none',
+  filled = false,
   bordered = false,
   external = false,
   disabled = false,
@@ -81,7 +83,7 @@ const resolvedGlyph = external ? 'arrow' : glyph;
 ---
 
 <Tag
-  class:list={['control', `glyph-${resolvedGlyph}`, { bordered, disabled }, className]}
+  class:list={['control', `glyph-${resolvedGlyph}`, { filled, bordered, disabled }, className]}
   href={href}
   type={type}
   aria-label={ariaLabel}
@@ -119,6 +121,14 @@ const resolvedGlyph = external ? 'arrow' : glyph;
     text-decoration: none;
     cursor: pointer;
   }
+
+  .control.filled {
+    padding-inline: var(--space-5);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .control.filled:hover { background: var(--accent); color: var(--paper); }
 
   .label {
     display: inline-flex;

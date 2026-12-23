@@ -55,7 +55,7 @@ for (const theme of ['light', 'dark'] as const) {
     await prepare(page, '/projects', theme);
     await expect(page.locator('h1')).toHaveText(site.work.title);
     const rows = page.locator('main .row');
-    await expect(rows).toHaveCount(17);
+    await expect(rows).toHaveCount(18);
     await expect(page.locator('main .row .details .accent')).toHaveCount(3);
     await expect(page.locator('main .row .details .accent')).toHaveText(
       ordered.filter((project) => project.award).map((project) => project.award!),

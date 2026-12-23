@@ -55,14 +55,14 @@ describe('project index content', () => {
 
   it('validates every generated record with the four-item output cap', () => {
     const data = JSON.parse(readFileSync(join(root, 'content/projects.json'), 'utf8'));
-    expect(data.projects).toHaveLength(17);
+    expect(data.projects).toHaveLength(18);
     for (const project of data.projects) expect(ProjectSchema.safeParse(project).success).toBe(true);
     expect(data.projects.filter((project: { featured: boolean }) => project.featured)).toHaveLength(11);
     const selected = data.projects
       .filter((project: { index_order: number | null }) => project.index_order !== null)
       .sort((a: { index_order: number }, b: { index_order: number }) => a.index_order - b.index_order);
     expect(selected.map((project: { name: string; index_order: number }) => [project.name, project.index_order]))
-      .toEqual([['Pondr', 1], ['AutoPM', 2], ['Sai Meghna Dance School', 3], ['DevCopilot', 4], ['CelestAI', 5]]);
+      .toEqual([['Pop-kernel', 1], ['Pondr', 2], ['AutoPM', 3]]);
   });
 
   // The private vault is absent in CI. Schema/output tests above always run;

@@ -47,7 +47,9 @@ for (const theme of ['light', 'dark'] as const) {
         });
         expect(state, route).toEqual({ opacity: 1, border: true });
       }
-      if (['/', '/projects/', '/hackathons/', '/contact/'].includes(route)) {
+      // Pages known to render separators, so the loop above is never vacuous there.
+      // The homepage left this list in 9.0: it no longer renders an index list.
+      if (['/projects/', '/hackathons/', '/contact/'].includes(route)) {
         expect(await separators.count(), route).toBeGreaterThan(0);
       }
     }

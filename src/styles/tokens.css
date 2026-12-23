@@ -78,6 +78,7 @@
 :root {
   /* ---- PAPER ---------------------------------------------------------- */
   --paper: #f2f2f0;
+  --home-photo-tones: brightness(1.12) contrast(0.92);
   --white: #fafafa;
   --gray-100: #e5e5e3;
   --gray-300: #b8b8b6;
@@ -188,6 +189,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #0b0a09;
+    --home-photo-tones: brightness(0.62) contrast(1.08);
     --white: #131211;
     --gray-100: #1c1a18;
     --gray-300: #3b3835;
@@ -206,8 +208,10 @@
  * The same set again, so the toggle wins in both directions. Kept
  * byte-identical to the block above on purpose; token-parity.test.ts
  * asserts the two define exactly the same names. */
+.fixed-plate,
 :root[data-theme="dark"] {
   --paper: #0b0a09;
+  --home-photo-tones: brightness(0.62) contrast(1.08);
   --white: #131211;
   --gray-100: #1c1a18;
   --gray-300: #3b3835;

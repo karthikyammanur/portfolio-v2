@@ -422,6 +422,9 @@ export const ProfileSchema = z
     display_role: z.string().min(1),
     display_graduation: z.string().min(1),
     display_location: z.string().min(1),
+    display_journey: z.array(z.object({
+      label: z.string().min(1), place: z.string().min(1), line: z.string().min(1),
+    }).strict()).length(5),
     display_relocation: z.string().min(1),
     stack_headline: z.array(z.string().min(1)).length(5),
     email: z.string().min(1),

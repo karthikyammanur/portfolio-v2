@@ -11,6 +11,18 @@ it('accepts editorial copy and the explicit edition/grid exceptions', () => {
   expect(SiteSchema.safeParse({ ...site, statement: ['An interface may change.', site.statement[1]] }).success).toBe(true);
 });
 
+it('accepts either a local journey photo or an archive photo with required alt text', () => {
+  const accepts = (choice: unknown) =>
+    SiteSchema.safeParse({ ...site, journey_photos: { India: choice } }).success;
+  const local = site.journey_photos.India;
+  expect(accepts(local)).toBe(true);
+  expect(accepts(site.journey_photos['Dallas, Texas'])).toBe(true);
+  expect(accepts(null)).toBe(true);
+  expect(accepts({ ...local, local: 'unknown' })).toBe(false);
+  expect(accepts({ ...local, alt: '' })).toBe(false);
+  expect(accepts({ ...local, public_id: site.index_plate.public_id })).toBe(false);
+});
+
 it.each([
   'Won a hackathon. Two projects are live and in use.',
   'The project served 100 users.',

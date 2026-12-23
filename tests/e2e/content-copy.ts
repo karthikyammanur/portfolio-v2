@@ -39,7 +39,7 @@ for (const file of readdirSync('content').filter((file) => file.endsWith('.json'
  * are.
  */
 sources.push(normalize(site.hero.join(' ')), school, major,
-  [profile.display_location, profile.display_relocation].join(` ${site.shell.navigation_separator} `),
+  ...projects.projects.flatMap((project) => project.sections.map((section) => section.heading + '.')),
   ...skills.categories.map((category) => category.skills.join(' \u00b7 ')),
   `${site.edition} / ${site.edition_date}`,
   `${hackathons.hackathons.length} ${site.hackathons.events}`,

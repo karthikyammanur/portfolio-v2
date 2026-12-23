@@ -94,30 +94,21 @@ test.describe('exposure control', () => {
     await expect(plate).toBeChecked();
   });
 
-  test('shows one filled stop even with no data-theme stamped on <html>', async ({ page }) => {
-    /*
-     * The un-stamped state is real: tokens.css resolves three states, and this
-     * is the one that survives when the bootstrap does not run at all. Keying
-     * the filled marker to html[data-theme] leaves BOTH stops hollow here --
-     * the control claims no active register while the rest of the page still
-     * renders correctly from prefers-color-scheme. Driving it from :checked is
-     * what makes this pass.
-     */
+  test('keeps ground swatches fixed and identifies the selection by label', async ({ page }) => {
+    const swatches = () => page.locator('.exposure .marker').evaluateAll((markers) =>
+      markers.map((marker) => getComputedStyle(marker).backgroundColor));
+    const paper = await page.locator('body').evaluate((body) => getComputedStyle(body).backgroundColor);
+    const before = await swatches();
+    await page.locator('.exposure .plate').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    const plate = await page.locator('body').evaluate((body) => getComputedStyle(body).backgroundColor);
+    expect(before).toEqual([paper, plate]);
+    expect(await swatches()).toEqual(before);
     await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
-
-    const filled = await page.locator('[data-exposure-control] .marker').evaluateAll((markers) =>
-      markers.filter((marker) => {
-        /* Read the alpha channel rather than comparing against a colour string:
-         * tests/no-color-literals.test.ts inspects this file too, and a literal
-         * here would fail the gate for the right reason. A filled stop is
-         * whatever is not fully transparent. */
-        const [, alpha = '1'] = /^rgba?\([^)]*?(?:,\s*([\d.]+))?\)$/.exec(
-          getComputedStyle(marker).backgroundColor,
-        ) ?? [];
-        return Number(alpha) > 0;
-      }),
-    );
-    expect(filled).toHaveLength(1);
+    await expect(page.locator('.plate .option')).toHaveCSS('color',
+      await page.locator('header .wordmark').evaluate((link) => getComputedStyle(link).color));
+    await expect(page.locator('.paper .option')).not.toHaveCSS('color',
+      await page.locator('header .wordmark').evaluate((link) => getComputedStyle(link).color));
   });
 
   test('is keyboard operable and exposes the required focus outline', async ({ page }) => {

@@ -13,12 +13,6 @@
  * exposure control stacked beneath them. That version read bottom-heavy and
  * spent 244px at 1440 on five short lines of 10px metadata.
  *
- * Both halves of display_role are printed, on their own lines: the degree above
- * the school. They are two metadata lines rather than the single combined
- * string, because a compact stack of one fact per line is what keeps this band
- * short -- and the location line already joins its two values, so a second
- * comma-joined line would read as the same kind of thing when it is not.
- *
  * On the wrapper div: every rule below has to target an element THIS component
  * renders. A class handed to <Container> carries Container's scope id, so the
  * rule would compile to a selector that matches nothing and fail silently --
@@ -52,21 +46,17 @@ const left: Span = { base: [1, 5], md: [1, 4], wide: [1, 6] };
  * announced, so the pairing survives for a screen reader; it is only visually
  * hidden.
  *
- * The location line joins its two values with the same separator the
- * navigation uses, so a compact metadata line reads the way the rest of the
- * site's metadata does.
  */
 const stack = [
   { label: site.shell.field, value: major },
   { label: site.shell.education, value: school },
-  { label: site.shell.location, value: [profile.display_location, profile.display_relocation].join(` ${site.shell.navigation_separator} `) },
+  { label: site.shell.location, value: profile.display_location },
   { label: site.shell.expected, value: profile.display_graduation },
-  { label: site.shell.edition, value: `${site.edition} / ${site.edition_date}` },
 ];
 ---
 
 <Band as="header" rhythm="header">
-  <div class="header-shell">
+  <div class:list={['header-shell', { overlay: Astro.url.pathname === '/' }]}>
     <Container>
       <SiteWordmark span={left} />
       <SiteNav span={right} />
@@ -87,6 +77,18 @@ const stack = [
 <Rule signature />
 
 <style>
+  .overlay {
+    --weight-body: var(--weight-display);
+  }
+
+  .overlay :global(.stack dd),
+  .overlay :global(.exposure legend),
+  .overlay :global(nav .meta) { color: var(--ink); }
+
+  .overlay :global(.exposure .stop:has(input:not(:checked)) .option) {
+    @apply text-(--gray-700);
+  }
+
   .header-shell { display: contents; }
 
   /*
@@ -133,6 +135,13 @@ const stack = [
    * children flow in document order and the metadata stack lands beside the
    * nav instead of under the name.
    */
+  @media (width < 768px) and (height < 480px) {
+    .overlay > :global([data-container]) { row-gap: var(--space-1); }
+    .overlay > :global([data-container]) > :global(*):nth-child(odd) { grid-column: 1 / 3; }
+    .overlay > :global([data-container]) > :global(*):nth-child(even) { grid-column: 3 / -1; }
+    .overlay > :global([data-container]) > :global(.exposure) { justify-content: flex-end; }
+  }
+
   @media (width >= 768px) {
     .header-shell > :global([data-container]) > :global(*):nth-child(-n + 2) { grid-row: 1; }
     .header-shell > :global([data-container]) > :global(*):nth-child(n + 3) { grid-row: 2; }

@@ -12,6 +12,7 @@ interface Props {
 }
 
 const { title, archive = false } = Astro.props;
+const HeaderLayer = Astro.url.pathname === '/' ? 'div' : Fragment;
 const description = site.statement[0];
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
 const socialImage = new URL('/og.png', canonical.origin);
@@ -76,7 +77,7 @@ const archiveFontFace = `@font-face{font-family:Archivo;font-style:normal;font-w
   </head>
   <body>
     <style is:inline set:html={archive ? archiveFontFace : ''}></style>
-    <SiteHeader />
+    <HeaderLayer class="over-photo fixed-plate"><SiteHeader /></HeaderLayer>
     <main><slot /></main>
     <SiteFooter />
     {import.meta.env.PROD && <Analytics debug={false} />}
@@ -93,6 +94,14 @@ const archiveFontFace = `@font-face{font-family:Archivo;font-style:normal;font-w
    * before this stylesheet can paint. The media-query register in tokens.css
    * remains the safe fallback when storage is unavailable.
    */
+  .over-photo {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    color: var(--ink);
+  }
+
   body {
     margin: 0;
     background-color: var(--paper);
@@ -111,7 +120,11 @@ const archiveFontFace = `@font-face{font-family:Archivo;font-style:normal;font-w
    * background so it does not tile differently across sections, and
    * pointer-events: none so it never eats a click.
    */
-  body::before {
+  /* The cover paints its own Plate grain above the page's selected grain. */
+  body:has(.over-photo)::before { z-index: 1; }
+
+  body::before,
+  .hero.fixed-plate::after {
     content: "";
     position: fixed;
     inset: 0;
@@ -120,6 +133,11 @@ const archiveFontFace = `@font-face{font-family:Archivo;font-style:normal;font-w
     background-image: var(--noise);
     opacity: var(--noise-opacity);
     mix-blend-mode: var(--noise-blend);
+  }
+
+  .hero.fixed-plate::after {
+    position: absolute;
+    background-attachment: fixed;
   }
 
   /*

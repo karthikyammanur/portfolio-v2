@@ -35,6 +35,8 @@ function template(placeholders: readonly string[]) {
   }, `Use exactly these placeholders: ${placeholders.map((name) => `{${name}}`).join(', ')}.`);
 }
 
+const archiveId = z.string().refine((id) => gallery.images.some((image) => image.public_id === id), 'Must select a real archive image.');
+
 /** Edition and the grid specification describe the site, not portfolio metrics. */
 export const SiteSchema = z.object({
   social_card: prose(),
@@ -76,13 +78,31 @@ export const SiteSchema = z.object({
   /** The hero lines, authored. Two or three, matching HeroTitle's own bound. */
   hero: z.array(prose()).min(2).max(3),
   hero_subline: prose(),
+  home: z.object({
+    research: prose(),
+    shipped: prose(),
+    read: prose(),
+    journey_title: prose(),
+    postcards_title: prose(),
+    previous: prose(),
+    next: prose(),
+    archive: prose(),
+  }).strict(),
+  journey_photos: z.record(z.string().refine((place) => profile.display_journey.slice(0, -1).some((stop) => stop.place === place)),
+    z.union([
+      z.object({ local: z.enum(['denver', 'india']), alt: prose() }).strict(),
+      z.object({ public_id: archiveId, alt: prose() }).strict(),
+    ]).nullable()),
+  postcards: z.array(z.object({ public_id: archiveId, caption: prose() }).strict()).min(4).max(6),
   index_labels: z.object({
+    journey: z.literal('02 / About'),
+    postcards: z.literal('04 / Postcards'),
     statement: z.literal('01 / Statement'),
-    selected_work: z.literal('02 / Selected work'),
+    selected_work: z.literal('03 / Selected work'),
     figure: z.literal('Fig. 01'),
   }).strict(),
   index_plate: z.object({
-    public_id: z.string().refine((id) => gallery.images.some((image) => image.public_id === id), 'Must select a real archive image.'),
+    public_id: archiveId,
     caption: prose(),
     alt: prose(),
   }).strict(),

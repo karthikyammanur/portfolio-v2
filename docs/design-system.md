@@ -193,6 +193,8 @@ Rules that follow from the scale:
 
 ### Uppercase labels
 
+Section titles and numbered section labels use the body size (17px), display weight and ink across the site. Dates, captions and other metadata keep the compact 10px scale.
+
 Uppercase labels are part of this system (they are the technical-metadata voice of the archival aesthetic), but they are only applied to genuine metadata: status, location, date, stack, index number, file-type strings. They are never used as decorative eyebrows above a heading that already says the same thing.
 
 ---
@@ -638,27 +640,10 @@ The site should still feel like the same editorial system on a phone, not a diff
 
 ## 13. Page structure
 
-Section order for the main page.
-
-**1. Header band**
-Name at left, columns 1 to 4. Technical metadata across columns 8 to 12: location, availability status, index count. Full-bleed 1px `--black` rule beneath.
-
-**2. Hero**
-Poster-scale display type across columns 1 to 9, three lines, tight leading. One Georgia italic subline in columns 8 to 12. Large empty space above and below. RGB aberration on hover of the display type. This is the signature moment of the page.
-
-**3. Statement**
-Two short paragraphs, columns 6 to 11. Columns 1 to 4 hold only a small uppercase label. No heading competing with the hero.
-
-**4. Selected work**
-An index, not a grid of cards. Rows separated by `--gray-300` rules. Each row: index number, title, one-line description, stack string, year, arrow. Numbering is legitimate here because the content genuinely is an enumerated index.
-
-Break the index once with a full-bleed high-key grayscale image plate spanning columns 1 to 12.
-
-**5. Research**
-Two entries, label plus body across the grid. No numbering (this is not a sequence).
-
-**6. Colophon footer**
-Three columns of dense small uppercase metadata: links, one Georgia italic line, technical colophon (typeface, grid, build year). Blue registration rule above.
+The shared header and footer follow addendum section 8. On the homepage HeroTitle
+is the sole h1 above the interests box. The birds photograph, statement, journey, selected work and
+postcards follow section 6 of the addendum, including its exceptions for the transparent header,
+photographs, sticky heading and scrolling strip.
 
 ---
 
@@ -678,15 +663,10 @@ karthikyam2006@gmail.com
 
 Links: github.com/karthikyammanur, linkedin.com/in/karthik-yammanur, x.com/kyams26, devpost.com/karthikyam2006
 
-### Selected work index
+### Selected work
 
-| # | Project | Description | Stack | Year | Note |
-|---|---------|-------------|-------|------|------|
-| 01 | Pondr | Adaptive learning platform with a live knowledge graph and an XGBoost retention model | React, FastAPI, MongoDB | 2026 | 1st place, HackAI |
-| 02 | AutoPM | Eight LangGraph agents coordinating OKR alignment across Gmail, Jira, and Tavily | Next.js, TypeScript, Auth0 | 2025 | 2nd place, HackUTD |
-| 03 | Matcha | Hackathon teammate matching, algorithmic pre-filtering cut AI processing by 95 percent | React, Flask, Gemini | 2026 | |
-| 04 | NEWT | Personalized tech news summarization on a Gemini RAG pipeline | FastAPI, ChromaDB, MongoDB | 2025 | |
-| 05 | EduTube | Lecture video study companion with semantic search over video | React, Fastify, TwelveLabs | 2025 | |
+Use index_order to select the three records. Show Pondr and AutoPM first, then
+Pop-kernel as current research with no code run. The full index lives at /projects/.
 
 ### Research
 

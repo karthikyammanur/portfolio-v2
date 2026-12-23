@@ -7,6 +7,7 @@
  * persistence on activation, document-level View Transition, and the single
  * header-rule registration signature.
  */
+import { readColorTokens } from '../lib/tokens.ts';
 import { gridStyle, type Span } from './primitives/grid.ts';
 import { site } from '../lib/site.ts';
 
@@ -16,7 +17,8 @@ interface Props {
 }
 
 const { span, class: className }: Props = Astro.props;
-const style = gridStyle(span);
+const stock = readColorTokens().find((token) => token.name === 'paper')!;
+const style = [gridStyle(span), '--paper-stock:' + stock.paper.hex, '--plate-stock:' + stock.plate.hex].filter(Boolean).join(';');
 ---
 
 <fieldset
@@ -173,24 +175,12 @@ const style = gridStyle(span);
     box-sizing: border-box;
     width: 6px;
     height: 6px;
-    border: 1px solid var(--gray-300);
-    background: none;
+    border: 1px solid var(--ink);
   }
 
-  /*
-   * Keyed to the radio's own :checked state rather than html[data-theme].
-   *
-   * tokens.css resolves THREE states -- light, dark, and no attribute at all --
-   * and the un-stamped state is the one that survives when the bootstrap does
-   * not run. An attribute selector matches in neither direction there and both
-   * stops render hollow, so the control shows no active stop at exactly the
-   * moment everything else on the site still degrades correctly. :checked is
-   * true in all three, and it is read from the element that owns the state.
-   */
-  .stop:has(input:checked) .marker {
-    border: 1px solid var(--ink);
-    background: var(--ink);
-  }
+  .paper .marker { background: var(--paper-stock); }
+  .plate .marker { background: var(--plate-stock); }
+  .stop:has(input:not(:checked)) .option { @apply text-(--gray-500); }
 
   .stop:has(input:focus-visible) {
     outline: 1px solid var(--accent);

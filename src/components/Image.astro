@@ -66,6 +66,13 @@ type Props = (CloudinarySource | LocalSource) & {
    * pixels it can use.
    */
   readonly localWidths?: readonly number[];
+  /**
+   * Encoder quality for a local asset, 1 to 100. Default 80. Lower it only for
+   * a measured case: the homepage journey photos are grainy scans that encode
+   * at roughly twice the archive photos' bytes at 80, and that weight counted
+   * against the homepage LCP budget. Cloudinary sources use q_auto instead.
+   */
+  readonly quality?: number;
 }
 
 const {
@@ -79,7 +86,14 @@ const {
   inlineAvif,
   localSizes = '100vw',
   localWidths,
+  quality = 80,
 } = Astro.props;
+if (!Number.isInteger(quality) || quality < 1 || quality > 100) {
+  throw new Error(`<Image> "${Astro.props.publicId ?? src?.src}": quality must be an integer from 1 to 100, got ${quality}.`);
+}
+if (!src && Astro.props.quality !== undefined) {
+  throw new Error(`<Image> "${Astro.props.publicId}": quality applies to local assets; Cloudinary uses q_auto.`);
+}
 const publicId = Astro.props.publicId ?? src?.src ?? '';
 const width = src ? src.width : (Astro.props as CloudinarySource).width;
 const height = src ? src.height : (Astro.props as CloudinarySource).height;
@@ -120,7 +134,7 @@ widths.push(localWidths === undefined ? Math.min(width, 1920) : Math.min(width, 
 ---
 
 {src ? <Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp"
-  widths={[...new Set(widths)]} sizes={localSizes} quality={80}
+  widths={[...new Set(widths)]} sizes={localSizes} quality={quality}
   loading={loadingAttr} decoding={priority ? 'sync' : 'async'} fetchpriority={priority ? 'high' : 'auto'}
   class={className} /> : <picture>
   {

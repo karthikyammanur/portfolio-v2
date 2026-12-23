@@ -139,7 +139,7 @@
         "Gemini",
         "Auth0"
       ],
-      "index_order": 2,
+      "index_order": 3,
       "domains": [
         "agents",
         "llm",
@@ -224,7 +224,7 @@
         "Python",
         "Colab"
       ],
-      "index_order": 5,
+      "index_order": null,
       "domains": [
         "ml",
         "generative-models",
@@ -429,7 +429,7 @@
         "Durable Objects",
         "Llama 3.3"
       ],
-      "index_order": 4,
+      "index_order": null,
       "domains": [
         "agents",
         "tool-calling",
@@ -638,6 +638,99 @@
               "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"edutube-diagram-0\" class=\"diagram-svg\" viewBox=\"7 6.999998092651367 804.4113159179688 149.40000915527344\" width=\"805\" height=\"150\" role=\"img\" aria-label=\"Lecture video, Google Cloud Storage, TwelveLabs indexes the video, Search and jump to timestamps, Gemini writes notes, quizzes, flashcards\"><g><marker id=\"edutube-diagram-0_flowchart-v2-pointEnd\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"5\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"8\" markerHeight=\"8\" orient=\"auto\"><path d=\"M 0 0 L 10 5 L 0 10 z\" class=\"arrowMarkerPath\"></path></marker><marker id=\"edutube-diagram-0_flowchart-v2-pointStart\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"4.5\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"8\" markerHeight=\"8\" orient=\"auto\"><path d=\"M 0 5 L 10 10 L 10 0 z\" class=\"arrowMarkerPath\"></path></marker><marker id=\"edutube-diagram-0_flowchart-v2-pointEnd-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 11.5 14\" refX=\"11.5\" refY=\"7\" markerUnits=\"userSpaceOnUse\" markerWidth=\"10.5\" markerHeight=\"14\" orient=\"auto\"><path d=\"M 0 0 L 11.5 7 L 0 14 z\" class=\"arrowMarkerPath\"></path></marker><marker id=\"edutube-diagram-0_flowchart-v2-pointStart-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 11.5 14\" refX=\"1\" refY=\"7\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11.5\" markerHeight=\"14\" orient=\"auto\"><polygon points=\"0,7 11.5,14 11.5,0\" class=\"arrowMarkerPath\"></polygon></marker><marker id=\"edutube-diagram-0_flowchart-v2-circleEnd\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"11\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"edutube-diagram-0_flowchart-v2-circleStart\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"-1\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"edutube-diagram-0_flowchart-v2-circleEnd-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refY=\"5\" refX=\"12.25\" markerUnits=\"userSpaceOnUse\" markerWidth=\"14\" markerHeight=\"14\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"edutube-diagram-0_flowchart-v2-circleStart-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"-2\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"14\" markerHeight=\"14\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"edutube-diagram-0_flowchart-v2-crossEnd\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 11 11\" refX=\"12\" refY=\"5.2\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><path d=\"M 1,1 l 9,9 M 10,1 l -9,9\" class=\"arrowMarkerPath\"></path></marker><marker id=\"edutube-diagram-0_flowchart-v2-crossStart\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 11 11\" refX=\"-1\" refY=\"5.2\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><path d=\"M 1,1 l 9,9 M 10,1 l -9,9\" class=\"arrowMarkerPath\"></path></marker><marker id=\"edutube-diagram-0_flowchart-v2-crossEnd-margin\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 15 15\" refX=\"17.7\" refY=\"7.5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"12\" markerHeight=\"12\" orient=\"auto\"><path d=\"M 1,1 L 14,14 M 1,14 L 14,1\" class=\"arrowMarkerPath\"></path></marker><marker id=\"edutube-diagram-0_flowchart-v2-crossStart-margin\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 15 15\" refX=\"-3.5\" refY=\"7.5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"12\" markerHeight=\"12\" orient=\"auto\"><path d=\"M 1,1 L 14,14 M 1,14 L 14,1\" class=\"arrowMarkerPath\"></path></marker><g class=\"root\"><g class=\"clusters\"></g><g class=\"edgePaths\"><path d=\"M157.557,81.7L177.557,81.7L193.557,81.7\" id=\"edutube-diagram-0-L_V_S_0\" class=\" flowchart-link\" marker-end=\"url(#edutube-diagram-0_flowchart-v2-pointEnd)\"></path><path d=\"M349.713,81.7L369.713,81.7L385.713,81.7\" id=\"edutube-diagram-0-L_S_T_0\" class=\" flowchart-link\" marker-end=\"url(#edutube-diagram-0_flowchart-v2-pointEnd)\"></path><path d=\"M558.111,50.85L588.786,38.85L617.879,38.85\" id=\"edutube-diagram-0-L_T_Q_0\" class=\" flowchart-link\" marker-end=\"url(#edutube-diagram-0_flowchart-v2-pointEnd)\"></path><path d=\"M558.111,112.55L588.786,124.55L604.786,124.55\" id=\"edutube-diagram-0-L_T_G_0\" class=\" flowchart-link\" marker-end=\"url(#edutube-diagram-0_flowchart-v2-pointEnd)\"></path></g><g class=\"edgeLabels\"><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g></g><g class=\"nodes\"><g class=\"node default\" id=\"edutube-diagram-0-flowchart-V-0\" transform=\"translate(82.77861022949219, 81.70000076293945)\"><rect class=\"basic label-container\" x=\"-74.77861022949219\" y=\"-21.5\" width=\"149.55722045898438\" height=\"43\"></rect><g class=\"label\" transform=\"translate(0, -9.5)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Lecture</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> video</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"edutube-diagram-0-flowchart-S-1\" transform=\"translate(273.6353454589844, 81.70000076293945)\"><rect class=\"basic label-container\" x=\"-76.078125\" y=\"-30.850000381469727\" width=\"152.15625\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Google</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> Cloud</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Storage</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"edutube-diagram-0-flowchart-T-3\" transform=\"translate(479.24989318847656, 81.70000076293945)\"><rect class=\"basic label-container\" x=\"-89.53642272949219\" y=\"-30.850000381469727\" width=\"179.07284545898438\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">TwelveLabs</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">indexes</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> the</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> video</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"edutube-diagram-0-flowchart-Q-5\" transform=\"translate(709.5988159179688, 38.85000038146973)\"><rect class=\"basic label-container\" x=\"-87.71991729736328\" y=\"-30.850000381469727\" width=\"175.43983459472656\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Search</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> and</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> jump</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">to</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> timestamps</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"edutube-diagram-0-flowchart-G-7\" transform=\"translate(709.5988159179688, 124.55000114440918)\"><rect class=\"basic label-container\" x=\"-100.8125\" y=\"-30.850000381469727\" width=\"201.625\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Gemini</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> writes</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> notes,</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">quizzes,</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> flashcards</tspan></tspan></text></g></g></g></g></g></g><defs></defs><defs></defs></svg>",
               "width": 805,
               "height": 150
+            }
+          ]
+        }
+      ],
+      "experience_slug": null
+    },
+    {
+      "slug": "gpu-kernel-verification-research",
+      "name": "Pop-kernel",
+      "tagline": "research toward an adversarial system that catches wrong or fake-fast AI-written GPU kernels",
+      "status": "in-progress",
+      "context": "research",
+      "event": null,
+      "award": null,
+      "dates": "2026-07 to present",
+      "date_start": "2026-07",
+      "date_end": null,
+      "is_current": true,
+      "team_size": 1,
+      "team_size_note": null,
+      "stack": [
+        "CUDA",
+        "PyTorch",
+        "KernelBench"
+      ],
+      "stack_primary": [
+        "CUDA",
+        "PyTorch"
+      ],
+      "index_order": 1,
+      "domains": [
+        "gpu-kernels",
+        "ml-systems",
+        "llm-code-generation",
+        "verification",
+        "reinforcement-learning"
+      ],
+      "repo": null,
+      "demo_video": null,
+      "live_url": null,
+      "backup_url": null,
+      "devpost": null,
+      "featured": false,
+      "resume_ready": false,
+      "lead": "Early research into catching AI-written GPU code that looks correct but isn't. Pop-kernel pits two models against each other: one writes GPU kernels, the other tries to break them, and running the code on a real GPU decides who's right.",
+      "sections": [
+        {
+          "heading": "The problem",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "AI models can now write GPU kernels, the low-level code that makes AI fast. The tests that check that code are often weak, so a kernel can pass and still be wrong, or look faster than it really is."
+            }
+          ]
+        },
+        {
+          "heading": "The idea",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Make two models compete. One writes the kernel. The other's only job is to break it. Running the code on a real GPU settles who's right, and both models get better from the fight."
+            }
+          ]
+        },
+        {
+          "heading": "How it works",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                "**Writer model:** writes a GPU kernel for a task.",
+                "**Breaker model:** writes tests designed to make that kernel fail.",
+                "**Real GPU:** runs the kernel against the tests and decides who's right.",
+                "**Both models:** learn from the result, then go again."
+              ]
+            },
+            {
+              "kind": "diagram",
+              "source": "flowchart LR\n  W[Writer model writes a kernel] --> B[Breaker model writes tests to break it]\n  B --> G[Real GPU runs both and decides]\n  G --> L[Both models learn from the result]\n  L --> W",
+              "label": "Writer model writes a kernel, Breaker model writes tests to break it, Real GPU runs both and decides, Both models learn from the result",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"gpu-kernel-verification-research-diagram-0\" class=\"diagram-svg\" viewBox=\"7 6.999998092651367 1027.18994140625 90.125\" width=\"1028\" height=\"91\" role=\"img\" aria-label=\"Writer model writes a kernel, Breaker model writes tests to break it, Real GPU runs both and decides, Both models learn from the result\"><g><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-pointEnd\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"5\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"8\" markerHeight=\"8\" orient=\"auto\"><path d=\"M 0 0 L 10 5 L 0 10 z\" class=\"arrowMarkerPath\"></path></marker><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-pointStart\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"4.5\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"8\" markerHeight=\"8\" orient=\"auto\"><path d=\"M 0 5 L 10 10 L 10 0 z\" class=\"arrowMarkerPath\"></path></marker><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-pointEnd-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 11.5 14\" refX=\"11.5\" refY=\"7\" markerUnits=\"userSpaceOnUse\" markerWidth=\"10.5\" markerHeight=\"14\" orient=\"auto\"><path d=\"M 0 0 L 11.5 7 L 0 14 z\" class=\"arrowMarkerPath\"></path></marker><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-pointStart-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 11.5 14\" refX=\"1\" refY=\"7\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11.5\" markerHeight=\"14\" orient=\"auto\"><polygon points=\"0,7 11.5,14 11.5,0\" class=\"arrowMarkerPath\"></polygon></marker><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-circleEnd\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"11\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-circleStart\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"-1\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-circleEnd-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refY=\"5\" refX=\"12.25\" markerUnits=\"userSpaceOnUse\" markerWidth=\"14\" markerHeight=\"14\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-circleStart-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"-2\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"14\" markerHeight=\"14\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-crossEnd\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 11 11\" refX=\"12\" refY=\"5.2\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><path d=\"M 1,1 l 9,9 M 10,1 l -9,9\" class=\"arrowMarkerPath\"></path></marker><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-crossStart\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 11 11\" refX=\"-1\" refY=\"5.2\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><path d=\"M 1,1 l 9,9 M 10,1 l -9,9\" class=\"arrowMarkerPath\"></path></marker><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-crossEnd-margin\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 15 15\" refX=\"17.7\" refY=\"7.5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"12\" markerHeight=\"12\" orient=\"auto\"><path d=\"M 1,1 L 14,14 M 1,14 L 14,1\" class=\"arrowMarkerPath\"></path></marker><marker id=\"gpu-kernel-verification-research-diagram-0_flowchart-v2-crossStart-margin\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 15 15\" refX=\"-3.5\" refY=\"7.5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"12\" markerHeight=\"12\" orient=\"auto\"><path d=\"M 1,1 L 14,14 M 1,14 L 14,1\" class=\"arrowMarkerPath\"></path></marker><g class=\"root\"><g class=\"clusters\"></g><g class=\"edgePaths\"><path d=\"M214.006,43.147L234.006,38.85L250.006,38.85\" id=\"gpu-kernel-verification-research-diagram-0-L_W_B_0\" class=\" flowchart-link\" marker-end=\"url(#gpu-kernel-verification-research-diagram-0_flowchart-v2-pointEnd)\"></path><path d=\"M500.393,38.85L520.393,38.85L536.393,38.85\" id=\"gpu-kernel-verification-research-diagram-0-L_B_G_0\" class=\" flowchart-link\" marker-end=\"url(#gpu-kernel-verification-research-diagram-0_flowchart-v2-pointEnd)\"></path><path d=\"M770.377,38.85L790.377,38.85L806.456,42.083\" id=\"gpu-kernel-verification-research-diagram-0-L_G_L_0\" class=\" flowchart-link\" marker-end=\"url(#gpu-kernel-verification-research-diagram-0_flowchart-v2-pointEnd)\"></path><path d=\"M810.377,87.678L790.377,91.7L655.385,91.7L520.393,91.7L377.2,91.7L234.006,91.7L217.917,88.244\" id=\"gpu-kernel-verification-research-diagram-0-L_L_W_0\" class=\" flowchart-link\" marker-end=\"url(#gpu-kernel-verification-research-diagram-0_flowchart-v2-pointEnd)\"></path></g><g class=\"edgeLabels\"><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g></g><g class=\"nodes\"><g class=\"node default\" id=\"gpu-kernel-verification-research-diagram-0-flowchart-W-0\" transform=\"translate(111.00305938720703, 65.27500057220459)\"><rect class=\"basic label-container\" x=\"-103.00305938720703\" y=\"-30.850000381469727\" width=\"206.00611877441406\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Writer</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> model</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> writes</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> a</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">kernel</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"gpu-kernel-verification-research-diagram-0-flowchart-B-1\" transform=\"translate(377.1996078491211, 38.85000038146973)\"><rect class=\"basic label-container\" x=\"-123.19348907470703\" y=\"-30.850000381469727\" width=\"246.38697814941406\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Breaker</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> model</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> writes</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> tests</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">to</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> break</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> it</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"gpu-kernel-verification-research-diagram-0-flowchart-G-3\" transform=\"translate(655.3852844238281, 38.85000038146973)\"><rect class=\"basic label-container\" x=\"-114.9921875\" y=\"-30.850000381469727\" width=\"229.984375\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Real</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> GPU</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> runs</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> both</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> and</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">decides</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"gpu-kernel-verification-research-diagram-0-flowchart-L-5\" transform=\"translate(921.7837219238281, 65.27500057220459)\"><rect class=\"basic label-container\" x=\"-111.40625\" y=\"-30.850000381469727\" width=\"222.8125\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Both</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> models</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> learn</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> from</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">the</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> result</tspan></tspan></text></g></g></g></g></g></g><defs></defs><defs></defs></svg>",
+              "width": 1028,
+              "height": 91
+            }
+          ]
+        },
+        {
+          "heading": "Where it stands",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "I surveyed 25 systems that generate GPU kernels. None of them trains a test-writer against the kernel-writer, which is the gap Pop-kernel goes after. Next up: reproducing KernelBench on a single GPU. No code has run yet; this is the research and design stage."
             }
           ]
         }
@@ -1034,7 +1127,7 @@
         "XGBoost",
         "MongoDB"
       ],
-      "index_order": 1,
+      "index_order": 2,
       "domains": [
         "ml",
         "edtech",
@@ -1244,7 +1337,7 @@
         "MongoDB",
         "Resend"
       ],
-      "index_order": 3,
+      "index_order": null,
       "domains": [
         "full-stack",
         "client-work",

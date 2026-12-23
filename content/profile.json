@@ -3,6 +3,33 @@
   "display_role": "Computer Engineering, UT Dallas",
   "display_graduation": "May 2028",
   "display_location": "Richardson, TX",
+  "display_journey": [
+    {
+      "label": "Born",
+      "place": "Denver, Colorado",
+      "line": "Where it starts. I was born here."
+    },
+    {
+      "label": "Moved",
+      "place": "India",
+      "line": "My family moved to India, and that's where I spent part of growing up."
+    },
+    {
+      "label": "Home",
+      "place": "Sugar Land, Texas",
+      "line": "Back in the States, just outside Houston. This is the place I call home."
+    },
+    {
+      "label": "Now",
+      "place": "Dallas, Texas",
+      "line": "I'm a junior studying computer engineering at UT Dallas. Most of the projects on this site were built here."
+    },
+    {
+      "label": "Next / Jan to Aug 2027",
+      "place": "Palo Alto, California",
+      "line": "Eight months in the Bay Area doing software engineering."
+    }
+  ],
   "display_relocation": "Open to relocation",
   "stack_headline": [
     "Python, C++, TypeScript",

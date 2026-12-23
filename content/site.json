@@ -42,8 +42,10 @@
   "hero_subline": "interested in: swe, data, ai systems, agentic engineering, GPU architecture, CUDA, VLSI, ml infra, shipping things",
   "index_labels": {
     "statement": "01 / Statement",
-    "selected_work": "02 / Selected work",
-    "figure": "Fig. 01"
+    "selected_work": "03 / Selected work",
+    "figure": "Fig. 01",
+    "journey": "02 / About",
+    "postcards": "04 / Postcards"
   },
   "index_plate": {
     "public_id": "IMG_4992",
@@ -184,5 +186,51 @@
       "cohort-science": "Company wordmark.",
       "manada-technologies-nearly-human": "Company wordmark for government solutions."
     }
-  }
+  },
+  "home": {
+    "research": "What I'm currently working on",
+    "shipped": "Shipped",
+    "read": "Read the project",
+    "journey_title": "The journey so far",
+    "postcards_title": "Places I've pointed a camera at",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "archive": "View the full archive"
+  },
+  "journey_photos": {
+    "Denver, Colorado": {
+      "local": "denver",
+      "alt": "Karthik as a toddler singing into a microphone at an outdoor stage"
+    },
+    "India": {
+      "local": "india",
+      "alt": "Apartment tower and palm trees silhouetted against a red sunset"
+    },
+    "Sugar Land, Texas": {
+      "public_id": "IMG_2029",
+      "alt": "Downtown Houston lit up at night above the freeway."
+    },
+    "Dallas, Texas": {
+      "public_id": "IMG_8493",
+      "alt": "Sunset over snow and bare trees in Dallas."
+    }
+  },
+  "postcards": [
+    {
+      "public_id": "WhatsApp_Image_2026-09-16_at_5.15.53_PM_2",
+      "caption": "Cozumel cruise / Clouds on the horizon"
+    },
+    {
+      "public_id": "IMG_0427",
+      "caption": "Galveston / Dusk on the beach"
+    },
+    {
+      "public_id": "IMG_20230519_165207",
+      "caption": "Las Vegas / Above the Strip"
+    },
+    {
+      "public_id": "IMG_8890",
+      "caption": "Houston / Skyline above the grasses"
+    }
+  ]
 }

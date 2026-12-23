@@ -64,7 +64,43 @@
               }
             ]
           },
-          "matchingUrlPattern": "^(?!.*/(?:beyond|archive/dallas)/).*$"
+          "matchingUrlPattern": "^(?![a-z]+://[^/]+/$)(?!.*/(?:beyond|archive/dallas)/).*$"
+        },
+        {
+          "aggregationMethod": "pessimistic",
+          "assertions": {
+            "categories:performance": [
+              "error",
+              {
+                "minScore": 0.98
+              }
+            ],
+            "categories:accessibility": [
+              "error",
+              {
+                "minScore": 1
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 1700
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "maxNumericValue": 50
+              }
+            ]
+          },
+          "matchingUrlPattern": "^[a-z]+://[^/]+/$"
         },
         {
           "aggregationMethod": "pessimistic",

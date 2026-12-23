@@ -38,7 +38,18 @@ it('requires explicit public fields, with no fallback to private reference table
   for (const key of ['name', 'goes_by', 'school', 'degree', 'expected_graduation', 'location', 'hometown', 'relocation']) {
     expect(profile).not.toHaveProperty(key);
   }
-  for (const key of ['display_name', 'display_role', 'display_graduation', 'display_location', 'display_relocation', 'stack_headline']) {
+  for (const key of ['display_name', 'display_role', 'display_graduation', 'display_location', 'display_relocation', 'display_journey', 'stack_headline']) {
     expect(ProfileSchema.safeParse({ ...profile, [key]: undefined }).success, key).toBe(false);
   }
+});
+
+it('publishes only the five public journey stops alongside the existing projection', () => {
+  expect(Object.keys(profile).sort()).toEqual([
+    'display_graduation', 'display_journey', 'display_location', 'display_name',
+    'display_relocation', 'display_role', 'email', 'links', 'stack_headline',
+  ]);
+  expect(profile.display_journey.map((stop) => stop.place)).toEqual([
+    'Denver, Colorado', 'India', 'Sugar Land, Texas', 'Dallas, Texas', 'Palo Alto, California',
+  ]);
+  for (const stop of profile.display_journey) expect(Object.keys(stop).sort()).toEqual(['label', 'line', 'place']);
 });
