@@ -32,6 +32,11 @@ import SiteWordmark from './SiteWordmark.astro';
 import type { Span } from './primitives/grid.ts';
 
 /** The right-hand column: navigation, and the exposure control beneath it. */
+interface Props {
+  readonly overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
 const right: Span = { base: [1, 5], md: [4, 9], wide: [6, -1] };
 /** The left-hand column: the name, and the metadata stack beneath it. */
 const left: Span = { base: [1, 5], md: [1, 4], wide: [1, 6] };
@@ -56,7 +61,7 @@ const stack = [
 ---
 
 <Band as="header" rhythm="header">
-  <div class:list={['header-shell', { overlay: Astro.url.pathname === '/' }]}>
+  <div class:list={['header-shell', { overlay }]}>
     <Container>
       <SiteWordmark span={left} />
       <SiteNav span={right} />

@@ -32,8 +32,8 @@ const ordered = [...hackathons.hackathons].sort((a, b) =>
 });
 ---
 
-<Base title={site.hackathons.title}>
-  <PageTitleBand page="hackathons" labelledBy="hackathons-title">
+<Base title={site.hackathons.title} pagePlate="hackathons">
+  <PageTitleBand slot="title" labelledBy="hackathons-title">
     <Container>
       <Meta span={{ base: [1, 4] }}>{`${ordered.length} ${site.hackathons.events}`}</Meta>
       <SectionTitle as="h1" id="hackathons-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>

@@ -17,8 +17,8 @@ const copy = site.contact;
 // The same projection SiteFooter builds, minus the colophon link: this page is
 ---
 
-<Base title={copy.title}>
-  <PageTitleBand page="contact" labelledBy="contact-title">
+<Base title={copy.title} pagePlate="contact">
+  <PageTitleBand slot="title" labelledBy="contact-title">
     <Container>
       <Meta sectionLabel span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>{copy.direct_label}</Meta>
       <SectionTitle as="h1" id="contact-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 9] }}>

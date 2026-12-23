@@ -13,16 +13,25 @@ for (const theme of ['light', 'dark'] as const) {
       await page.goto('/' + route + '/');
       const band = page.locator('.page-title-band');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      await expect(band).toHaveClass(/\bfixed-plate\b/);
-      const image = band.getByRole('img', { name: pick.alt });
+      const scenery = page.locator('[data-page-scenery]');
+      const image = scenery.locator('img');
+      await expect(image).toHaveAttribute('alt', pick.alt);
       await expect(image).toHaveAttribute('fetchpriority', 'high');
       await image.evaluate((el) => (el as HTMLImageElement).decode());
       await expect(band.getByRole('heading', { level: 1 })).toBeVisible();
-      expect(await image.evaluate((el) => getComputedStyle(el).filter)).toBe('grayscale(1) brightness(0.62) contrast(1.08)');
+      await expect(image).toHaveCSS('filter', theme === 'light'
+        ? 'grayscale(1) brightness(1.12) contrast(0.92)'
+        : 'grayscale(1) brightness(0.62) contrast(1.08)');
       await page.evaluate(() => document.fonts.ready);
+      const header = await page.getByRole('banner').boundingBox();
+      const title = await band.boundingBox();
+      const backdrop = await image.boundingBox();
+      expect(backdrop!.y).toBe(header!.y);
+      expect(backdrop!.y + backdrop!.height).toBeCloseTo(title!.y + title!.height);
+      expect(backdrop!.width).toBe(header!.width);
       const width = page.viewportSize()!.width;
       if (info.project.name !== 'tablet') {
-        await band.screenshot({ path: join(output, `${route}-${width}-${theme === 'light' ? 'paper' : 'plate'}.png`) });
+        await scenery.screenshot({ path: join(output, `${route}-${width}-${theme === 'light' ? 'paper' : 'plate'}.png`) });
       }
     }
   });

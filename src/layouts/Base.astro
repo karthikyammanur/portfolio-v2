@@ -1,5 +1,6 @@
 ---
 import '../styles/tokens.css';
+import PageScenery from '../components/PageScenery.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { site } from '../lib/site.ts';
@@ -9,10 +10,14 @@ import Analytics from '@vercel/analytics/astro';
 interface Props {
   readonly title: string;
   readonly archive?: boolean;
+  readonly pagePlate?: keyof typeof site.page_plates;
 }
 
-const { title, archive = false } = Astro.props;
-const HeaderLayer = Astro.url.pathname === '/' ? 'div' : Fragment;
+const { title, archive = false, pagePlate } = Astro.props;
+const home = Astro.url.pathname === '/';
+const pick = pagePlate && site.page_plates[pagePlate];
+const OpeningLayer = pick ? 'div' : Fragment;
+const HeaderLayer = home || pick ? 'div' : Fragment;
 const description = site.statement[0];
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
 const socialImage = new URL('/og.png', canonical.origin);
@@ -77,8 +82,16 @@ const archiveFontFace = `@font-face{font-family:Archivo;font-style:normal;font-w
   </head>
   <body>
     <style is:inline set:html={archive ? archiveFontFace : ''}></style>
-    <HeaderLayer class="over-photo fixed-plate"><SiteHeader /></HeaderLayer>
-    <main><slot /></main>
+    <OpeningLayer class="page-opening">
+      {pick && <PageScenery pick={pick} />}
+      <HeaderLayer class={home ? 'over-photo fixed-plate' : 'page-opening-header'}>
+        <SiteHeader overlay={home || Boolean(pick)} />
+      </HeaderLayer>
+      <main>
+        <slot name="title" />
+        {pick ? <div><slot /></div> : <slot />}
+      </main>
+    </OpeningLayer>
     <SiteFooter />
     {import.meta.env.PROD && <Analytics debug={false} />}
   </body>
@@ -100,6 +113,26 @@ const archiveFontFace = `@font-face{font-family:Archivo;font-style:normal;font-w
     inset: 0 0 auto;
     z-index: 3;
     color: var(--ink);
+  }
+
+  /*
+   * The photo spans the header and title rows. Subgrid keeps the title in
+   * main and lets both rows size to their content at any viewport width.
+   */
+  .page-opening {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+
+  .page-opening-header { grid-area: 1 / 1; }
+
+  .page-opening > main {
+    grid-area: 2 / 1 / 4 / 2;
+    display: grid;
+    grid-template-rows: subgrid;
   }
 
   body {

@@ -114,7 +114,6 @@ export const SiteSchema = z.object({
     index_label: prose(),
     record_label: prose(),
     records: prose(),
-    figure: z.literal('Fig. 02'),
     overview: prose(),
     metadata: prose(),
     dates: prose(),

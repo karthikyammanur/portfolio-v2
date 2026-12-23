@@ -47,7 +47,6 @@ sources.push(normalize(site.hero.join(' ')), school, major,
     [`${site.work.team_size} / ${event.team_size}`, event.team_size_note].filter((part) => part !== null).join(' ')),
   `${site.index_labels.figure} / ${site.index_plate.caption}`,
   `${projects.projects.length} ${site.work.records}`,
-  `${site.work.figure} / ${site.index_plate.caption}`,
   ...projects.projects.flatMap((project) => [
     project.stack_primary.join(' · '),
     project.stack.join(' · '),

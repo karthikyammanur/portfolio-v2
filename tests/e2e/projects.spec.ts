@@ -51,7 +51,7 @@ async function verifyCommon(page: Page): Promise<void> {
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`/projects ${theme}: enumeration, plate, CLS, axe, screenshot`, async ({ page }, info) => {
+  test(`/projects ${theme}: continuous list, CLS, axe, screenshot`, async ({ page }, info) => {
     await prepare(page, '/projects', theme);
     await expect(page.locator('h1')).toHaveText(site.work.title);
     const rows = page.locator('main .row');
@@ -64,18 +64,9 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(rows.nth(index).getByRole('link')).toHaveAttribute('href', `/projects/${project.slug}`);
       await expect(rows.nth(index)).toContainText(String(index + 1).padStart(2, '0'));
     }
-    await expect(page.locator('main ol').last()).toHaveAttribute('start', '10');
-    const image = page.locator('main figure img');
-    await image.scrollIntoViewIfNeeded();
-    await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    await image.evaluate((element) => (element as HTMLImageElement).decode());
-    const placement = await page.evaluate(() => {
-      const rows = [...document.querySelectorAll('main .row')];
-      const plate = document.querySelector('main figure')!;
-      return rows[8]!.getBoundingClientRect().bottom <= plate.getBoundingClientRect().top &&
-        plate.getBoundingClientRect().bottom <= rows[9]!.getBoundingClientRect().top;
-    });
-    expect(placement).toBe(true);
+    await expect(page.locator('main ol')).toHaveCount(1);
+    await expect(page.locator('main ol > li')).toHaveCount(ordered.length);
+    await expect(page.locator('main figure')).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, 0));
     await verifyCommon(page);
     const path = join(process.cwd(), 'docs/reference/projects');

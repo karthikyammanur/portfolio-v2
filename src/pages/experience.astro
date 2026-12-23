@@ -65,8 +65,8 @@ function metaLines(entry: Experience): string[] {
 }
 ---
 
-<Base title={site.experience.title}>
-  <PageTitleBand page="experience" labelledBy="experience-title">
+<Base title={site.experience.title} pagePlate="experience">
+  <PageTitleBand slot="title" labelledBy="experience-title">
     <Container>
       <Meta span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>
         {`${all.length} ${site.experience.roles}`}

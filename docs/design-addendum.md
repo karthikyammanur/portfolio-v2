@@ -210,7 +210,7 @@ See sections 6 and 8 for the homepage and shared header.
 | Route          | Name       | Contents                                                                                                                            |
 | -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `/` | Home | Photographic hero, statement, journey, selected work, postcards and footer. |
-| `/projects` | Work | Full project index with a measured image plate. |
+| `/projects` | Work | Full project index in one continuous list. |
 | `/projects/[slug]` | Record | One static page per published project. |
 | `/experience`  | Experience | Three bands. Seven research and professional roles reverse-chronological, then leadership and community, then the full skills inventory. No numbering: the roles overlap in time. |
 | `/hackathons`  | Hackathons | Every hackathon with event, date, placement, team size, and the project produced. Genuinely enumerated, so numbering is legitimate. |
@@ -343,9 +343,10 @@ shift from images is zero, not small.
 
 Brief 9.2 extends the monochrome background treatment to the title bands of Work,
 Experience, Hackathons, Beyond, Contact and Archive. Each uses its own archive
-photograph, cropped to cover. The band always uses Plate stock, ink and photo
-filter. Image opacity keeps the text legible. Backgrounds have no hover response
-or visible caption. The archive grid follows the selected register below its title.
+photograph spanning the transparent masthead and title, cropped to cover. Each
+opening uses the selected register's stock, ink and photo filter. Image opacity
+keeps the text legible. Backgrounds have no hover response or visible caption.
+The page returns to plain stock below its title.
 
 These six layout decisions apply only to the homepage.
 
@@ -375,7 +376,7 @@ frame instead of 4:3. The figure caption follows the photo.
 On plain ground the bands run 01 / Statement, 02 / Selected work (ending in a
 "View all work" link to /projects/), 03 / About,
 04 / Postcards, followed by the shared colophon. The first statement paragraph
-uses the row-title scale. The complete project index keeps its measured plate.
+uses the row-title scale.
 
 ---
 

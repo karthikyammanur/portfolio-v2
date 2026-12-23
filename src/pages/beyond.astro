@@ -46,8 +46,8 @@ const proseBands = [
 ];
 ---
 
-<Base title={site.beyond.title}>
-  <PageTitleBand page="beyond" labelledBy="beyond-title">
+<Base title={site.beyond.title} pagePlate="beyond">
+  <PageTitleBand slot="title" labelledBy="beyond-title">
     <Container>
       <SectionTitle as="h1" id="beyond-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>{site.beyond.title}</SectionTitle>
       <Body span={content}>{site.beyond.intro}</Body>

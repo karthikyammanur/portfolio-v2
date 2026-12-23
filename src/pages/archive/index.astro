@@ -18,8 +18,8 @@ const entries: ArchiveEntry[] = locations.map((location) => ({
 }));
 ---
 
-<Base title={site.shell.navigation.archive} archive>
-  <PageTitleBand page="archive" labelledBy="archive-title">
+<Base title={site.shell.navigation.archive} archive pagePlate="archive">
+  <PageTitleBand slot="title" compact labelledBy="archive-title">
     <Container>
       <SectionTitle as="h1" id="archive-title" span={{ base: [1, 4], md: [1, 6], wide: [1, 8] }}>
         {site.shell.navigation.archive}
