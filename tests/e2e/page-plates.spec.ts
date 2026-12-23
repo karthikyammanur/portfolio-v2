@@ -20,7 +20,18 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(image).toHaveAttribute('alt', pick.alt);
       await expect(image).toHaveAttribute('loading', 'lazy');
       await expect(image).toHaveAttribute('fetchpriority', 'low');
+      // Held out of layout for 300ms so its request starts after the title paints.
+      await expect(image).toBeVisible();
       await image.evaluate((el) => (el as HTMLImageElement).decode());
+      const order = await page.evaluate(() => new Promise<{ lcp: number; backdrop: number }>((resolve) => {
+        new PerformanceObserver((list) => {
+          const lcp = list.getEntries().at(-1)!.startTime;
+          const src = document.querySelector<HTMLImageElement>('[data-page-scenery] img')!.currentSrc;
+          const backdrop = performance.getEntriesByName(src)[0]?.startTime ?? -1;
+          resolve({ lcp, backdrop });
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+      }));
+      expect(order.backdrop).toBeGreaterThan(order.lcp);
       await expect(band.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(image).toHaveCSS('filter', theme === 'light'
         ? 'grayscale(1) brightness(1.12) contrast(0.92)'
