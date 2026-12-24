@@ -315,10 +315,10 @@ interface. The archive is not interface; it is the object the interface displays
   and brightness retain the active register's values. There is no scale, shadow, lift or border change.
 - Editorial index plates remain grayscale, always. The complete projects index has no thumbnails.
 
-Local project plates sit between metadata and body, with a descriptive Meta caption and
-section padding from Band. Following the project-page revision they read as evidence beside the
-text rather than a plate of their own: six columns, centred (4 to 10 of twelve on desktop, 2 to 8
-of eight on tablet), and the full content width on phones. Height still follows the source ratio, without cropping. Editorial index plates retain section 9's six-column geometry.
+Local project plates sit in the record's title band (brief 9.6): the right half of the grid (7 to
+the edge of twelve on desktop, 5 to the edge of eight on tablet), top edge on the name's, with a
+left-aligned Meta caption. The name and tagline take the left half. On phones the image follows the
+tagline at the full content width. Records without an image keep the name and tagline alone. Height still follows the source ratio, without cropping. Editorial index plates retain section 9's six-column geometry.
 Experience is text-only. The revision introduces neither a primitive nor client JavaScript.
 
 Rationale: an archive whose contents are permanently desaturated is a worse archive. Color is the
@@ -540,6 +540,8 @@ one band. The space before a subsection heading (`--space-8`) is several times t
 (`--space-3`), so a heading belongs to the text below it. Repository, demo, and live-site links are
 bordered controls directly under the metadata. The article column runs from the prose column to
 the content edge; text stays at the 62ch measure, and the extra width holds diagrams. Diagrams are
-static SVG coloured from the tokens: 1px strokes, square corners, body-size labels. A diagram wider
-than its column shrinks by at most 15 percent, then scrolls horizontally in its own frame. Inline `code` stays in the body face at `--ink` with no ground, because the
+static SVG coloured from the tokens: 1px strokes, square corners, body-size labels. A diagram is
+always wholly visible (brief 9.6): it shrinks to its column and never scrolls. If fitting a phone
+would push its labels below `--text-meta`, extraction draws a second, top-to-bottom SVG and CSS
+swaps it in below 1024px. Inline `code` stays in the body face at `--ink` with no ground, because the
 site has no monospace token.

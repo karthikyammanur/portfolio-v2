@@ -32,6 +32,19 @@ export interface RenderedDiagram {
   readonly svg: string;
   readonly width: number;
   readonly height: number;
+  /** Top-to-bottom version for narrow screens, null when the wide one fits a phone. */
+  readonly narrow_svg: string | null;
+}
+
+/** The text column on the narrowest supported viewport: 375px less Container's --space-6. */
+export const PHONE_COLUMN = 343;
+
+/**
+ * Whether a diagram this wide, scaled into the phone column, would draw its
+ * labels below --text-meta, the smallest type on the site.
+ */
+export function tooWideForPhone(width: number): boolean {
+  return tokenPx(LABEL_TOKEN) * Math.min(1, PHONE_COLUMN / width) < tokenPx('text-meta');
 }
 
 /**
@@ -71,7 +84,7 @@ function strip(svg: string): string {
 }
 
 /** Intrinsic dimensions from the viewBox, so the page reserves the space exactly. */
-function sized(svg: string, label: string): RenderedDiagram {
+function sized(svg: string, label: string): Omit<RenderedDiagram, 'narrow_svg'> {
   const viewBox = /viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/.exec(svg);
   if (viewBox === null) throw new Error('rendered diagram has no viewBox');
   const width = Math.ceil(Number(viewBox[3]));
@@ -116,9 +129,12 @@ export async function renderDiagrams(inputs: readonly DiagramInput[]): Promise<R
       await document.fonts.load(`400 ${px}px Archivo`);
     }, size);
 
-    const out: RenderedDiagram[] = [];
-    for (const input of inputs) {
-      const svg = await page.evaluate(async ({ id, source, px }) => {
+    const draw = async (input: DiagramInput, narrow: boolean) => {
+      const svg = await page.evaluate(async ({ id, source, px, narrow, words }) => {
+        // Mermaid splits a word wider than the wrap, so the longest one sets the floor.
+        const pen = document.createElement('canvas').getContext('2d')!;
+        pen.font = `400 ${px}px Archivo`;
+        const longest = Math.max(...words.map((word) => pen.measureText(word).width));
         const mermaid = (window as unknown as { mermaid: {
           initialize: (config: unknown) => void;
           render: (id: string, text: string) => Promise<{ svg: string }>;
@@ -137,14 +153,35 @@ export async function renderDiagrams(inputs: readonly DiagramInput[]): Promise<R
             useMaxWidth: false,
             curve: 'linear',
             padding: 12,
-            nodeSpacing: 24,
+            nodeSpacing: narrow ? 12 : 24,
+            // 200 is Mermaid's own default, stated beside the value that changes it.
+            wrappingWidth: narrow ? Math.max(100, Math.ceil(longest) + 4) : 200,
             rankSpacing: 40,
             diagramPadding: 1,
           },
         });
         return (await mermaid.render(id, source)).svg;
-      }, { id: input.id, source: input.source, px: size });
-      out.push(sized(strip(svg), diagramLabel(input.source)));
+      }, { id: input.id, source: input.source, px: size, narrow, words: diagramLabel(input.source).split(' ') });
+      return sized(strip(svg), diagramLabel(input.source));
+    };
+
+    const out: RenderedDiagram[] = [];
+    for (const input of inputs) {
+      const wide = await draw(input, false);
+      if (!tooWideForPhone(wide.width)) {
+        out.push({ ...wide, narrow_svg: null });
+        continue;
+      }
+      // Same source, turned to run down the page. Both SVGs share a document,
+      // so the second needs its own id prefix.
+      const narrow = await draw({
+        id: `${input.id}-narrow`,
+        source: input.source.replace(/^(\s*(?:flowchart|graph)\s+)(?:LR|RL)\b/, '$1TB'),
+      }, true);
+      if (tooWideForPhone(narrow.width)) {
+        throw new Error(`${input.id}: ${narrow.width}px wide top to bottom, too wide for a phone at a readable size`);
+      }
+      out.push({ ...wide, narrow_svg: narrow.svg });
     }
     return out;
   } finally {

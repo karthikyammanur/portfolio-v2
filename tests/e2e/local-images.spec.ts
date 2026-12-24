@@ -47,11 +47,11 @@ for (const theme of ['light', 'dark'] as const) {
           await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
         }
         const viewport = page.viewportSize()!.width;
-        // Six columns on the prose column at tablet and desktop; full width on a phone.
+        // The right half of the title band at tablet and desktop; full width on a phone.
         const content = Math.min(viewport - 32, 1440);
         const columns = viewport >= 1200 ? 12 : viewport >= 768 ? 8 : 0;
         expect((await img.boundingBox())!.width, project.slug).toBeCloseTo(
-          columns === 0 ? content : (content - (columns - 1) * 12) / columns * 6 + 5 * 12, 1);
+          columns === 0 ? content : (content - 12) / 2, 1);
         await expect(img).toHaveCSS('filter', theme === 'light'
           ? 'grayscale(1) contrast(1.25) brightness(1.08)' : 'grayscale(1) contrast(1.15) brightness(0.82)');
         expect(await img.evaluate((element: HTMLImageElement) => element.currentSrc)).toMatch(/\/_astro\/.*\.avif$/);

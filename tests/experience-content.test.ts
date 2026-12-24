@@ -48,12 +48,11 @@ describe('experience content boundary', () => {
     }
   });
 
-  it('marks both concurrent research roles current', () => {
-    const current = records.filter((record) => record.current && record.category === 'research');
-    expect(current.map((record) => record.slug).sort())
+  it('ends both research roles in December 2026 and leaves only the volunteering current', () => {
+    const research = records.filter((record) => record.category === 'research' && record.end === '2026-12');
+    expect(research.map((record) => record.slug).sort())
       .toEqual(['ganglia-guardian-lab-ml-research', 'irvl-robotics-research']);
-    // Community Involvement is also current, and belongs with the volunteering
-    // rather than alongside the research roles.
+    expect(records.filter((record) => record.current).map((record) => record.slug)).toEqual(['community-involvement']);
     const community = records.find((record) => record.slug === 'community-involvement')!;
     expect(community.current).toBe(true);
     expect(community.category).toBe('volunteer');

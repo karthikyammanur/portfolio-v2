@@ -11,7 +11,7 @@ import { loadLocalImages } from './local-images.ts';
 const all = experiences.experiences;
 const roles = all.filter((entry) => entry.category === 'research' || entry.category === 'internship');
 const community = all.filter((entry) => entry.category === 'leadership' || entry.category === 'volunteer');
-const currentResearch = all.filter((entry) => entry.current && entry.category === 'research');
+const endedResearch = all.filter((entry) => entry.end === '2026-12' && entry.category === 'research');
 
 async function prepare(page: Page, path: string, theme: 'light' | 'dark'): Promise<void> {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'no-preference' });
@@ -61,11 +61,12 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('main h3')).toHaveCount(all.length);
     await expect(entries.first().locator('.row')).toHaveCount(0);
 
-    // Both concurrent research roles say so on their face.
-    expect(currentResearch).toHaveLength(2);
-    for (const entry of currentResearch) {
-      const row = page.locator('main .entry').filter({ hasText: entry.role }).first();
-      await expect(row).toContainText(site.experience.current);
+    // Both research roles ended in December 2026: an end date, no current marker.
+    expect(endedResearch).toHaveLength(2);
+    for (const entry of endedResearch) {
+      const row = page.locator(`[data-experience="${entry.slug}"]`);
+      await expect(row).toContainText(entry.end!);
+      await expect(row).not.toContainText(site.experience.current);
     }
     const currentCount = all.filter((entry) => entry.current).length;
     await expect(page.getByText(site.experience.current, { exact: true })).toHaveCount(currentCount);

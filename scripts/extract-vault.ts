@@ -238,7 +238,7 @@ function siteInlineText(raw: string): string {
 }
 
 interface PendingDiagram {
-  readonly block: { kind: 'diagram'; source: string; label: string; svg: string; width: number; height: number };
+  readonly block: { kind: 'diagram'; source: string; label: string; svg: string; narrow_svg: string | null; width: number; height: number };
   readonly id: string;
 }
 const pendingDiagrams: PendingDiagram[] = [];
@@ -285,7 +285,7 @@ function extractSiteSection(note: Note): { lead: string; sections: ProjectSiteSe
           fail(note.file, `${SITE_SECTION}: a diagram sits before the first "###" subsection`);
         } else {
           const source = code.lines.join('\n').trim();
-          const block = { kind: 'diagram' as const, source, label: diagramLabel(source), svg: '', width: 0, height: 0 };
+          const block = { kind: 'diagram' as const, source, label: diagramLabel(source), svg: '', narrow_svg: null, width: 0, height: 0 };
           current.blocks.push(block);
           pendingDiagrams.push({ block, id: `${note.slug}-diagram-${diagramIndex}` });
           diagramIndex += 1;

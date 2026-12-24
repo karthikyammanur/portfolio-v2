@@ -1,8 +1,8 @@
 ---
 /**
  * A measured image plate with an optional caption. Addendum section 9 owns
- * editorial geometry. Project plates are centred at six of twelve columns on
- * desktop, six of eight on tablet, and the full content width on a phone.
+ * editorial geometry. A project plate fills the cell its page gives it: the
+ * right half of the record's title band, or the full content width on a phone.
  * Local images can link to project destinations.
  * Cloudinary editorial plates
  * retain their grayscale treatment. Image owns both sources' dimensions.
@@ -52,9 +52,10 @@ const {
 const source = src ? { src } : {
   publicId: Astro.props.publicId!, width: Astro.props.width!, height: Astro.props.height!,
 };
-// Six of twelve columns on desktop, six of eight on tablet, full width on a phone.
-const localSizes = '(min-width: 1472px) 714px, (min-width: 1200px) calc(50vw - 22px), ' +
-  '(min-width: 768px) calc(75vw - 27px), calc(100vw - 32px)';
+// Half the grid (six of twelve columns, four of eight), full width on a phone.
+const localSizes = '(min-width: 1472px) 714px, (min-width: 768px) calc(50vw - 22px), calc(100vw - 32px)';
+// Rungs on the slot's real widths: 343px on a phone at 1x, 2x and 3x, and up to twice 714px.
+const localWidths = [360, 480, 720, 1080, 1440];
 ---
 
 {rule && <Rule tone="band" />}
@@ -62,9 +63,9 @@ const localSizes = '(min-width: 1472px) 714px, (min-width: 1200px) calc(50vw - 2
 <figure class:list={['plate', { local: Boolean(src) }]} data-local-image={src ? true : undefined}>
   {src ? <div class="frame">
     {href ? <a class="image-link" href={href} target="_blank" rel="noopener noreferrer">
-      <Image {...source} alt={alt} localSizes={localSizes} priority={priority} class="image" />
+      <Image {...source} alt={alt} localSizes={localSizes} localWidths={localWidths} priority={priority} class="image" />
       <span class="sr-only">{site.shell.new_tab}</span>
-    </a> : <Image {...source} alt={alt} localSizes={localSizes} priority={priority} class="image" />}
+    </a> : <Image {...source} alt={alt} localSizes={localSizes} localWidths={localWidths} priority={priority} class="image" />}
   </div> : <div class="frame">
     <Image
       {...source}
@@ -230,12 +231,10 @@ const localSizes = '(min-width: 1472px) 714px, (min-width: 1200px) calc(50vw - 2
   /* Project images navigate with native links, including keyboard and touch. */
   .local .frame :global(picture) { filter: none; }
 
-  .local .frame {
-    grid-column: 1 / -1;
-    overflow: visible;
-  }
+  .local .frame { overflow: visible; }
 
-  .local .caption { grid-column: 1 / -1; }
+  /* Flush with the image's left edge, like the text beside it. */
+  .local .caption { text-align: start; }
 
   .image-link {
     display: block;
@@ -261,20 +260,10 @@ const localSizes = '(min-width: 1472px) 714px, (min-width: 1200px) calc(50vw - 2
     .local :global(img) { transition: filter 120ms linear; }
   }
 
-  /*
-   * Evidence, not a plate of its own: six columns, centred, the same geometry
-   * as the editorial plates. Aligned to the prose column instead, it sat off
-   * centre with three empty columns on one side and one on the other.
-   */
-  @media (width >= 768px) {
-    .local .frame,
-    .local .caption { grid-column: 2 / 8; }
+  /* The page places a project plate, so it carries no measure or grid of its own. */
+  .local {
+    display: block;
+    width: 100%;
+    margin-block: 0;
   }
-
-  @media (width >= 1200px) {
-    .local .frame,
-    .local .caption { grid-column: 4 / 10; }
-  }
-
-  .local { margin-block: 0; }
 </style>

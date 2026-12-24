@@ -115,9 +115,9 @@ No image path registry or vault image field. Missing files mean no image. Do not
 lifecycles. Editorial captions and accessible descriptions live in `content/site.json`.
 The existing Image and ImagePlate components serve both sources. Project plates use native
 external links, choosing live site, then demo video, then repository, or no link when all are
-absent. CSS supplies hover/focus color without client JavaScript. Project record images span six centred columns
-on desktop and tablet and the full content width on phones, between metadata and body inside
-Band. Experience is text-only; its source assets are retained but not rendered.
+absent. CSS supplies hover/focus color without client JavaScript. Project record images sit in the title band, on the
+right half of the grid beside the name on desktop and tablet, and below the tagline at the full
+content width on phones. Experience is text-only; its source assets are retained but not rendered.
 Sharp is explicit because the prerendered image service cannot resolve Astro's transitive
 installation under pnpm on this platform. This was the image brief's approved exception.
 

@@ -64,12 +64,16 @@ const headingId = (heading: string) => `section-${heading.toLowerCase().replace(
       <Meta span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>
         {site.work.record_label} / {String(recordIndex).padStart(2, '0')}
       </Meta>
-      <SectionTitle as="h1" id="record-title" span={{ base: [1, -1], md: [1, 8], wide: [1, 10] }}>
-        {codeRuns(project.name).map((run) => run.code ? <span class="code-run">{run.text}</span> : run.text)}
-      </SectionTitle>
-      <Container span={{ base: [2, -1], md: [5, -1], wide: [8, -1] }} class="mt-7">
-        <Body span={{ base: [1, -1] }}>{project.tagline}</Body>
-      </Container>
+      <div class:list={['record-heading', { illustrated: image !== undefined }]}>
+        <SectionTitle as="h1" id="record-title">
+          {codeRuns(project.name).map((run) => run.code ? <span class="code-run">{run.text}</span> : run.text)}
+        </SectionTitle>
+        <Body>{project.tagline}</Body>
+      </div>
+      {image && <div class="record-image">
+        <ImagePlate src={image} alt={imageCaption!} caption={imageCaption} rule={false} priority
+          href={projectImageHref(project)} />
+      </div>}
     </Container>
   </Band>
   <Rule />
@@ -91,14 +95,6 @@ const headingId = (heading: string) => `section-${heading.toLowerCase().replace(
   </Band>
   <Rule />
 
-  {image && <Fragment>
-    <Band>
-      <ImagePlate src={image} alt={imageCaption!} caption={imageCaption} rule={false}
-        href={projectImageHref(project)} />
-    </Band>
-    <Rule />
-  </Fragment>}
-
   <Band labelledBy="record-overview">
     <Container>
       <Meta as="h2" id="record-overview" span={{ base: [1, 4], md: [1, 3], wide: [1, 4] }}>
@@ -112,7 +108,7 @@ const headingId = (heading: string) => `section-${heading.toLowerCase().replace(
             {section.blocks.map((block) => block.kind === 'paragraph'
               ? <Body><Inline text={block.text} /></Body>
               : block.kind === 'diagram'
-                ? <Diagram svg={block.svg} width={block.width} />
+                ? <Diagram svg={block.svg} narrowSvg={block.narrow_svg} />
                 : block.ordered
                   ? <ol class="record-list">
                       {block.items.map((item) => <li><Body as="div" measure={false}><Inline text={item} /></Body></li>)}
@@ -138,6 +134,26 @@ const headingId = (heading: string) => `section-${heading.toLowerCase().replace(
 </Base>
 
 <style>
+  /*
+   * The title band: name and tagline on the left, the project image on the
+   * right with its top edge on the name's. One column on phones, image last.
+   */
+  .record-heading,
+  .record-image {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .record-heading {
+    display: grid;
+    align-content: start;
+    gap: var(--space-5);
+  }
+
+  .record-image {
+    margin-block-start: var(--space-5);
+  }
+
   .metadata-item {
     grid-column: 1 / -1;
   }
@@ -199,6 +215,16 @@ const headingId = (heading: string) => `section-${heading.toLowerCase().replace(
   }
 
   @media (width >= 768px) {
+    .record-heading.illustrated {
+      grid-column: 1 / 5;
+      padding-inline-end: var(--space-5);
+    }
+
+    .record-image {
+      grid-column: 5 / -1;
+      margin-block-start: 0;
+    }
+
     .metadata-item {
       grid-column: span 4;
     }
@@ -213,6 +239,10 @@ const headingId = (heading: string) => `section-${heading.toLowerCase().replace(
    * the 62ch measure regardless; the extra width is for diagrams.
    */
   @media (width >= 1200px) {
+    .record-heading { grid-column: 1 / 10; }
+    .record-heading.illustrated { grid-column: 1 / 7; }
+    .record-image { grid-column: 7 / -1; }
+
     .record-article {
       grid-column: 5 / -1;
     }

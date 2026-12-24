@@ -8,26 +8,25 @@
  * 1px, corners square, labels in the body face at the body size the geometry
  * was measured at.
  *
- * The SVG keeps its intrinsic aspect ratio (width and height attributes, no
- * CLS). Wider than its column, it shrinks to fit by at most 15 percent; past
- * that it holds 85 percent of its size and scrolls horizontally inside its own
- * frame, so labels never shrink until they are unreadable.
- * The frame is focusable so a keyboard can scroll it.
+ * The whole diagram is always visible: the SVG keeps its intrinsic aspect ratio
+ * and shrinks to its column, never scrolling. Where shrinking would push labels
+ * under the smallest type size, extraction also draws a top-to-bottom version,
+ * and CSS shows that one below 1024px. display: none keeps the hidden copy out
+ * of the accessibility tree.
  */
 import { site } from '../lib/site.ts';
 
 interface Props {
   readonly svg: string;
-  /** Intrinsic width in px, from the extractor. */
-  readonly width: number;
+  readonly narrowSvg: string | null;
 }
+
+const { svg, narrowSvg } = Astro.props;
 ---
 
-<figure class="diagram">
-  <div class="diagram-scroll" tabindex="0" role="group" aria-label={site.work.diagram}
-    style={`--diagram-width: ${Astro.props.width}`}>
-    <Fragment set:html={Astro.props.svg} />
-  </div>
+<figure class="diagram" aria-label={site.work.diagram}>
+  <div class:list={['drawing', { wide: narrowSvg !== null }]}><Fragment set:html={svg} /></div>
+  {narrowSvg !== null && <div class="drawing narrow"><Fragment set:html={narrowSvg} /></div>}
 </figure>
 
 <style>
@@ -35,27 +34,28 @@ interface Props {
     grid-column: 1 / -1;
     margin: 0;
     min-width: 0;
-  }
-
-  .diagram-scroll {
-    overflow-x: auto;
     padding-block: var(--space-2);
   }
 
-  .diagram-scroll:focus-visible {
-    outline: 1px solid var(--accent);
-    outline-offset: 2px;
+  .narrow { display: none; }
+
+  /*
+   * At 1024px the article column is 741px, where the widest wide drawing still
+   * sets its labels at 12px. By 768px the column is 549px and it would be 9px.
+   */
+  @media (width < 1024px) {
+    .wide { display: none; }
+    .narrow { display: block; }
   }
 
-  .diagram-scroll :global(.diagram-svg) {
+  .drawing :global(.diagram-svg) {
     display: block;
     max-width: 100%;
-    min-width: calc(var(--diagram-width) * 0.85px);
     height: auto;
     overflow: visible;
   }
 
-  .diagram-scroll :global(.diagram-svg text) {
+  .drawing :global(.diagram-svg text) {
     font-family: var(--font-grotesque);
     font-size: var(--text-body);
     font-weight: var(--weight-body);
@@ -64,11 +64,11 @@ interface Props {
     text-anchor: middle;
   }
 
-  .diagram-scroll :global(.diagram-svg .label-container),
-  .diagram-scroll :global(.diagram-svg .node rect),
-  .diagram-scroll :global(.diagram-svg .node path),
-  .diagram-scroll :global(.diagram-svg .node polygon),
-  .diagram-scroll :global(.diagram-svg .node circle) {
+  .drawing :global(.diagram-svg .label-container),
+  .drawing :global(.diagram-svg .node rect),
+  .drawing :global(.diagram-svg .node path),
+  .drawing :global(.diagram-svg .node polygon),
+  .drawing :global(.diagram-svg .node circle) {
     fill: var(--paper);
     stroke: var(--ink);
     stroke-width: 1px;
@@ -76,29 +76,29 @@ interface Props {
     ry: 0;
   }
 
-  .diagram-scroll :global(.diagram-svg .node .label rect),
-  .diagram-scroll :global(.diagram-svg .edgeLabel rect),
-  .diagram-scroll :global(.diagram-svg rect.background) {
+  .drawing :global(.diagram-svg .node .label rect),
+  .drawing :global(.diagram-svg .edgeLabel rect),
+  .drawing :global(.diagram-svg rect.background) {
     fill: none;
     stroke: none;
   }
 
-  .diagram-scroll :global(.diagram-svg .edgeLabel text) {
+  .drawing :global(.diagram-svg .edgeLabel text) {
     @apply fill-(--gray-700);
   }
 
-  .diagram-scroll :global(.diagram-svg .flowchart-link) {
+  .drawing :global(.diagram-svg .flowchart-link) {
     fill: none;
     @apply stroke-(--gray-500);
     stroke-width: 1px;
   }
 
-  .diagram-scroll :global(.diagram-svg .arrowMarkerPath) {
+  .drawing :global(.diagram-svg .arrowMarkerPath) {
     @apply fill-(--gray-500);
     stroke: none;
   }
 
-  .diagram-scroll :global(.diagram-svg .cluster rect) {
+  .drawing :global(.diagram-svg .cluster rect) {
     fill: none;
     @apply stroke-(--gray-300);
     stroke-width: 1px;

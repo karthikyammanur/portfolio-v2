@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import projects from '../content/projects.json';
 import type { Project } from '../scripts/schema.ts';
-import { diagramLabel, renderDiagrams } from '../scripts/diagrams.ts';
+import { diagramLabel, renderDiagrams, tooWideForPhone } from '../scripts/diagrams.ts';
 import { codeRuns, inlinePlain, inlineSegments } from '../src/lib/inline.ts';
 
 const typed = projects.projects as Project[];
@@ -13,9 +13,27 @@ const diagrams = typed.flatMap((project) => project.sections.flatMap((section) =
 describe('build-time diagrams', () => {
   it('carry no color, style, script, or HTML, only classes the page styles', () => {
     for (const { id, block } of diagrams) {
-      expect(block.svg, id).not.toMatch(/<style|\sstyle=|\sfill="|\sstroke="|<foreignObject|<script|<filter/);
-      expect(block.svg, id).toContain('role="img"');
-      expect(block.svg, id).toContain(`aria-label="${block.label.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`);
+      for (const svg of [block.svg, block.narrow_svg].filter((entry) => entry !== null)) {
+        expect(svg, id).not.toMatch(/<style|\sstyle=|\sfill="|\sstroke="|<foreignObject|<script|<filter/);
+        expect(svg, id).toContain('role="img"');
+        expect(svg, id).toContain(`aria-label="${block.label.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`);
+      }
+    }
+  });
+
+  it('carry a top-to-bottom version exactly when the wide one is unreadable on a phone', () => {
+    for (const { id, block } of diagrams) {
+      expect(block.narrow_svg !== null, id).toBe(tooWideForPhone(block.width));
+      if (block.narrow_svg === null) continue;
+      const width = Number(/\swidth="(\d+)"/.exec(block.narrow_svg)?.[1]);
+      expect(tooWideForPhone(width), id).toBe(false);
+      // Early wrapping must not split a long word across two lines.
+      const drawn = [...block.narrow_svg.matchAll(/>([^<]+)</g)].flatMap((match) => match[1]!.trim().split(/\s+/));
+      for (const word of block.label.split(/[\s]+/)) expect(drawn.join(' '), id).toContain(word.replace(/,$/, ''));
+      // Both drawings land in one document, so no id may appear in each.
+      const ids = (svg: string) => [...svg.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+      const wide = new Set(ids(block.svg));
+      expect(ids(block.narrow_svg).filter((entry) => wide.has(entry)), id).toEqual([]);
     }
   });
 
@@ -25,10 +43,13 @@ describe('build-time diagrams', () => {
   // pixels differently in another OS's Chromium (CI's Linux gave 431 for 424),
   // and the committed SVG is whatever the extracting machine rendered.
   it.skipIf(!existsSync('content/vault'))('match a fresh render at the current body size, so the geometry is not stale', async () => {
-    const sample = diagrams.reduce((small, entry) => entry.block.width < small.block.width ? entry : small);
-    const [fresh] = await renderDiagrams([{ id: sample.id, source: sample.block.source }]);
-    expect({ width: fresh?.width, height: fresh?.height }).toEqual({ width: sample.block.width, height: sample.block.height });
-    expect(fresh?.svg).toBe(sample.block.svg);
+    const smallest = (entries: typeof diagrams) =>
+      entries.reduce((small, entry) => entry.block.width < small.block.width ? entry : small);
+    const samples = [smallest(diagrams), smallest(diagrams.filter(({ block }) => block.narrow_svg !== null))];
+    const fresh = await renderDiagrams(samples.map(({ id, block }) => ({ id, source: block.source })));
+    for (const [index, { block }] of samples.entries()) {
+      expect(fresh[index]).toEqual({ svg: block.svg, width: block.width, height: block.height, narrow_svg: block.narrow_svg });
+    }
   }, 60_000);
 
   it('labels a diagram with its node text, in source order', () => {

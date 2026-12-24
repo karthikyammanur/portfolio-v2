@@ -196,6 +196,11 @@ export function isMissingTag(tagText: string): boolean {
  * A diagram carries its Mermaid source (scanned by the leak gate), a plain-text
  * label, and the static SVG rendered at extraction with intrinsic dimensions.
  */
+const DiagramSvgSchema = z.string().startsWith('<svg ').refine(
+  (svg) => !/(?<![\w-])#[0-9a-f]{3,8}(?![\w-])|\b(?:rgba?|hsla?)\(|<style|\sstyle=|<script|<foreignObject/i.test(svg),
+  'diagram SVG must carry no color, style, script, or HTML',
+);
+
 export const ProjectSiteBlockSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('paragraph'), text: z.string().min(1) }).strict(),
   z
@@ -210,10 +215,9 @@ export const ProjectSiteBlockSchema = z.discriminatedUnion('kind', [
       kind: z.literal('diagram'),
       source: z.string().min(1),
       label: z.string().min(1),
-      svg: z.string().startsWith('<svg ').refine(
-        (svg) => !/(?<![\w-])#[0-9a-f]{3,8}(?![\w-])|\b(?:rgba?|hsla?)\(|<style|\sstyle=|<script|<foreignObject/i.test(svg),
-        'diagram SVG must carry no color, style, script, or HTML',
-      ),
+      svg: DiagramSvgSchema,
+      /** Top-to-bottom version for narrow screens. Null when `svg` already fits a phone. */
+      narrow_svg: DiagramSvgSchema.nullable(),
       width: z.number().int().positive(),
       height: z.number().int().positive(),
     })

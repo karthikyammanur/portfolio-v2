@@ -44,7 +44,7 @@ describe('local evidence assets', () => {
     });
   }
 
-  it('uses local optimized pictures only on records, with the image before the body', () => {
+  it('uses local optimized pictures only on records, with the image in the title band', () => {
     const slugs = readdirSync('src/assets/projects').map((file) => basename(file, extname(file)));
     for (const project of projects.projects) {
       const html = readFileSync(`dist/client/projects/${project.slug}/index.html`, 'utf8');
@@ -57,7 +57,7 @@ describe('local evidence assets', () => {
         expect(picture).toContain('srcset=');
         expect(picture).toContain('/_astro/');
         expect(picture).not.toContain('res.cloudinary.com');
-        expect(html.indexOf(picture)).toBeLessThan(html.indexOf('id="record-overview"'));
+        expect(html.indexOf(picture)).toBeLessThan(html.indexOf('id="record-metadata"'));
         expect(picture).toContain('<figcaption');
       }
     }
