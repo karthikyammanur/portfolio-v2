@@ -82,6 +82,14 @@ const tiles = site.beyond.photos.mosaic.map((pick, index) => ({
     height: 100%;
     object-fit: cover;
     filter: var(--image-filter);
+    animation: mosaic-hold 300ms;
+  }
+
+  /* The same hold as PageScenery: a warm photo cache otherwise lands these
+   * requests before the intro paints and adds 75ms to Lighthouse's LCP. The
+   * frame keeps its shape, so nothing shifts. */
+  @keyframes mosaic-hold {
+    from, to { display: none; }
   }
 
   @media (hover: hover) {
