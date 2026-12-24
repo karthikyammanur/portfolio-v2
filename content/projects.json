@@ -46,6 +46,8 @@
         "Flask"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "agents",
       "domains": [
         "ml",
         "rag",
@@ -141,6 +143,8 @@
         "Auth0"
       ],
       "index_order": 3,
+      "work_featured": 3,
+      "work_group": null,
       "domains": [
         "agents",
         "llm",
@@ -226,6 +230,8 @@
         "Colab"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "ml",
       "domains": [
         "ml",
         "generative-models",
@@ -315,6 +321,8 @@
         "MATLAB"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "ml",
       "domains": [
         "numerical-methods",
         "linear-algebra",
@@ -433,6 +441,8 @@
         "Llama 3.3"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "agents",
       "domains": [
         "agents",
         "tool-calling",
@@ -519,6 +529,8 @@
         "C++"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "systems",
       "domains": [
         "data-structures",
         "systems",
@@ -605,6 +617,8 @@
         "React"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "agents",
       "domains": [
         "llm",
         "video-understanding",
@@ -673,6 +687,8 @@
         "PyTorch"
       ],
       "index_order": 1,
+      "work_featured": 4,
+      "work_group": null,
       "domains": [
         "gpu-kernels",
         "ml-systems",
@@ -783,6 +799,8 @@
         "ElevenLabs"
       ],
       "index_order": null,
+      "work_featured": 1,
+      "work_group": null,
       "domains": [
         "agents",
         "llm",
@@ -867,6 +885,8 @@
         "Claude Sonnet 4.5"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "agents",
       "domains": [
         "llm",
         "healthcare",
@@ -984,6 +1004,8 @@
         "React"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "agents",
       "domains": [
         "llm",
         "web-scraping",
@@ -1076,6 +1098,8 @@
         "React"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "agents",
       "domains": [
         "llm",
         "rag",
@@ -1150,6 +1174,8 @@
         "Google Calendar"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "agents",
       "domains": [
         "mobile",
         "llm",
@@ -1231,6 +1257,8 @@
         "MongoDB"
       ],
       "index_order": 2,
+      "work_featured": 2,
+      "work_group": null,
       "domains": [
         "ml",
         "edtech",
@@ -1362,6 +1390,8 @@
         "Vercel"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "web",
       "domains": [
         "full-stack",
         "design",
@@ -1442,6 +1472,8 @@
         "Resend"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "web",
       "domains": [
         "full-stack",
         "client-work",
@@ -1515,6 +1547,8 @@
         "Python"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "ml",
       "domains": [
         "computer-vision",
         "ml",
@@ -1587,6 +1621,8 @@
         "PostgreSQL"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "web",
       "domains": [
         "full-stack",
         "auth",
@@ -1665,6 +1701,8 @@
         "I2C"
       ],
       "index_order": null,
+      "work_featured": null,
+      "work_group": "systems",
       "domains": [
         "embedded",
         "hardware",

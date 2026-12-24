@@ -19,6 +19,7 @@ import {
   contrast,
   formatRatio,
   readColorTokens,
+  readFallbackFontStack,
   readSpacingTokens,
   readTypeTokens,
   type ColorToken,
@@ -26,6 +27,11 @@ import {
 } from '../src/lib/tokens.ts';
 
 const tokens = readColorTokens();
+
+it('derives the fallback font stack without the webfont', () => {
+  expect(readFallbackFontStack()).toMatch(/^"Archivo Fallback", /);
+  expect(readFallbackFontStack()).not.toContain('"Archivo",');
+});
 
 function token(name: string): ColorToken {
   const found = tokens.find((t) => t.name === name);

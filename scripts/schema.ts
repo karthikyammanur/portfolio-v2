@@ -231,6 +231,12 @@ export const ProjectSiteSectionSchema = z
   })
   .strict();
 
+/** The groups on /projects/, in page order. Labels live in content/site.json. */
+export const WORK_GROUPS = ['agents', 'ml', 'web', 'systems'] as const;
+
+/** The last featured position on /projects/. */
+export const WORK_FEATURED_COUNT = 4;
+
 /** Link fields a project note may withhold from its page with `site_hide_links`. */
 export const HideableLinkSchema = z.enum(['repo', 'demo_video', 'live_url', 'backup_url', 'devpost']);
 
@@ -249,6 +255,9 @@ export const ProjectFrontmatterSchema = z
     stack: stringList,
     stack_primary: stringList.optional(),
     index_order: z.number().int().positive().nullable().optional(),
+    // Where the project sits on /projects/. ProjectSchema requires exactly one.
+    work_featured: z.number().int().min(1).max(WORK_FEATURED_COUNT).nullable().default(null),
+    work_group: z.enum(WORK_GROUPS).nullable().default(null),
     domains: stringList,
     repo: urlField,
     demo_video: urlField,
@@ -349,6 +358,8 @@ export const ProjectSchema = z
     stack: z.array(z.string()),
     stack_primary: z.array(z.string()).max(4),
     index_order: z.number().int().positive().nullable(),
+    work_featured: z.number().int().min(1).max(WORK_FEATURED_COUNT).nullable(),
+    work_group: z.enum(WORK_GROUPS).nullable(),
     domains: z.array(z.string()),
     repo: z.string().nullable(),
     demo_video: z.string().nullable(),
@@ -361,7 +372,10 @@ export const ProjectSchema = z
     sections: z.array(ProjectSiteSectionSchema).min(1),
     experience_slug: z.string().nullable(),
   })
-  .strict();
+  .strict()
+  .refine((project) => (project.work_featured === null) !== (project.work_group === null), {
+    message: 'a published project needs exactly one of work_featured or work_group',
+  });
 
 export const ExperienceSchema = z
   .object({

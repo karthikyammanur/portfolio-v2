@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { WORK_GROUPS } from '../../scripts/schema.ts';
 import siteData from '../../content/site.json';
 import profile from '../../content/profile.json';
 import projects from '../../content/projects.json';
@@ -117,7 +118,13 @@ export const SiteSchema = z.object({
   }).strict(),
   work: z.object({
     title: prose(),
-    index_label: prose(),
+    selected_label: prose(),
+    rest_label: prose(),
+    /** Accessible name of the filter radio group. */
+    filter_label: prose(),
+    filter_all: prose(),
+    /** `label` heads the group; `filter` is the shorter text on its control. */
+    groups: z.record(z.enum(WORK_GROUPS), z.object({ label: prose(), filter: prose() }).strict()),
     record_label: prose(),
     records: prose(),
     overview: prose(),

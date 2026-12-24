@@ -791,6 +791,8 @@ for (const note of projectNotes) {
     stack: fm.stack,
     stack_primary: fm.stack_primary,
     index_order: fm.index_order,
+    work_featured: fm.work_featured,
+    work_group: fm.work_group,
     domains: fm.domains,
     repo: link('repo'),
     demo_video: link('demo_video'),
@@ -824,6 +826,12 @@ for (const { file, project } of projectDrafts) {
     continue;
   }
   projects.push(checked.data);
+}
+
+// Two projects cannot hold the same featured position on /projects/.
+const featuredPositions = projects.flatMap(({ work_featured }) => work_featured ?? []).sort((a, b) => a - b);
+if (new Set(featuredPositions).size !== featuredPositions.length) {
+  errors.push(`  content/vault/projects\n    work_featured positions must be unique, got: ${featuredPositions.join(', ')}`);
 }
 
 const experiences: Experience[] = [];

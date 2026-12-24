@@ -81,7 +81,16 @@
   },
   "work": {
     "title": "Work",
-    "index_label": "Project index",
+    "selected_label": "Selected work",
+    "rest_label": "Everything else",
+    "filter_label": "Filter projects",
+    "filter_all": "All",
+    "groups": {
+      "agents": { "label": "Agents and LLM apps", "filter": "Agents and LLM" },
+      "ml": { "label": "ML and research", "filter": "ML and research" },
+      "web": { "label": "Web", "filter": "Web" },
+      "systems": { "label": "Systems and hardware", "filter": "Systems and hardware" }
+    },
     "record_label": "Project record",
     "records": "records",
     "overview": "Overview",

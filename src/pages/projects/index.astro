@@ -1,58 +1,326 @@
 ---
+/**
+ * The work page: four featured projects, then the rest in filterable groups.
+ *
+ * The vault decides which is which (work_featured and work_group in each note);
+ * the extractor fails the build unless every project has exactly one.
+ *
+ * The filter is a radio group read by :has(), with no script. A browser without
+ * :has() never sees the controls and gets every group.
+ */
 import PhotoPage from '../../layouts/PhotoPage.astro';
+import Inline from '../../components/Inline.astro';
 import PageTitleBand from '../../components/PageTitleBand.astro';
+import ProjectVisual from '../../components/work/ProjectVisual.astro';
 import Band from '../../components/primitives/Band.astro';
+import Body from '../../components/primitives/Body.astro';
 import Container from '../../components/primitives/Container.astro';
-import IndexRow from '../../components/primitives/IndexRow.astro';
 import Meta from '../../components/primitives/Meta.astro';
+import RowTitle from '../../components/primitives/RowTitle.astro';
 import Rule from '../../components/primitives/Rule.astro';
 import SectionTitle from '../../components/primitives/SectionTitle.astro';
+import { codeRuns } from '../../lib/inline.ts';
 import { site } from '../../lib/site.ts';
-import projects from '../../../content/projects.json';
+import { WORK_GROUPS, type Project } from '../../../scripts/schema.ts';
+import data from '../../../content/projects.json';
 
-const ordered = [...projects.projects].sort((a, b) =>
-  (b.date_start ?? '').localeCompare(a.date_start ?? '') || a.slug.localeCompare(b.slug),
-);
-const recordCount = `${ordered.length} ${site.work.records}`;
+const copy = site.work;
+const projects = data.projects as Project[];
+const featured = projects
+  .filter((project) => project.work_featured !== null)
+  .sort((a, b) => a.work_featured! - b.work_featured!);
+const rank = (project: Project) => project.award ? 0 : project.context === 'coursework' ? 2 : 1;
+const groups = WORK_GROUPS.map((id) => ({
+  id,
+  ...copy.groups[id],
+  // Awarded work leads and coursework closes; newest first within each.
+  projects: projects
+    .filter((project) => project.work_group === id)
+    .sort((a, b) => rank(a) - rank(b) || (b.date_start ?? '').localeCompare(a.date_start ?? '') || a.slug.localeCompare(b.slug)),
+}));
+const filters = [{ id: 'all', filter: copy.filter_all }, ...groups];
+const year = (project: Project) => project.date_start?.slice(0, 4) ?? project.dates ?? '';
+const stack = (project: Project) => project.stack_primary.join(' · ');
+const count = (list: readonly unknown[]) => String(list.length).padStart(2, '0');
 ---
 
-<PhotoPage title={site.work.title} pagePlate="projects">
+<PhotoPage title={copy.title} pagePlate="projects">
   <PageTitleBand slot="title" labelledBy="work-title">
     <Container>
       <Meta span={{ base: [1, 4], md: [1, 4], wide: [1, 4] }}>
-        {recordCount}
+        {`${projects.length} ${copy.records}`}
       </Meta>
       <SectionTitle as="h1" id="work-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>
-        {site.work.title}
+        {copy.title}
       </SectionTitle>
     </Container>
   </PageTitleBand>
+
   <Rule />
-  <Band flush labelledBy="work-index-label">
-    <Container class="mb-5">
-      <Meta as="h2" id="work-index-label" span={{ base: [1, 4], wide: [1, 4] }}>
-        {site.work.index_label}
-      </Meta>
-      <Meta span={{ base: [4, 5], md: [8, 9], wide: [12, -1] }} align="end" tone="accent">
-        {String(ordered.length).padStart(2, '0')}
-      </Meta>
+  <Band labelledBy="selected-work">
+    <Container>
+      <Meta as="h2" id="selected-work" span={{ base: [1, -1] }}>{copy.selected_label}</Meta>
+      {featured.map((project) => {
+        const note = project.award ?? (project.status === 'in-progress' ? project.status : null);
+        return <article class="feature entry" data-project={project.slug}>
+          <ProjectVisual project={project} featured />
+          <div class:list={['feature-copy', { unnoted: note === null }]}>
+            {note && <Meta as="p" tone={project.award ? 'accent' : 'default'}>{note}</Meta>}
+            <SectionTitle as="h3"><a class="link" href={`/projects/${project.slug}`}>{project.name}</a></SectionTitle>
+            <Body>{project.tagline}</Body>
+            <div class="facts">
+              <Meta>{stack(project)}</Meta>
+              <Meta>{year(project)}</Meta>
+            </div>
+          </div>
+        </article>;
+      })}
     </Container>
-    <Rule />
-    <Container as="ol" class="gap-y-0!">
-      {ordered.map((project, index) => (
-        <IndexRow
-          headingLevel="h3"
-          divided={index > 0}
-          index={String(index + 1).padStart(2, '0')}
-          title={project.name}
-          description={project.tagline}
-          stack_primary={project.stack_primary}
-          award={project.award}
-          status={project.award === null ? project.status : null}
-          year={project.date_start?.slice(0, 4) ?? project.dates ?? ''}
-          href={`/projects/${project.slug}`}
-        />
+  </Band>
+
+  <Rule />
+  <Band labelledBy="everything-else">
+    <Container class="rest">
+      <Meta as="h2" id="everything-else" span={{ base: [1, -1], wide: [1, 4] }}>{copy.rest_label}</Meta>
+      <fieldset class="filters">
+        <legend class="sr-only">{copy.filter_label}</legend>
+        {filters.map(({ id, filter }) => (
+          <label>
+            <input type="radio" name="work-group" value={id} checked={id === 'all'} />
+            <Meta>{filter}</Meta>
+          </label>
+        ))}
+      </fieldset>
+      {groups.map((group) => (
+        <section class="group" data-group={group.id} aria-labelledby={`group-${group.id}`}>
+          <div class="group-heading">
+            <RowTitle as="h3" id={`group-${group.id}`}>{group.label}</RowTitle>
+            <Meta>{count(group.projects)}</Meta>
+          </div>
+          <ol role="list">
+            {group.projects.map((project, index) => (
+              <li class:list={['project entry', { divided: index > 0 }]} data-project={project.slug}>
+                <div class="thumb"><ProjectVisual project={project} /></div>
+                <div class="name">
+                  {project.award && <Meta as="p" tone="accent">{project.award}</Meta>}
+                  <RowTitle as="h4">
+                    <a class="link" href={`/projects/${project.slug}`}>
+                      {codeRuns(project.name).map((run) => run.code ? <span class="code-run">{run.text}</span> : run.text)}
+                    </a>
+                  </RowTitle>
+                </div>
+                <div class="about">
+                  <Body><Inline text={project.tagline} /></Body>
+                  <Meta as="p" class="stack">{stack(project)}</Meta>
+                </div>
+                <div class="year"><Meta>{year(project)}</Meta></div>
+              </li>
+            ))}
+          </ol>
+        </section>
       ))}
     </Container>
   </Band>
 </PhotoPage>
+
+<style>
+  /* An entry is one target: its name is the link, stretched over all of it. */
+  .entry { position: relative; }
+
+  .entry:focus-within { --visual-filter: var(--archive-image-color-filter); }
+
+  .link { color: inherit; text-decoration: none; }
+
+  .link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .link:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+  @media (hover: hover) {
+    .entry:hover { --visual-filter: var(--archive-image-color-filter); }
+    .entry:hover .link { color: var(--accent); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .link { transition: color 120ms linear; }
+  }
+
+  /* A hyphenated code in a name (ICD-10) never breaks at its hyphen. */
+  .code-run { white-space: nowrap; }
+
+  /* Selected work */
+  .feature {
+    grid-column: 1 / -1;
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    min-width: 0;
+    margin-block-start: var(--space-5);
+  }
+
+  .feature-copy {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .facts {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  /* Everything else */
+  .filters, .group { grid-column: 1 / -1; min-width: 0; }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* The control vocabulary: a 32px box inside a 48px target. */
+  .filters label {
+    position: relative;
+    padding-block: var(--space-2);
+    cursor: pointer;
+  }
+
+  .filters input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .filters label > :global(.meta) {
+    display: block;
+    border: 1px solid var(--ink);
+    padding: var(--space-2) var(--space-3);
+    color: var(--ink);
+  }
+
+  .filters input:checked + :global(.meta) { background: var(--ink); color: var(--paper); }
+  .filters input:focus-visible + :global(.meta) { outline: 1px solid var(--accent); outline-offset: 2px; }
+  .filters input:not(:checked):hover + :global(.meta) { border-color: var(--accent); color: var(--accent); }
+
+  /* One rule per group: a browser drops a selector it cannot parse. */
+  :global(.rest:has(input[value='agents']:checked)) .group:not([data-group='agents']),
+  :global(.rest:has(input[value='ml']:checked)) .group:not([data-group='ml']),
+  :global(.rest:has(input[value='web']:checked)) .group:not([data-group='web']),
+  :global(.rest:has(input[value='systems']:checked)) .group:not([data-group='systems']) { display: none; }
+
+  @supports not selector(:has(*)) {
+    .filters { display: none; }
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: subgrid;
+    row-gap: var(--space-2);
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--gray-300);
+  }
+
+  .group-heading {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .group ol {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Four columns: the picture holds the first and the text keeps the other
+   * three, so the left edge steps in and the list is not a plain stack. */
+  .project {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    row-gap: var(--space-2);
+    align-items: start;
+    padding-block: var(--space-4);
+  }
+
+  .divided { border-top: 1px solid var(--gray-300); }
+
+  .thumb { grid-area: 1 / 1 / 4 / 2; }
+  .name, .about, .year { grid-column: 2 / -1; min-width: 0; }
+
+  .name, .about {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+
+  .about :global(.stack) { display: none; }
+
+  @media (width >= 768px) {
+    .feature { grid-template-columns: subgrid; }
+    .feature > :global(.visual) { grid-column: 1 / 6; }
+    .feature-copy { grid-column: 6 / -1; }
+
+    .thumb { grid-area: 1 / 1 / 3 / 3; }
+    .name { grid-area: 1 / 3 / 2 / 8; }
+    .about { grid-area: 2 / 3 / 3 / 8; }
+    .year { grid-area: 1 / 8 / 2 / -1; text-align: end; }
+    .about :global(.stack) { display: block; }
+    .project { grid-template-rows: auto 1fr; }
+  }
+
+  /* Two across. Names share a line whether or not an entry has a note above it,
+   * and the facts line sits at the foot however the taglines wrap. */
+  @media (width >= 1024px) {
+    .feature {
+      grid-column: span 4;
+      grid-template: auto 1fr / minmax(0, 1fr);
+    }
+
+    .feature > :global(.visual), .feature-copy { grid-column: 1; }
+    .feature-copy { grid-template-rows: repeat(2, auto) 1fr; }
+    .feature-copy:not(.unnoted) { grid-template-rows: repeat(3, auto) 1fr; }
+    .feature-copy.unnoted { padding-block-start: calc(var(--text-meta) * var(--leading-meta) + var(--space-3)); }
+    .facts { align-self: end; }
+  }
+
+  /* The group's name takes the first three columns and its list the other nine. */
+  @media (width >= 1200px) {
+    .feature { grid-column: span 6; }
+    .filters { grid-column: 4 / -1; }
+    :global(.rest > h2) { align-self: center; }
+    .group { margin-block-start: var(--space-7); }
+
+    .group-heading {
+      grid-column: 1 / 4;
+      flex-direction: column;
+      justify-content: start;
+    }
+
+    .group ol { grid-column: 4 / -1; }
+    .project:first-child { padding-block-start: 0; }
+    .project { grid-template-rows: auto; }
+    .thumb { grid-area: 1 / 1 / 2 / 3; }
+    .name { grid-area: 1 / 3 / 2 / 6; }
+    .about { grid-area: 1 / 6 / 2 / 9; }
+    .year { grid-area: 1 / 9 / 2 / -1; }
+  }
+</style>

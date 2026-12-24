@@ -12,6 +12,7 @@
  */
 import { currentNavigation, navigation } from '../lib/navigation.ts';
 import { site } from '../lib/site.ts';
+import { readFallbackFontStack } from '../lib/tokens.ts';
 import Container from './primitives/Container.astro';
 import Meta from './primitives/Meta.astro';
 import Control from './primitives/Control.astro';
@@ -32,7 +33,7 @@ const current = currentNavigation(Astro.url.pathname);
     nothing -- tests/scoped-styles.test.ts documents that failure at length. The
     items inside are still Meta and Control, which is where the type comes from.
   */}
-  <div class="nav-items">
+  <div class="nav-items" style={`--fallback-stack: ${readFallbackFontStack()}`}>
     {/*
       Each item carries a TRAILING separator, inside the item's own flex box, on
       every route but the last. Trailing rather than leading so a wrap can never
@@ -45,7 +46,7 @@ const current = currentNavigation(Astro.url.pathname);
     */}
     {navigation.map((item, i) => (
       <span class="nav-item">
-        <Control href={item.href} current={current === item.href}>{item.label}</Control>
+        <Control href={item.href} current={current === item.href}><span class="nav-label" data-label={item.label}>{item.label}</span></Control>
         {i < navigation.length - 1 && <Meta aria-hidden="true">{site.shell.navigation_separator}</Meta>}
       </span>
     ))}
@@ -89,5 +90,21 @@ const current = currentNavigation(Astro.url.pathname);
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
+  }
+
+  /*
+   * Each label is as wide as the wider of its two settings: Archivo, and a
+   * hidden copy in the fallback face. The row is right-aligned, so without this
+   * a late font narrows every label and moves all the ones to its left.
+   */
+  .nav-label { display: inline-grid; }
+
+  .nav-label::after {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-family: var(--fallback-stack);
   }
 </style>

@@ -214,6 +214,16 @@ export function readTypeTokens(): readonly ScaleToken[] {
   return readScale(/^--(?:text|leading|tracking|measure|weight)-[a-z-]+$/);
 }
 
+/** --font-grotesque without its webfont: what the page is set in until Archivo loads. */
+export function readFallbackFontStack(): string {
+  const stack = declarations(findBlock(source(), ':root {')).get('--font-grotesque');
+  const [webfont, ...fallbacks] = (stack ?? '').split(',').map((family) => family.trim());
+  if (webfont !== '"Archivo"' || fallbacks.length === 0) {
+    throw new Error('tokens.css: --font-grotesque must be Archivo followed by its fallbacks.');
+  }
+  return fallbacks.join(', ');
+}
+
 function readScale(pattern: RegExp): readonly ScaleToken[] {
   const paper = declarations(findBlock(source(), ':root {'));
   const out: ScaleToken[] = [];

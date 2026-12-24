@@ -1,0 +1,161 @@
+---
+/**
+ * The picture for one project on /projects/, in a fixed 16:9 frame.
+ *
+ * The first of these that exists wins, so adding a screenshot at
+ * src/assets/projects/<slug>.* replaces the other two with no other change:
+ *   1. the local image
+ *   2. the project's own diagram, whole, scaled to the frame
+ *   3. a typographic cover set from the name and primary stack
+ *
+ * A diagram and a cover repeat what the entry already says in text, so both are
+ * hidden from assistive tech. A featured diagram gets a taller frame below 1024px,
+ * where 16:9 would shrink its labels past reading. The parent entry owns hover and focus: it sets
+ * --visual-filter, and this component only reads it.
+ */
+import { localImage } from '../../lib/local-images.ts';
+import { site } from '../../lib/site.ts';
+import type { Project } from '../../../scripts/schema.ts';
+import Diagram from '../Diagram.astro';
+import Image from '../Image.astro';
+import Meta from '../primitives/Meta.astro';
+
+interface Props {
+  readonly project: Project;
+  /** The large picture of a featured entry, described and sized as one. */
+  readonly featured?: boolean;
+}
+
+const { project, featured = false } = Astro.props;
+const image = localImage('projects', project.slug);
+const alt = site.images.projects[project.slug];
+if (image && !alt) throw new Error(`Missing editorial image caption for ${project.slug}`);
+
+const diagram = project.sections.flatMap(({ blocks }) => blocks).find((block) => block.kind === 'diagram');
+
+/** How large a drawing ends up in a 16:9 frame, as a share of its own size. */
+function scaleInFrame(svg: string): number {
+  const [, , width, height] = /viewBox="([^"]+)"/.exec(svg)![1]!.split(/\s+/).map(Number);
+  return Math.min(16 / width!, 9 / height!);
+}
+// Extraction draws some diagrams twice. The one that lands larger is the more legible.
+const drawing = diagram && [diagram.svg, diagram.narrow_svg]
+  .filter((svg) => svg !== null)
+  .sort((a, b) => scaleInFrame(b) - scaleInFrame(a))[0];
+
+const slot = featured
+  ? {
+      localSizes: '(min-width: 1472px) 714px, (min-width: 1024px) calc(50vw - 22px), (min-width: 768px) 62vw, calc(100vw - 32px)',
+      localWidths: [360, 480, 720, 1080, 1440],
+    }
+  : {
+      localSizes: '(min-width: 1472px) 230px, (min-width: 1200px) 16vw, (min-width: 768px) 24vw, 25vw',
+      localWidths: [120, 240, 360, 480],
+    };
+---
+
+<div class:list={['visual', { plain: !image, 'featured-diagram': featured && !image && drawing }]} aria-hidden={image ? undefined : 'true'}>
+  {image
+    ? <Image src={image} alt={featured ? alt! : ''} {...slot} />
+    : drawing
+      ? <Diagram svg={drawing} narrowSvg={null} />
+      : <div class="cover">
+          <span class="cover-name">{project.name}</span>
+          <div class="cover-stack"><Meta as="p">{project.stack_primary.join(' · ')}</Meta></div>
+        </div>}
+</div>
+
+<style>
+  .visual {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  .plain { border: 1px solid var(--gray-300); }
+  .featured-diagram { aspect-ratio: 1; }
+
+  @media (width >= 768px) {
+    .featured-diagram { aspect-ratio: 4 / 3; }
+  }
+
+  @media (width >= 1024px) {
+    .featured-diagram { aspect-ratio: 16 / 9; }
+  }
+
+  /* Screenshots are cropped from the top left, where a page puts its name. */
+  .visual :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+    filter: var(--visual-filter, var(--image-filter));
+    animation: visual-hold 300ms;
+  }
+
+  /* The same hold as PageScenery and the Beyond mosaic: a lazy image without a
+   * box is not fetched, so the font and title paint before these requests
+   * start. The frame keeps its shape, so nothing shifts. */
+  @keyframes visual-hold {
+    from, to { display: none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .visual :global(img) { transition: filter 120ms linear; }
+  }
+
+  /* The viewBox centres and scales the drawing inside this box. */
+  .visual :global(.diagram .drawing .diagram-svg) {
+    --inset: var(--space-1);
+
+    position: absolute;
+    inset: var(--inset);
+    width: calc(100% - 2 * var(--inset));
+    height: calc(100% - 2 * var(--inset));
+    /* Laying out the drawing's text during first paint delayed the font swap
+     * and moved the header navigation in 25 of 80 loads. Held, 0 of 80. */
+    animation: visual-hold 300ms;
+  }
+
+  .cover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .cover-name {
+    font-size: calc(var(--text-meta) * 1.1);
+    line-height: var(--leading-row-title);
+    letter-spacing: var(--tracking-row-title);
+    font-weight: var(--weight-display);
+    color: var(--ink);
+  }
+
+  /* Below this the cover is a phone thumbnail with room for the name only. */
+  .cover-stack { display: none; }
+
+  @container (width >= 140px) {
+    .cover { padding: var(--space-3); }
+    .cover-name { font-size: calc(var(--text-row-title) * 0.85); }
+    .cover-stack { display: block; }
+  }
+
+  @container (width >= 300px) {
+    .cover { padding: var(--space-5); }
+
+    .cover-name {
+      font-size: var(--text-section-title);
+      line-height: var(--leading-section-title);
+      letter-spacing: var(--tracking-section-title);
+    }
+
+    .visual :global(.diagram .drawing .diagram-svg) { --inset: var(--space-4); }
+  }
+</style>

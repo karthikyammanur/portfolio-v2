@@ -212,7 +212,7 @@ See sections 6 and 8 for the homepage and shared header.
 | Route          | Name       | Contents                                                                                                                            |
 | -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `/` | Home | Photographic hero, statement, journey, selected work, postcards and footer. |
-| `/projects` | Work | Full project index in one continuous list. |
+| `/projects` | Work | Four featured projects, then the rest in four filterable groups. See section 11. |
 | `/projects/[slug]` | Record | One static page per published project. |
 | `/experience`  | Experience | Three bands. Seven research and professional roles reverse-chronological, then leadership and community, then the full skills inventory. No numbering: the roles overlap in time. |
 | `/hackathons`  | Hackathons | Every hackathon with event, date, placement, team size, and the project produced. Genuinely enumerated, so numbering is legitimate. |
@@ -545,3 +545,30 @@ always wholly visible (brief 9.6): it shrinks to its column and never scrolls. I
 would push its labels below `--text-meta`, extraction draws a second, top-to-bottom SVG and CSS
 swaps it in below 1024px. Inline `code` stays in the body face at `--ink` with no ground, because the
 site has no monospace token.
+
+---
+
+## 11. The work page (brief 9.7)
+
+`/projects/` ranks its projects. The vault decides how: a note has `work_featured` (its position in
+Selected work) or `work_group` (its group under Everything else), never both and never neither.
+Within a group, awarded work leads and coursework closes, newest first between.
+
+- Featured entries are two across from 1024px, picture beside text at 768px, one column on a phone.
+- From 1200px a group's name takes columns 1 to 3 and its rows take 4 to 12.
+- Pictures sit in a 16:9 frame, cropped from the top left. A project with no image shows its own
+  diagram, or a typographic cover set from its name and stack. Both sit on the ground inside a 1px
+  `--gray-300` rule: an exception to section 7 of the original, because without an edge they do not
+  read as pictures. A screenshot at `src/assets/projects/<slug>.*` replaces either.
+- The filter is a radio group read by `:has()`. It uses no JavaScript, and without `:has()` the
+  controls are hidden and every group shows.
+- Every picture is lazy and held for 300ms, like the Beyond mosaic. The inline diagram is held too:
+  laid out during first paint, it delayed the font swap and shifted the header navigation in 25 of 80
+  loads, against 0 of 80 held. The title band fills the first
+  viewport, so no picture is the LCP element. Lighthouse, mobile, 3 runs each, LCP limit 1250ms:
+
+  | Version | LCP ms |
+  |---|---|
+  | First picture eager with high priority, no hold | 1438, 1433, 1438 |
+  | First picture eager with high priority, all held | 1359, 1359, 1359 |
+  | All lazy, all held (kept) | 1213, 1212, 1206 |

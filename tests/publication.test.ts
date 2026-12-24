@@ -46,7 +46,7 @@ it('publishes built for precisely the nine corrected projects', () => {
   for (const slug of builtSlugs) {
     const row = rows.find((html) => html.includes(`href="/projects/${slug}"`));
     expect(row, slug).toBeDefined();
-    expect(row, slug).toMatch(/>built</);
+    // Brief 9.7: a grouped row prints an award but no status. It must still never claim shipped.
     expect(row, slug).not.toMatch(/>shipped</);
   }
 });

@@ -12,9 +12,9 @@ import { loadLocalImages } from './local-images.ts';
 // not contend for the preview server and produce transient empty responses.
 test.describe.configure({ mode: 'serial' });
 
-const ordered = [...projects.projects].sort((a, b) =>
-  (b.date_start ?? '').localeCompare(a.date_start ?? '') || a.slug.localeCompare(b.slug),
-);
+const featured = projects.projects.filter((project) => project.work_featured !== null)
+  .sort((a, b) => a.work_featured! - b.work_featured!);
+const groupIds = ['agents', 'ml', 'web', 'systems'] as const;
 // ICD-10 and Matcha carry diagrams; Portfolio Site withholds its repo link;
 // Pocket Secretary has no image.
 const records = ['icd-10-coding-assistant', 'matcha', 'portfolio-site', 'pocket-secretary']
@@ -51,22 +51,37 @@ async function verifyCommon(page: Page): Promise<void> {
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`/projects ${theme}: continuous list, CLS, axe, screenshot`, async ({ page }, info) => {
+  test(`/projects ${theme}: featured set, groups, CLS, axe, screenshot`, async ({ page }, info) => {
     await prepare(page, '/projects', theme);
     await expect(page.locator('h1')).toHaveText(site.work.title);
-    const rows = page.locator('main .row');
-    await expect(rows).toHaveCount(19);
-    await expect(page.locator('main .row .details .accent')).toHaveCount(3);
-    await expect(page.locator('main .row .details .accent')).toHaveText(
-      ordered.filter((project) => project.award).map((project) => project.award!),
-    );
-    for (const [index, project] of ordered.entries()) {
-      await expect(rows.nth(index).getByRole('link')).toHaveAttribute('href', `/projects/${project.slug}`);
-      await expect(rows.nth(index)).toContainText(String(index + 1).padStart(2, '0'));
+    const features = page.locator('.feature');
+    await expect(features).toHaveCount(featured.length);
+    for (const [index, project] of featured.entries()) {
+      const entry = features.nth(index);
+      await expect(entry.getByRole('link', { name: project.name, exact: true })).toHaveAttribute('href', `/projects/${project.slug}`);
+      await expect(entry).toContainText(project.award ?? (project.status === 'in-progress' ? project.status : project.tagline));
+      await expect(entry).toContainText(project.date_start!.slice(0, 4));
     }
-    await expect(page.locator('main ol')).toHaveCount(1);
-    await expect(page.locator('main ol > li')).toHaveCount(ordered.length);
-    await expect(page.locator('main figure')).toHaveCount(0);
+    // The opening fills the first viewport, so no picture here may load ahead of the title.
+    await expect(page.locator('main img:not([loading="lazy"])')).toHaveCount(0);
+    await expect(features.first().locator('img')).toHaveCSS('animation-duration', '0.3s');
+    for (const id of groupIds) {
+      const group = page.locator(`[data-group="${id}"]`);
+      const members = projects.projects.filter((project) => project.work_group === id);
+      await expect(group.getByRole('heading', { level: 3 })).toHaveText(site.work.groups[id].label);
+      await expect(group.locator('li')).toHaveCount(members.length);
+      for (const project of members) {
+        const row = group.locator(`[data-project="${project.slug}"]`);
+        await expect(row.getByRole('link')).toHaveAttribute('href', `/projects/${project.slug}`);
+        if (project.award) await expect(row.locator('.accent')).toHaveText(project.award);
+      }
+    }
+    // Every project is on the page once.
+    await expect(page.locator('main [data-project]')).toHaveCount(projects.projects.length);
+    for (const image of await page.locator('main img').all()) {
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate((element: HTMLImageElement) => element.decode());
+    }
     await page.evaluate(() => window.scrollTo(0, 0));
     await verifyCommon(page);
     const path = join(process.cwd(), 'docs/reference/projects');
@@ -113,6 +128,64 @@ for (const theme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('a late web font does not move the header navigation', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route(/\.woff2/, async (route) => { await held; await route.continue(); });
+  await page.goto('/projects/', { waitUntil: 'domcontentloaded' });
+  const lefts = () => page.locator('header nav a').evaluateAll((links) => links.map((link) => link.getBoundingClientRect().left));
+  const before = await lefts();
+  release();
+  await page.evaluate(() => document.fonts.ready);
+  const after = await lefts();
+  expect(after).toHaveLength(before.length);
+  // Chrome does not count a move under 3px as a layout shift.
+  for (const [index, left] of after.entries()) expect(Math.abs(left - before[index]!)).toBeLessThan(1);
+});
+
+test('/projects filters by keyboard and pointer, with no script', async ({ browser, baseURL }, info) => {
+  const context = await browser.newContext({ baseURL, viewport: info.project.use.viewport, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/projects/');
+  const visible = () => page.locator('[data-group]:visible').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-group')));
+  const controls = page.getByRole('group', { name: site.work.filter_label });
+  const radio = (name: string) => controls.getByRole('radio', { name, exact: true });
+  await expect(radio(site.work.filter_all)).toBeChecked();
+  expect(await visible()).toEqual([...groupIds]);
+  await radio(site.work.filter_all).focus();
+  for (const id of groupIds) {
+    await page.keyboard.press('ArrowRight');
+    await expect(radio(site.work.groups[id].filter)).toBeChecked();
+    expect(await visible()).toEqual([id]);
+    await expect(controls.locator('input:focus-visible + .meta')).toHaveCSS('outline-style', 'solid');
+  }
+  for (const label of await controls.locator('label').all()) {
+    const box = (await label.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+  await radio(site.work.filter_all).click();
+  expect(await visible()).toEqual([...groupIds]);
+  await context.close();
+});
+
+test('/projects entries are one target and color only the active image', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/projects/');
+  const entry = page.locator('[data-project="pondr"]');
+  const image = entry.locator('img');
+  const other = page.locator('[data-project="guardian"] img');
+  await entry.scrollIntoViewIfNeeded();
+  // Pictures are held for their first 300ms.
+  await expect(image).toBeVisible();
+  await expect(image).toHaveCSS('filter', /grayscale\(1\)/);
+  await image.hover({ force: true });
+  await expect(image).toHaveCSS('filter', /grayscale\(0\)/);
+  await expect(other).toHaveCSS('filter', /grayscale\(1\)/);
+  const box = (await image.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(/\/projects\/pondr\/?$/);
+});
 
 /*
  * Every diagram, whole and readable at every width: inside its column, no

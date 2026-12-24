@@ -53,6 +53,32 @@ describe('project index content', () => {
     expect(ProjectFrontmatterSchema.safeParse({ ...record, index_order }).success).toBe(false);
   });
 
+  it('requires exactly one place on the work page', () => {
+    const published = JSON.parse(readFileSync(join(root, 'content/projects.json'), 'utf8')).projects[0];
+    const place = (work_featured: number | null, work_group: string | null) =>
+      ProjectSchema.safeParse({ ...published, work_featured, work_group }).success;
+    expect(place(1, null)).toBe(true);
+    expect(place(null, 'web')).toBe(true);
+    expect(place(null, null)).toBe(false);
+    expect(place(1, 'web')).toBe(false);
+    expect(place(5, null)).toBe(false);
+    expect(place(null, 'games')).toBe(false);
+  });
+
+  it('publishes the approved featured order and group membership', () => {
+    const { projects } = JSON.parse(readFileSync(join(root, 'content/projects.json'), 'utf8')) as {
+      projects: { slug: string; name: string; work_featured: number | null; work_group: string | null }[];
+    };
+    expect(projects.filter((project) => project.work_featured !== null)
+      .sort((a, b) => a.work_featured! - b.work_featured!).map((project) => project.name))
+      .toEqual(['Guardian', 'Pondr', 'AutoPM', 'Pop-kernel']);
+    const members = (group: string) => projects.filter((project) => project.work_group === group).map((project) => project.slug).sort();
+    expect(members('agents')).toEqual(['arkos', 'devcopilot', 'edutube', 'icd-10-coding-assistant', 'matcha', 'newt', 'pocket-secretary']);
+    expect(members('ml')).toEqual(['celestai', 'ct-scan-reconstruction', 'signlang-ai']);
+    expect(members('web')).toEqual(['portfolio-site', 'sai-meghna-dance-school', 'typeshi']);
+    expect(members('systems')).toEqual(['dsa-in-c-plus-plus', 'whack-a-mole-arduino']);
+  });
+
   it('validates every generated record with the four-item output cap', () => {
     const data = JSON.parse(readFileSync(join(root, 'content/projects.json'), 'utf8'));
     expect(data.projects).toHaveLength(19);
