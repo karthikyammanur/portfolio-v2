@@ -738,6 +738,99 @@
       "experience_slug": null
     },
     {
+      "slug": "guardian",
+      "name": "Guardian",
+      "tagline": "phone-scam protection during the call",
+      "status": "shipped",
+      "context": "hackathon",
+      "event": "HackUTD 2026, T-Mobile \"Safe Signal\" challenge",
+      "award": null,
+      "dates": "2026-11",
+      "date_start": "2026-11",
+      "date_end": null,
+      "is_current": false,
+      "team_size": 4,
+      "team_size_note": null,
+      "stack": [
+        "Python",
+        "FastAPI",
+        "Pydantic",
+        "LangGraph",
+        "NVIDIA Nemotron",
+        "vLLM",
+        "Brev",
+        "ElevenLabs Conversational AI",
+        "Photon",
+        "React 19",
+        "TypeScript",
+        "Vite",
+        "Tailwind",
+        "Cloudflare Workers",
+        "Android (Java)",
+        "pytest",
+        "Lean 4"
+      ],
+      "stack_primary": [
+        "LangGraph",
+        "Nemotron",
+        "FastAPI",
+        "ElevenLabs"
+      ],
+      "index_order": null,
+      "domains": [
+        "agents",
+        "llm",
+        "security",
+        "telecom"
+      ],
+      "repo": "https://github.com/karthikyammanur/hackutd_26",
+      "demo_video": "https://www.youtube.com/watch?v=YUjC0lZ079k",
+      "live_url": null,
+      "backup_url": null,
+      "devpost": "https://devpost.com/software/xoxo-jsp9bv",
+      "featured": false,
+      "resume_ready": true,
+      "lead": "Phone-scam protection for the part of a call that a spam label can't cover: the conversation itself. Built in one night at HackUTD 2026 for T-Mobile's scam-protection challenge.",
+      "sections": [
+        {
+          "heading": "What it does",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Carriers already label known spam before the phone rings. The scams that get through look like normal calls, a \"bank\" or \"support line\" from a clean number. Guardian watches that kind of call while it happens. When the caller asks for something a real bank never would, like a one-time code or card details, or when a bank code arrives on the phone in the middle of the call, the customer gets a warning with the reason and three choices: call my bank, ask a trusted contact, or continue. It never hangs up for them. After the call, Guardian follows up: a recovery message, a callback that can connect them to their bank's verified number, and an evidence summary."
+            }
+          ]
+        },
+        {
+          "heading": "How it works",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A LangGraph pipeline reads each line of the call. A Nemotron model flags risky asks, plain-code rules turn that and the phone's signals into a risk level that can only go up, and warnings go out by text message. After the call, a second Nemotron model plans the follow-up steps, and an ElevenLabs voice agent places the callback."
+            },
+            {
+              "kind": "diagram",
+              "source": "flowchart LR\n  CALL[Phone call] --> API[Live API]\n  SIG[Phone signals: bank code, SIM change] --> API\n  API --> G[LangGraph pipeline]\n  G --> N[Nemotron: reads the call, plans follow-up]\n  G --> W[Warning text with 3 choices]\n  G --> F[Follow-up call and recovery steps]",
+              "label": "Phone call, Live API, Phone signals: bank code, SIM change, LangGraph pipeline, Nemotron: reads the call, plans follow-up, Warning text with 3 choices, Follow-up call and recovery steps",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"guardian-diagram-0\" class=\"diagram-svg\" viewBox=\"7 6.999998092651367 908.796875 235.09999084472656\" width=\"909\" height=\"236\" role=\"img\" aria-label=\"Phone call, Live API, Phone signals: bank code, SIM change, LangGraph pipeline, Nemotron: reads the call, plans follow-up, Warning text with 3 choices, Follow-up call and recovery steps\"><g><marker id=\"guardian-diagram-0_flowchart-v2-pointEnd\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"5\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"8\" markerHeight=\"8\" orient=\"auto\"><path d=\"M 0 0 L 10 5 L 0 10 z\" class=\"arrowMarkerPath\"></path></marker><marker id=\"guardian-diagram-0_flowchart-v2-pointStart\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"4.5\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"8\" markerHeight=\"8\" orient=\"auto\"><path d=\"M 0 5 L 10 10 L 10 0 z\" class=\"arrowMarkerPath\"></path></marker><marker id=\"guardian-diagram-0_flowchart-v2-pointEnd-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 11.5 14\" refX=\"11.5\" refY=\"7\" markerUnits=\"userSpaceOnUse\" markerWidth=\"10.5\" markerHeight=\"14\" orient=\"auto\"><path d=\"M 0 0 L 11.5 7 L 0 14 z\" class=\"arrowMarkerPath\"></path></marker><marker id=\"guardian-diagram-0_flowchart-v2-pointStart-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 11.5 14\" refX=\"1\" refY=\"7\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11.5\" markerHeight=\"14\" orient=\"auto\"><polygon points=\"0,7 11.5,14 11.5,0\" class=\"arrowMarkerPath\"></polygon></marker><marker id=\"guardian-diagram-0_flowchart-v2-circleEnd\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"11\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"guardian-diagram-0_flowchart-v2-circleStart\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"-1\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"guardian-diagram-0_flowchart-v2-circleEnd-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refY=\"5\" refX=\"12.25\" markerUnits=\"userSpaceOnUse\" markerWidth=\"14\" markerHeight=\"14\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"guardian-diagram-0_flowchart-v2-circleStart-margin\" class=\"marker flowchart-v2\" viewBox=\"0 0 10 10\" refX=\"-2\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"14\" markerHeight=\"14\" orient=\"auto\"><circle cx=\"5\" cy=\"5\" r=\"5\" class=\"arrowMarkerPath\"></circle></marker><marker id=\"guardian-diagram-0_flowchart-v2-crossEnd\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 11 11\" refX=\"12\" refY=\"5.2\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><path d=\"M 1,1 l 9,9 M 10,1 l -9,9\" class=\"arrowMarkerPath\"></path></marker><marker id=\"guardian-diagram-0_flowchart-v2-crossStart\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 11 11\" refX=\"-1\" refY=\"5.2\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto\"><path d=\"M 1,1 l 9,9 M 10,1 l -9,9\" class=\"arrowMarkerPath\"></path></marker><marker id=\"guardian-diagram-0_flowchart-v2-crossEnd-margin\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 15 15\" refX=\"17.7\" refY=\"7.5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"12\" markerHeight=\"12\" orient=\"auto\"><path d=\"M 1,1 L 14,14 M 1,14 L 14,1\" class=\"arrowMarkerPath\"></path></marker><marker id=\"guardian-diagram-0_flowchart-v2-crossStart-margin\" class=\"marker cross flowchart-v2\" viewBox=\"0 0 15 15\" refX=\"-3.5\" refY=\"7.5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"12\" markerHeight=\"12\" orient=\"auto\"><path d=\"M 1,1 L 14,14 M 1,14 L 14,1\" class=\"arrowMarkerPath\"></path></marker><g class=\"root\"><g class=\"clusters\"></g><g class=\"edgePaths\"><path d=\"M194,86.375L273.25,86.375L302.392,101.233\" id=\"guardian-diagram-0-L_CALL_API_0\" class=\" flowchart-link\" marker-end=\"url(#guardian-diagram-0_flowchart-v2-pointEnd)\"></path><path d=\"M253.25,162.725L273.25,162.725L302.392,147.867\" id=\"guardian-diagram-0-L_SIG_API_0\" class=\" flowchart-link\" marker-end=\"url(#guardian-diagram-0_flowchart-v2-pointEnd)\"></path><path d=\"M403,124.55L423,124.55L439,124.55\" id=\"guardian-diagram-0-L_API_G_0\" class=\" flowchart-link\" marker-end=\"url(#guardian-diagram-0_flowchart-v2-pointEnd)\"></path><path d=\"M570.232,103.05L658.406,38.85L674.406,38.85\" id=\"guardian-diagram-0-L_G_N_0\" class=\" flowchart-link\" marker-end=\"url(#guardian-diagram-0_flowchart-v2-pointEnd)\"></path><path d=\"M638.406,124.55L658.406,124.55L697.216,124.55\" id=\"guardian-diagram-0-L_G_W_0\" class=\" flowchart-link\" marker-end=\"url(#guardian-diagram-0_flowchart-v2-pointEnd)\"></path><path d=\"M570.232,146.05L658.406,210.25L700.898,210.25\" id=\"guardian-diagram-0-L_G_F_0\" class=\" flowchart-link\" marker-end=\"url(#guardian-diagram-0_flowchart-v2-pointEnd)\"></path></g><g class=\"edgeLabels\"><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g><g class=\"edgeLabel\"><g class=\"label\" transform=\"translate(0, 0)\"><text y=\"-10.1\" text-anchor=\"middle\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\" text-anchor=\"middle\"></tspan></text></g></g><g><rect class=\"background\"></rect></g></g><g class=\"nodes\"><g class=\"node default\" id=\"guardian-diagram-0-flowchart-CALL-0\" transform=\"translate(130.625, 86.37500095367432)\"><rect class=\"basic label-container\" x=\"-63.375\" y=\"-21.5\" width=\"126.75\" height=\"43\"></rect><g class=\"label\" transform=\"translate(0, -9.5)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Phone</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> call</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"guardian-diagram-0-flowchart-API-1\" transform=\"translate(348.125, 124.55000114440918)\"><rect class=\"basic label-container\" x=\"-54.875\" y=\"-21.5\" width=\"109.75\" height=\"43\"></rect><g class=\"label\" transform=\"translate(0, -9.5)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Live</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> API</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"guardian-diagram-0-flowchart-SIG-2\" transform=\"translate(130.625, 162.72500133514404)\"><rect class=\"basic label-container\" x=\"-122.625\" y=\"-30.850000381469727\" width=\"245.25\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Phone</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> signals:</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> bank</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> code,</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">SIM</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> change</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"guardian-diagram-0-flowchart-G-5\" transform=\"translate(540.703125, 124.55000114440918)\"><rect class=\"basic label-container\" x=\"-97.703125\" y=\"-21.5\" width=\"195.40625\" height=\"43\"></rect><g class=\"label\" transform=\"translate(0, -9.5)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">LangGraph</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> pipeline</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"guardian-diagram-0-flowchart-N-7\" transform=\"translate(796.6015625, 38.85000038146973)\"><rect class=\"basic label-container\" x=\"-118.1953125\" y=\"-30.850000381469727\" width=\"236.390625\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Nemotron:</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> reads</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> the</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> call,</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">plans</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> follow-up</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"guardian-diagram-0-flowchart-W-9\" transform=\"translate(796.6015625, 124.55000114440918)\"><rect class=\"basic label-container\" x=\"-95.38587188720703\" y=\"-30.850000381469727\" width=\"190.77174377441406\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Warning</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> text</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> with</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> 3</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">choices</tspan></tspan></text></g></g></g><g class=\"node default\" id=\"guardian-diagram-0-flowchart-F-11\" transform=\"translate(796.6015625, 210.25000190734863)\"><rect class=\"basic label-container\" x=\"-91.703125\" y=\"-30.850000381469727\" width=\"183.40625\" height=\"61.70000076293945\"></rect><g class=\"label\" transform=\"translate(0, -18.850000381469727)\"><rect></rect><g><rect class=\"background\"></rect><text y=\"-10.1\"><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"-0.1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">Follow-up</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> call</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> and</tspan></tspan><tspan class=\"text-outer-tspan row\" x=\"0\" y=\"1em\" dy=\"1.1em\"><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\">recovery</tspan><tspan font-style=\"normal\" class=\"text-inner-tspan\" font-weight=\"normal\"> steps</tspan></tspan></text></g></g></g></g></g></g><defs></defs><defs></defs></svg>",
+              "width": 909,
+              "height": 236
+            }
+          ]
+        },
+        {
+          "heading": "Limitations",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A hackathon prototype, not a carrier integration. Account holds are simulated, and in the demo the phone signals are injected rather than read from a real network."
+            }
+          ]
+        }
+      ],
+      "experience_slug": null
+    },
+    {
       "slug": "icd-10-coding-assistant",
       "name": "Evidence-Grounded ICD-10 Coding Assistant",
       "tagline": "AI tool that suggests medical billing codes and shows the evidence behind each one",

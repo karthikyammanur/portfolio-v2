@@ -55,7 +55,7 @@ describe('project index content', () => {
 
   it('validates every generated record with the four-item output cap', () => {
     const data = JSON.parse(readFileSync(join(root, 'content/projects.json'), 'utf8'));
-    expect(data.projects).toHaveLength(18);
+    expect(data.projects).toHaveLength(19);
     for (const project of data.projects) expect(ProjectSchema.safeParse(project).success).toBe(true);
     expect(data.projects.filter((project: { featured: boolean }) => project.featured)).toHaveLength(11);
     const selected = data.projects

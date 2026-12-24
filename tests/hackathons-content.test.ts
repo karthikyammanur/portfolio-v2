@@ -5,7 +5,7 @@ import site from '../content/site.json';
 import { SiteSchema } from '../src/lib/site.ts';
 
 it('includes every hackathon project, with exactly its source facts', () => {
-  expect(hackathons.hackathons).toHaveLength(6);
+  expect(hackathons.hackathons).toHaveLength(7);
   expect(hackathons.hackathons).toEqual(projects.projects
     .filter((project) => project.context === 'hackathon')
     .map((project) => ({

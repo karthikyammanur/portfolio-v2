@@ -28,6 +28,15 @@
       "team_size_note": null
     },
     {
+      "slug": "guardian",
+      "name": "Guardian",
+      "event": "HackUTD 2026, T-Mobile \"Safe Signal\" challenge",
+      "award": null,
+      "dates": "2026-11",
+      "team_size": 4,
+      "team_size_note": null
+    },
+    {
       "slug": "matcha",
       "name": "Matcha",
       "event": "Hacks for Hackers 2026",

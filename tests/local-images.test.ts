@@ -24,7 +24,7 @@ describe('local evidence assets', () => {
     expect(html).not.toContain('data-local-image');
   });
   for (const [kind, entries, count, imageless] of [
-    ['projects', projects.projects, 14,
+    ['projects', projects.projects, 15,
       ['dsa-in-c-plus-plus', 'gpu-kernel-verification-research', 'portfolio-site', 'whack-a-mole-arduino']],
     ['experiences', experiences.experiences, 6,
       ['community-involvement', 'irvl-robotics-research', 'sukha-foundation']],

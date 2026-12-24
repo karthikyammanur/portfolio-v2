@@ -34,10 +34,10 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('header [aria-current="page"]')).toHaveAttribute('href', '/hackathons');
     await expectJsonCopy(page);
     const rows = page.locator('main ol > li');
-    await expect(rows).toHaveCount(6);
+    await expect(rows).toHaveCount(7);
     // The heading link carries a screen-reader-only new-tab note after the title.
     await expect(rows.locator('h2')).toHaveText([
-      'HackAI 2026', 'Hacks for Hackers 2026', 'HackUTD 2025',
+      'HackUTD 2026', 'HackAI 2026', 'Hacks for Hackers 2026', 'HackUTD 2025',
       'HackRice 2025', 'HackAI 2025', 'HackUTD 2024',
     ].map((title) => new RegExp(`^${title}(?: ${site.shell.new_tab.replace(/[()]/g, '\\$&')})?$`)));
     await expect(page.locator('main .accent')).toHaveText(

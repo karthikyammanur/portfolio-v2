@@ -33,8 +33,8 @@ const publishedProse = [
 ].filter((text): text is string => text !== null);
 
 describe('projects content boundary', () => {
-  it('publishes eighteen typed project records, each with its "On the site" section', () => {
-    expect(projects.projects).toHaveLength(18);
+  it('publishes nineteen typed project records, each with its "On the site" section', () => {
+    expect(projects.projects).toHaveLength(19);
     for (const project of typedProjects) {
       expect(ProjectSchema.safeParse(project).success, project.slug).toBe(true);
       expect(project.lead.length, project.slug).toBeGreaterThan(0);
@@ -50,10 +50,10 @@ describe('projects content boundary', () => {
     }
   });
 
-  it('renders eleven diagrams, every one as static SVG with intrinsic dimensions', () => {
+  it('renders twelve diagrams, every one as static SVG with intrinsic dimensions', () => {
     const diagrams = typedProjects.flatMap((project) => project.sections.flatMap((section) =>
       section.blocks.filter((block) => block.kind === 'diagram')));
-    expect(diagrams).toHaveLength(11);
+    expect(diagrams).toHaveLength(12);
     for (const diagram of diagrams) {
       expect(diagram.svg).toMatch(new RegExp(`^<svg [^>]*width="${diagram.width}" height="${diagram.height}"`));
     }
@@ -96,7 +96,7 @@ describe('projects content boundary', () => {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/agentflow/i);
     }
     const records = readdirSync(join(root, 'projects'), { withFileTypes: true }).filter((entry) => entry.isDirectory());
-    expect(records).toHaveLength(18);
+    expect(records).toHaveLength(19);
   });
 
   it('drops missing and unverified metric rows from experiences', () => {
