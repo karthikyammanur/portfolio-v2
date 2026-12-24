@@ -57,6 +57,8 @@ type Props = (CloudinarySource | LocalSource) & {
   readonly loading?: 'lazy' | 'eager';
   /** Crop to cover the opening viewport in either orientation. */
   readonly cover?: boolean;
+  /** With `cover`: brighten a low-light photograph's shadows before encoding. */
+  readonly liftShadows?: boolean;
   /** Optional existing 400px AVIF candidate, embedded for a measured LCP slot. */
   readonly inlineAvif?: string;
   /** Local asset display width, independent of Cloudinary's presets. */
@@ -87,6 +89,7 @@ const {
   loading,
   inlineAvif,
   cover = false,
+  liftShadows = false,
   localSizes = '100vw',
   localWidths,
   quality = 80,
@@ -145,7 +148,7 @@ widths.push(localWidths === undefined ? Math.min(width, 1920) : Math.min(width, 
     cover ? COVER_SOURCES.flatMap(({ media, ratio, sizes: coverSizes }) =>
       FORMATS.map((format) => (
         <source type={MIME_TYPES[format]} media={media}
-          srcset={coverSrcSet(publicId, format, width, height, ratio)} sizes={coverSizes} />
+          srcset={coverSrcSet(publicId, format, width, height, ratio, liftShadows)} sizes={coverSizes} />
       )),
     ) : FORMATS.map((format) => (
       <source

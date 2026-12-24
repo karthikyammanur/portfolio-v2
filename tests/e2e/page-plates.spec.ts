@@ -53,7 +53,9 @@ for (const theme of ['light', 'dark'] as const) {
       const url = await image.evaluate((element: HTMLImageElement) => element.currentSrc);
       const crop = url.split('/upload/')[1]?.match(/^w_([0-9]+),h_([0-9]+),c_fill,g_auto,/);
       expect(crop).toBeTruthy();
-      expect(url).toContain(',q_auto,');
+      const lifted = 'lift_shadows' in pick;
+      expect(url).toContain(lifted ? ',q_auto:best,' : ',q_auto,');
+      expect(url.includes(',e_gamma:60/')).toBe(lifted);
       const cropWidth = Number(crop![1]);
       const cropHeight = Number(crop![2]);
       expect(cropWidth).toBeLessThanOrEqual(source.width);

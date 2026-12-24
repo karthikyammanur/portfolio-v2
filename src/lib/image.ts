@@ -34,6 +34,13 @@ const BASE = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload`;
  */
 const QUALITY = 'q_auto';
 
+/**
+ * A dusk photograph keeps its detail in near-black, which the encoder discards
+ * and the backdrop's tone filter then flattens to one gray. Lifting the shadows
+ * BEFORE encoding keeps it. q_auto:best alone was compared and changed little.
+ */
+const LOW_LIGHT = { gamma: 'e_gamma:60', quality: 'q_auto:best' } as const;
+
 /** Delivery formats, most-preferred first. The component emits one <source> each. */
 export const FORMATS = ['avif', 'webp'] as const;
 export type Format = (typeof FORMATS)[number];
@@ -58,6 +65,7 @@ export interface ImageUrlOptions {
   /** Crop to an exact box. Omit to scale within the width. */
   readonly height?: number;
   readonly grayscale?: boolean;
+  readonly liftShadows?: boolean;
 }
 
 /**
@@ -68,7 +76,7 @@ export interface ImageUrlOptions {
  * height is given the crop becomes c_fill with automatic subject detection.
  */
 export function imageUrl(publicId: string, options: ImageUrlOptions): string {
-  const { width, height, format, grayscale } = options;
+  const { width, height, format, grayscale, liftShadows = false } = options;
 
   const transforms: string[] = [];
   if (height === undefined) {
@@ -76,12 +84,14 @@ export function imageUrl(publicId: string, options: ImageUrlOptions): string {
   } else {
     transforms.push(`w_${width}`, `h_${height}`, 'c_fill', 'g_auto');
   }
+  // Cloudinary takes one effect per component, so the lift closes the first one.
+  const lift = liftShadows ? `${transforms.splice(0).join(',')},${LOW_LIGHT.gamma}/` : '';
   if (grayscale) transforms.push('e_grayscale');
-  transforms.push(QUALITY);
+  transforms.push(liftShadows ? LOW_LIGHT.quality : QUALITY);
   if (format !== undefined) transforms.push(`f_${format}`);
 
   const encoded = publicId.split('/').map(encodeURIComponent).join('/');
-  return `${BASE}/${transforms.join(',')}/${encoded}`;
+  return `${BASE}/${lift}${transforms.join(',')}/${encoded}`;
 }
 
 /**
@@ -112,12 +122,12 @@ export const COVER_SOURCES = [
   { media: undefined, ratio: 1 / 2, sizes: 'max(100vw, 50svh)' },
 ] as const;
 
-export function coverSrcSet(publicId: string, format: Format, width: number, height: number, ratio: number): string {
+export function coverSrcSet(publicId: string, format: Format, width: number, height: number, ratio: number, liftShadows = false): string {
   const limit = Math.min(width, Math.floor(height * ratio));
   const widths: number[] = COVER_WIDTHS.filter((candidate) => candidate <= limit);
   if ((widths.at(-1) ?? 0) < limit) widths.push(limit);
   return widths.map((candidate) => {
-    const url = imageUrl(publicId, { width: candidate, height: Math.round(candidate / ratio), format, grayscale: true });
+    const url = imageUrl(publicId, { width: candidate, height: Math.round(candidate / ratio), format, grayscale: true, liftShadows });
     return `${url} ${candidate}w`;
   }).join(', ');
 }

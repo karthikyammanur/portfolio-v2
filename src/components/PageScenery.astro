@@ -14,7 +14,7 @@ const photo = gallery.images.find(({ public_id }) => public_id === pick.public_i
 {photo && <div class="scenery" data-page-scenery aria-hidden="true">
   {/* Let the browser paint the masthead and title before decoding the backdrop. */}
   <Image publicId={photo.public_id} width={photo.width} height={photo.height}
-    blur={photo.blur} alt={pick.alt} cover />
+    blur={photo.blur} alt={pick.alt} cover liftShadows={pick.lift_shadows} />
 </div>}
 
 <style>

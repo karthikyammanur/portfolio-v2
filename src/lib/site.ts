@@ -104,7 +104,12 @@ export const SiteSchema = z.object({
     figure: z.literal('Fig. 01'),
   }).strict(),
   page_plates: z.partialRecord(z.enum(['projects', 'experience', 'hackathons', 'beyond', 'contact', 'archive']),
-    z.object({ public_id: archiveId, alt: prose() }).strict()),
+    z.object({
+      public_id: archiveId,
+      alt: prose(),
+      /** For a photograph taken in low light. See LOW_LIGHT in src/lib/image.ts. */
+      lift_shadows: z.literal(true).optional(),
+    }).strict()),
   index_plate: z.object({
     public_id: archiveId,
     caption: prose(),

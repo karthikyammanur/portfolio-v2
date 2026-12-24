@@ -54,7 +54,8 @@
     },
     "experience": {
       "public_id": "IMG_1176",
-      "alt": "A tree-lined campus walk at sunset"
+      "alt": "A tree-lined campus walk at sunset",
+      "lift_shadows": true
     },
     "hackathons": {
       "public_id": "IMG_8493",
