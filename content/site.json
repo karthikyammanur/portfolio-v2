@@ -172,18 +172,68 @@
   "colophon_italic": "Built by hand, in plain HTML and CSS, with almost no JavaScript.",
   "beyond": {
     "title": "Beyond",
-    "intro": "Away from the work, these are the things I keep coming back to.",
-    "music": "Music",
-    "ranked_albums": "Ranked albums",
-    "other_favorites": "Other favorites",
-    "live": "Playing and live",
-    "film": "Film and TV",
-    "reading": "Reading",
-    "games": "Sports and games",
-    "travel": "Travel",
-    "languages": "Languages",
-    "archive_link": "View the photo archive",
-    "archive_intro": "The photographs live in the archive, organized by location."
+    "photos": {
+      "label": "Photos",
+      "title": "What my camera roll looks like",
+      "photos": "photos",
+      "places": "places",
+      "archive": "Open the archive",
+      "mosaic": [
+        {
+          "public_id": "IMG_20230518_105010",
+          "alt": "Casino towers and palm trees across a wide empty road"
+        },
+        {
+          "public_id": "IMG_0426",
+          "alt": "Low building silhouetted against a streaked sunset over the beach"
+        },
+        {
+          "public_id": "IMG_6222",
+          "alt": "A stadium filling up before a concert, seen from the upper deck"
+        },
+        {
+          "public_id": "IMG_5357",
+          "alt": "Looking straight up into the rings of a capitol dome"
+        },
+        {
+          "public_id": "IMG_5045",
+          "alt": "A shingled windmill with its blades against a clear sky"
+        },
+        {
+          "public_id": "WhatsApp_Image_2026-09-16_at_5.15.54_PM",
+          "alt": "Sunset over the open ocean"
+        },
+        {
+          "public_id": "IMG_8493",
+          "alt": "Snow covering the ground beneath a sunset sky"
+        }
+      ]
+    },
+    "music": {
+      "label": "Music",
+      "title": "On repeat",
+      "rotation": "Also on rotation",
+      "stub": "Admit one"
+    },
+    "film": {
+      "label": "Film and TV",
+      "title": "Watching",
+      "recent": "Lately"
+    },
+    "reading": {
+      "label": "Reading",
+      "title": "The shelf",
+      "authors": {
+        "Murder on the Orient Express": "Agatha Christie",
+        "Harry Potter": "J.K. Rowling",
+        "Percy Jackson": "Rick Riordan",
+        "Heroes of Olympus": "Rick Riordan"
+      }
+    },
+    "off_screen": {
+      "label": "Off the screen",
+      "title": "Everything else"
+    }
   },
   "colophon_origin": "Website design inspired by The Weeknd's House of Balloons.",
   "images": {

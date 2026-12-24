@@ -444,19 +444,31 @@ const BeyondText = z.string().trim().min(1).refine((value) =>
   !/\u2014|\b(?:pineapple|kiwi|leaner)\b|\[(?:unverified|missing)\]/i.test(value),
   'Beyond text contains excluded content or unpublished markup.');
 
+const BeyondNamed = z.object({ title: BeyondText, artist: BeyondText }).strict();
+
+/** Prose is the vault's "## On the site" copy as written; lists are named reference rows. */
 export const BeyondSchema = z.object({
+  intro: BeyondText,
+  photos: BeyondText,
   music: z.object({
-    albums: z.array(z.object({ rank: z.number().int().positive(), title: BeyondText, artist: BeyondText }).strict())
-      .min(1).refine((albums) => albums.every((album, index) => album.rank === index + 1), 'Album ranks must be consecutive and in source order.'),
-    favorites: z.array(BeyondText).min(1),
-    lean: BeyondText,
-    live: z.array(BeyondText).min(1),
+    /** The listening paragraph, then the concerts paragraph. */
+    prose: z.array(BeyondText).length(2),
+    albums: z.array(BeyondNamed.extend({ rank: z.number().int().positive(), note: BeyondText.nullable() }).strict())
+      .length(5).refine((albums) => albums.every((album, index) => album.rank === index + 1), 'Album ranks must be consecutive and in source order.'),
+    favorites: z.array(BeyondNamed).min(1),
+    concerts: z.array(BeyondText).min(1),
   }).strict(),
-  film: z.array(BeyondText).length(3),
-  reading: z.array(BeyondText).length(2),
-  games: z.array(z.object({ name: BeyondText, detail: BeyondText }).strict()).length(3),
-  travel: BeyondText,
-  languages: BeyondText,
+  film: z.object({
+    prose: BeyondText,
+    favorites: z.array(BeyondText).min(1),
+    recent: z.array(BeyondText).min(1),
+  }).strict(),
+  reading: z.object({
+    prose: BeyondText,
+    /** The favorite is first. A null author means the vault does not name one. */
+    books: z.array(z.object({ title: BeyondText, author: BeyondText.nullable() }).strict()).min(2),
+  }).strict(),
+  off_screen: z.array(z.object({ name: BeyondText, detail: BeyondText }).strict()).length(5),
 }).strict();
 
 export const CountsSchema = z

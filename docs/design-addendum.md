@@ -13,14 +13,16 @@ and hackathon row dividers, table borders, form fields and focus outlines stay v
 The existing theme script and rule interface are unchanged. The styleguide demonstrates the
 same invisible section rules and visible within-section separators as the published pages.
 
-**Ranked album artwork:** Beyond keeps its labels in columns 1 to 3 and album rows in its
-existing content columns (6 to 11 on desktop). Each row divides its available width after the
-gap between the cover and the rank/title/artist group: 40:60 from 768px up, and 33:67 below it,
-where a 40% cover would outweigh the intro paragraph and take the LCP measurement with it.
-The gap is `--space-4` below 768px and `--space-5` above; text is vertically centered. Covers keep their original
-colors in both registers, with no filter, crop, frame, background, link or hover effect.
-The existing Image component emits local AVIF/WebP variants with intrinsic dimensions.
-Files match the slugified album title, never its rank. `Band` still owns all section padding.
+**Beyond (brief 9.4):** Each section has its own display on the shared grid. Photos: seven archive
+tiles, grayscale at rest and colour under the pointer, around a count set as a tile of type. Music:
+number one as a large cover with its rank and title beneath, two to five as ruled rows, all five ranks
+in one muted numeral style, concerts as a strip of
+tickets with dashed stubs. Film: a grayscale poster with the whole section beside it, the
+other favorites as one slash-separated line at body size. Reading: spines on an ink rule, the favorite filled, lying flat as a stack on
+phones. Off the screen: five equal ruled cells. Section labels carry no numbers
+here, because the chart and the counts own the numerals. Album covers keep their original colors in
+both registers, with no filter, crop, frame, link or hover effect. Files match the slugified album
+title, never its rank. `Band` still owns all section padding.
 
 Four things the original does not cover, all of them required by the build:
 

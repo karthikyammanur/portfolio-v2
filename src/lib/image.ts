@@ -138,6 +138,12 @@ export const SIZES = {
   archivePortrait: '(width < 768px) calc(100vw - 32px), (width < 1200px) calc((100vw - 44px) / 2), calc((min(100vw - 32px, 1440px) - 24px) / 3)',
   /** A landscape archive tile: one across, then the width of two portrait tiles. */
   archiveLandscape: '(width < 1200px) calc(100vw - 32px), calc((min(100vw - 32px, 1440px) * 2 - 12px) / 3)',
+  /** The lead tile of the Beyond mosaic: full width, five of eight columns, then eight of twelve. */
+  mosaicLead: '(width < 768px) calc(100vw - 32px), (width < 1200px) 62vw, min(66vw, 956px)',
+  /** The panorama: full width on phones and tablets, eight of twelve columns above. */
+  mosaicWide: '(width < 1200px) calc(100vw - 32px), min(66vw, 956px)',
+  /** The small tiles: half the width, then a third. */
+  mosaicSmall: '(width < 1200px) 50vw, min(33vw, 472px)',
   /** A half-width figure inside body text. */
   half: '(max-width: 39.999rem) 100vw, 50vw',
 } as const;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import projects from '../content/projects.json';
+import beyond from '../content/beyond.json';
 
 /**
  * Leak gate: every string a project publishes, scanned for the phrasing of the
@@ -54,6 +55,11 @@ describe('project leak gate', () => {
   it('finds no private phrasing in any published project string', () => {
     const found = leaks(projects.projects);
     expect(found, `Edit these "## On the site" sections in the vault:\n${found.join('\n')}`).toEqual([]);
+  });
+
+  it('holds the Beyond page to the same rules', () => {
+    const found = leaks([{ slug: 'beyond', ...beyond }]);
+    expect(found, `Edit "04 Beyond Work.md" in the vault:\n${found.join('\n')}`).toEqual([]);
   });
 
   it('catches each rule', () => {

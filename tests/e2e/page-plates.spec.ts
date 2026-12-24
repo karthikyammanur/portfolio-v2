@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import beyond from '../../content/beyond.json' with { type: 'json' };
 import gallery from '../../content/gallery.json' with { type: 'json' };
 import site from '../../content/site.json' with { type: 'json' };
 
@@ -46,7 +47,8 @@ for (const theme of ['light', 'dark'] as const) {
       const content = await page.locator('.page-title-band + div').boundingBox();
       expect(content!.y).toBeCloseTo(backdrop!.y + backdrop!.height);
       expect(content!.y).toBeGreaterThanOrEqual(viewport.height);
-      await expect(band.locator('p')).toHaveCount(0);
+      // Only /beyond opens with prose (brief 9.4), and only its intro.
+      await expect(band.locator('p')).toHaveText(route === 'beyond' ? [beyond.intro] : []);
       const source = gallery.images.find(({ public_id }) => public_id === pick.public_id)!;
       const url = await image.evaluate((element: HTMLImageElement) => element.currentSrc);
       const crop = url.split('/upload/')[1]?.match(/^w_([0-9]+),h_([0-9]+),c_fill,g_auto,/);

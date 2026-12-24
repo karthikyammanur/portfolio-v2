@@ -1,0 +1,105 @@
+---
+/**
+ * Books on one rule, the favorite first and filled in ink. From 768px they
+ * stand upright as spines, reading top to bottom, the English-language
+ * convention. On a phone eight spines would not fit and vertical titles are
+ * hard to read, so the same books lie flat in a stack, favorite on top.
+ */
+interface Props {
+  readonly books: readonly { readonly title: string; readonly author: string }[];
+  readonly labelledBy: string;
+}
+const { books, labelledBy }: Props = Astro.props;
+// Uneven on purpose, and fixed. Upright: height in steps of --space-5. Flat:
+// width as a percentage, and a nudge in steps of --space-1. Long titles need
+// the tall and wide ones.
+const shapes = [
+  { steps: 16, width: 86, nudge: 2 },
+  { steps: 17, width: 93, nudge: 0 },
+  { steps: 15, width: 80, nudge: 4 },
+  { steps: 16, width: 88, nudge: 1 },
+  { steps: 18, width: 95, nudge: 3 },
+  { steps: 13, width: 78, nudge: 5 },
+  { steps: 15, width: 84, nudge: 2 },
+  { steps: 14, width: 90, nudge: 4 },
+] as const;
+const thick = new Set([2, 5]);
+---
+
+<ul class="shelf" role="list" aria-labelledby={labelledBy}>
+  {books.map(({ title, author }, index) => {
+    const { steps, width, nudge } = shapes[index % shapes.length]!;
+    return <li class:list={['spine', { favorite: index === 0, thick: thick.has(index) }]}
+      style={`--steps:${steps};--flat:${width}%;--nudge:${nudge}`}>
+      <span class="title">{title}</span>
+      <span class="author">{author}</span>
+    </li>;
+  })}
+</ul>
+
+<style>
+  .shelf { border-bottom: 1px solid var(--ink); }
+
+  .spine {
+    display: grid;
+    width: var(--flat);
+    margin-left: calc(var(--space-1) * var(--nudge));
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--ink);
+    border-bottom: 0;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .thick { padding-block: var(--space-3); }
+  .title { font-weight: var(--weight-display); }
+
+  .author {
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: uppercase;
+  }
+
+  .spine:not(.favorite) .author { @apply text-(--gray-500); }
+
+  .favorite {
+    padding-block: var(--space-4);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .favorite .title {
+    font-size: var(--text-section-title);
+    line-height: var(--leading-section-title);
+    letter-spacing: var(--tracking-section-title);
+  }
+
+  /* Lying flat, each book also shows its underside where the next is narrower. */
+  @media (width < 768px) {
+    .spine { border-bottom: 1px solid var(--ink); margin-block-end: -1px; }
+    .favorite { gap: var(--space-2); }
+  }
+
+  @media (width >= 768px) {
+    .shelf { display: flex; align-items: end; }
+
+    .spine {
+      writing-mode: vertical-rl;
+      flex: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+      width: var(--space-8);
+      height: calc(var(--space-5) * var(--steps));
+      margin-left: 0;
+      /* The inline axis is vertical here: this is the head and foot of the spine. */
+      padding: var(--space-4) 0;
+    }
+
+    .spine + .spine { margin-left: -1px; }
+    .thick { width: calc(var(--space-7) + var(--space-6)); }
+    .favorite { width: var(--space-10); }
+    .favorite .title { line-height: inherit; }
+  }
+</style>

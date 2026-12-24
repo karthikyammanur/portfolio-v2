@@ -126,8 +126,11 @@ not portfolio facts. Extraction never writes it; `src/lib/site.ts` and the conte
 enforce its schema. Portfolio dates, metrics, awards, names, and role claims stay in generated data.
 Colophon palette strings are derived from `src/lib/tokens.ts`, never authored into the JSON.
 `content/beyond.json` is the public projection of `04 Beyond Work.md`. `scripts/beyond.ts`
-reads named sections and selected table rows; food and gym never enter the output. Album ranks
-follow the vault. The design-origin sentence lives only in the shared colophon footer.
+copies the prose of the vault's `## On the site` section as written, never reworded, and takes lists
+from named reference rows (brief 9.4). Food never enters the output. Lifting does, only as its On the
+site bullet; nothing from the reference section's Gym row does. Album ranks
+follow the vault. `src/components/beyond/` holds the page's displays. The mosaic picks and the
+bylines missing from the vault's reading list live in `site.json`. The design-origin sentence lives only in the shared colophon footer.
 `Base` owns the single header, main landmark, and footer. Pages must not render their own shell.
 Shell UI and accessibility labels also live in `site.json`; route identifiers stay in code.
 The template-copy and rendered-copy gates enforce that distinction. Shared chrome uses Band's
@@ -208,7 +211,7 @@ Gates in CI, not aspirations. `pnpm budget` and `pnpm lh` enforce them.
 (`aggregationMethod` moves into each entry, or LHCI throws). Placed anywhere else it silently
 asserts nothing and `pnpm lh` exits 0 having checked no page; the tell is a run with no
 "Checking assertions against N URL(s)" line. Every page holds LCP 1250ms except `/` (1700ms, above),
-`/archive/dallas/` (1300ms), and `/beyond/`, which holds 1400ms. The three ranked album covers cost ~150ms there, measured. That is the price of the
+`/archive/dallas/` (1300ms), and `/beyond/`, which holds 1400ms. The ranked album covers (three then, five since brief 9.4) cost ~150ms there, measured. That is the price of the
 images, not a regression to tune away -- eager-loading the first cover moves the time from load
 delay into render delay and lands at 1278ms, and `content-visibility` changes nothing. The
 narrower mobile cover column in `beyond.astro` is what keeps the intro paragraph, rather than a

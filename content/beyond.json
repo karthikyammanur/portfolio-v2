@@ -1,58 +1,140 @@
 {
+  "intro": "The part of the site that isn't about code. Mostly photos and music, plus whatever I'm watching or reading at the moment.",
+  "photos": "I wouldn't call myself a photographer. I just pull my phone out a lot. These are from trips and from around Dallas and Houston, sorted by city.",
   "music": {
+    "prose": [
+      "Mostly dark R&B and hip-hop. If I've got headphones in, it's probably one of these five.",
+      "I love going to concerts. So far my sister's taken me to these three."
+    ],
     "albums": [
       {
-        "rank": 1,
         "title": "i met you when i was 18.",
-        "artist": "Lauv (all-time favorite)"
+        "artist": "Lauv",
+        "rank": 1,
+        "note": "all-time favorite"
       },
       {
+        "title": "Trilogy",
+        "artist": "The Weeknd",
         "rank": 2,
+        "note": null
+      },
+      {
+        "title": "Octane",
+        "artist": "Don Toliver",
+        "rank": 3,
+        "note": null
+      },
+      {
+        "title": "More Life",
+        "artist": "Drake",
+        "rank": 4,
+        "note": null
+      },
+      {
+        "title": "Honestly, Nevermind",
+        "artist": "Drake",
+        "rank": 5,
+        "note": null
+      }
+    ],
+    "favorites": [
+      {
         "title": "Dawn FM",
         "artist": "The Weeknd"
       },
       {
-        "rank": 3,
-        "title": "Trilogy",
-        "artist": "The Weeknd"
+        "title": "DAMN.",
+        "artist": "Kendrick Lamar"
+      },
+      {
+        "title": "SOS",
+        "artist": "SZA"
+      },
+      {
+        "title": "Good Intentions",
+        "artist": "NAV"
       }
     ],
-    "favorites": [
-      "More Life: Drake",
-      "DAMN.: Kendrick Lamar",
-      "Octane: Don Toliver",
-      "SOS: SZA",
-      "Good Intentions: NAV"
-    ],
-    "lean": "I lean toward dark alt-R&B, hip-hop, and R&B.",
-    "live": [
-      "I used to play guitar.",
-      "I love concerts. So far, I've seen: Ed Sheeran, The Weeknd, Bruno Mars"
+    "concerts": [
+      "Ed Sheeran",
+      "The Weeknd",
+      "Bruno Mars"
     ]
   },
-  "film": [
-    "My favorite film is Interstellar.",
-    "I also love: Rush Hour (comfort movie), Terminator 2, Knowing (2009), Project Hail Mary, War of the Worlds, The Dark Knight Rises, Rocky III and Rocky IV, Knives Out, and TRON.",
-    "Recent standout: Spider-Man Noir."
-  ],
-  "reading": [
-    "My favorite book is Shoe Dog by Phil Knight. It's the most inspirational book I've read; my Common App essay was based on it.",
-    "Harry Potter, Percy Jackson, Heroes of Olympus, Murder on the Orient Express."
-  ],
-  "games": [
+  "film": {
+    "prose": "Interstellar is my favorite movie and nothing has come close. Rush Hour is the comfort pick. I don't watch much TV, but two shows got me recently.",
+    "favorites": [
+      "Terminator 2",
+      "Knowing",
+      "Project Hail Mary",
+      "War of the Worlds",
+      "The Dark Knight Rises",
+      "Rocky III and Rocky IV",
+      "Knives Out"
+    ],
+    "recent": [
+      "Spider-Man Noir",
+      "The Devil's Hour"
+    ]
+  },
+  "reading": {
+    "prose": "Shoe Dog by Phil Knight is the book that stuck with me most.",
+    "books": [
+      {
+        "title": "Shoe Dog",
+        "author": "Phil Knight"
+      },
+      {
+        "title": "The Picture of Dorian Gray",
+        "author": "Oscar Wilde"
+      },
+      {
+        "title": "Sherlock Holmes",
+        "author": "Arthur Conan Doyle"
+      },
+      {
+        "title": "The Bitcoin Standard",
+        "author": "Saifedean Ammous"
+      },
+      {
+        "title": "Murder on the Orient Express",
+        "author": null
+      },
+      {
+        "title": "Harry Potter",
+        "author": null
+      },
+      {
+        "title": "Percy Jackson",
+        "author": null
+      },
+      {
+        "title": "Heroes of Olympus",
+        "author": null
+      }
+    ]
+  },
+  "off_screen": [
     {
-      "name": "Chess",
-      "detail": "Currently the main obsession"
+      "name": "Lifting",
+      "detail": "I lift regularly. Best bench so far is two plates, for a few reps."
     },
     {
       "name": "Table tennis",
-      "detail": "Competitive. Reached Under-18 Nationals level."
+      "detail": "I played competitively growing up and got to the Under-18 Nationals level."
+    },
+    {
+      "name": "Chess",
+      "detail": "Used to be an obsession. Now it's a hobby."
     },
     {
       "name": "8-ball pool",
-      "detail": "I play regularly."
+      "detail": "I play a lot."
+    },
+    {
+      "name": "Pickleball",
+      "detail": "Casually, with friends on campus."
     }
-  ],
-  "travel": "Standout trips so far: Boston and Las Vegas. I want to visit California this year.",
-  "languages": "English, Telugu, and some Spanish."
+  ]
 }

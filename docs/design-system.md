@@ -10,8 +10,8 @@ Retain their geometry and section spacing. Within-section row separators remain 
 This requested revision supersedes the visible full-width rules described below; see
 `design-addendum.md`, "Section-rule visibility".
 
-**Album artwork exception:** Beyond's three ranked album covers retain their original colors
-in both registers. They are square, uncropped images beside the album text, without frames,
+**Album artwork exception:** Beyond's five ranked album covers retain their original colors
+in both registers. They are square, uncropped images above or beside the album text, without frames,
 cards or interaction. This exception is limited to album artwork; other image treatments remain.
 
 ---

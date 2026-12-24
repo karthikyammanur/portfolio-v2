@@ -55,6 +55,14 @@ it('validates shell copy and requires both palette placeholders without hardcode
   expect(SiteSchema.safeParse({ ...site, shell: { ...site.shell, extra: 'Unrecognized copy' } }).success).toBe(false);
 });
 
+it('takes each Beyond mosaic photo from a different place', () => {
+  const { photos } = site.beyond;
+  const accepts = (mosaic: unknown) => SiteSchema.safeParse(
+    { ...site, beyond: { ...site.beyond, photos: { ...photos, mosaic } } }).success;
+  expect(accepts(photos.mosaic)).toBe(true);
+  expect(accepts([...photos.mosaic.slice(0, 6), { ...photos.mosaic[6], public_id: 'IMG_20230518_141343' }])).toBe(false);
+});
+
 it('requires the work record labels', () => {
   expect(SiteSchema.safeParse({ ...site, work: { ...site.work, diagram: undefined } }).success).toBe(false);
   expect(SiteSchema.safeParse({ ...site, work: { ...site.work, diagram: '' } }).success).toBe(false);

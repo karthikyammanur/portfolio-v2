@@ -4,6 +4,7 @@ import profile from '../../content/profile.json';
 import projects from '../../content/projects.json';
 import experiences from '../../content/experiences.json';
 import gallery from '../../content/gallery.json';
+import beyond from '../../content/beyond.json';
 
 const portfolioNames = [
   ...projects.projects.flatMap((project) => [project.name, project.slug]),
@@ -146,9 +147,25 @@ export const SiteSchema = z.object({
     stack: prose(),
   }).strict(),
   beyond: z.object({
-    title: prose(), intro: prose(), music: prose(), ranked_albums: prose(), other_favorites: prose(),
-    live: prose(), film: prose(), reading: prose(), games: prose(), travel: prose(), languages: prose(),
-    archive_link: prose(), archive_intro: prose(),
+    title: prose(),
+    photos: z.object({
+      label: prose(), title: prose(), photos: prose(), places: prose(), archive: prose(),
+      /** Placed by position: the first is the large tile, the sixth the panorama. */
+      mosaic: z.array(z.object({ public_id: archiveId, alt: prose() }).strict()).length(7)
+        .refine((picks) => new Set(picks.map((pick) =>
+          gallery.images.find((image) => image.public_id === pick.public_id)?.location)).size === picks.length,
+        'Each mosaic photo must come from a different place.'),
+    }).strict(),
+    music: z.object({ label: prose(), title: prose(), rotation: prose(), stub: prose() }).strict(),
+    film: z.object({ label: prose(), title: prose(), recent: prose() }).strict(),
+    reading: z.object({
+      label: prose(), title: prose(),
+      /** Bylines for the spines whose author the vault list leaves out. */
+      authors: z.record(z.string().refine((title) =>
+        beyond.reading.books.some((book) => book.title === title && book.author === null),
+      'Only for a listed book with no author in the vault.'), prose()),
+    }).strict(),
+    off_screen: z.object({ label: prose(), title: prose() }).strict(),
   }).strict(),
   images: z.object({
     // Editorial descriptions only. File discovery never reads these records.

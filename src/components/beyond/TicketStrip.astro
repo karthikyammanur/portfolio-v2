@@ -1,0 +1,43 @@
+---
+/** Concerts as a strip of attached tickets: rules around, a dashed tear at each stub. */
+import RowTitle from '../primitives/RowTitle.astro';
+import Meta from '../primitives/Meta.astro';
+interface Props { readonly names: readonly string[]; readonly stub: string }
+const { names, stub }: Props = Astro.props;
+---
+
+<ul class="strip" role="list">
+  {names.map((name) => (
+    <li>
+      <span class="name"><RowTitle as="span">{name}</RowTitle></span>
+      <span class="stub"><Meta>{stub}</Meta></span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .strip {
+    grid-column: 1 / -1;
+    display: grid;
+    border: 1px solid var(--ink);
+  }
+
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  li + li { border-top: 1px solid var(--ink); }
+  .name { padding: var(--space-5) var(--space-4); align-self: end; }
+
+  /* Printed along the short edge, as a real stub is. */
+  .stub {
+    writing-mode: vertical-rl;
+    display: grid;
+    place-items: center;
+    padding: var(--space-3);
+    border-left: 1px dashed var(--ink);
+  }
+
+  @media (width >= 768px) {
+    .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    li + li { border-top: 0; border-left: 1px solid var(--ink); }
+    .name { padding: var(--space-8) var(--space-4) var(--space-4); }
+  }
+</style>

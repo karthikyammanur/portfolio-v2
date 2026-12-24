@@ -1,0 +1,124 @@
+---
+/**
+ * Seven archive photographs around one numeral. The count is a tile of type on
+ * the same grid, so the mosaic opens with a picture and a number side by side.
+ *
+ *   12 columns   A A 201     8 columns   A A 201     4 columns   A A
+ *                A A B                   A A B                   201 B
+ *                C D E                   C  D                    C D
+ *                G F F                   E  G                    E G
+ *                                        F  F                    F F
+ *
+ * Grayscale at rest, colour under the pointer, exactly as in the archive.
+ */
+import gallery from '../../../content/gallery.json';
+import { site } from '../../lib/site.ts';
+import { displayLocation } from '../../lib/gallery.ts';
+import type { SizePreset } from '../../lib/image.ts';
+import Image from '../Image.astro';
+import Meta from '../primitives/Meta.astro';
+
+const areas = ['a', 'b', 'c', 'd', 'e', 'f', 'g'] as const;
+const presets: Partial<Record<(typeof areas)[number], SizePreset>> = { a: 'mosaicLead', f: 'mosaicWide' };
+const tiles = site.beyond.photos.mosaic.map((pick, index) => ({
+  ...pick, area: areas[index]!, photo: gallery.images.find(({ public_id }) => public_id === pick.public_id)!,
+}));
+---
+
+<div class="mosaic">
+  <p class="count">
+    <span class="beyond-numeral">{gallery.images.length}</span>
+    <Meta>{site.beyond.photos.photos}</Meta>
+  </p>
+  {tiles.map(({ alt, area, photo }) => (
+    <figure class={`tile ${area}`}>
+      <div class="frame">
+        <Image publicId={photo.public_id} width={photo.width} height={photo.height} blur={photo.blur}
+          alt={alt} sizes={presets[area] ?? 'mosaicSmall'} />
+      </div>
+      <Meta as="figcaption">{displayLocation(photo.location)}</Meta>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .mosaic {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* Lets G sit beside E, ahead of the panorama. */
+    grid-auto-flow: dense;
+    gap: var(--space-4) var(--space-3);
+    margin-block-start: var(--space-6);
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    grid-column: span 2;
+  }
+
+  .a, .f { grid-column: 1 / -1; }
+  .a { order: -1; }
+
+  /* The frame owns the shape and the photograph covers it, so tiles beside each
+   * other end on one line whatever their text or source ratio. */
+  .frame {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+  }
+
+  .f .frame { aspect-ratio: 2 / 1; }
+
+  .frame :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: var(--image-filter);
+  }
+
+  @media (hover: hover) {
+    .frame:hover :global(img) { filter: var(--archive-image-color-filter); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .frame :global(img) { transition: filter 120ms linear; }
+  }
+
+  .count {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  @media (width >= 768px) {
+    .mosaic { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    .tile { grid-column: span 4; }
+    .a { grid-area: 1 / 1 / 3 / 6; }
+    .count { grid-area: 1 / 6 / 2 / -1; }
+    .b { grid-area: 2 / 6 / 3 / -1; }
+    .a .frame { aspect-ratio: auto; }
+    .f { grid-column: 1 / -1; }
+    .f .frame { aspect-ratio: 5 / 2; }
+  }
+
+  @media (width >= 1200px) {
+    .mosaic { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .a { grid-area: 1 / 1 / 3 / 9; }
+    .count { grid-area: 1 / 9 / 2 / -1; }
+    .b { grid-area: 2 / 9 / 3 / -1; }
+    .f { grid-area: 4 / 5 / 5 / -1; }
+    .g { grid-area: 4 / 1 / 5 / 5; }
+    .f .frame { aspect-ratio: auto; }
+  }
+</style>

@@ -1,6 +1,11 @@
 ---
 import PhotoPage from '../layouts/PhotoPage.astro';
 import PageTitleBand from '../components/PageTitleBand.astro';
+import Image from '../components/Image.astro';
+import AlbumChart from '../components/beyond/AlbumChart.astro';
+import BookShelf from '../components/beyond/BookShelf.astro';
+import PhotoMosaic from '../components/beyond/PhotoMosaic.astro';
+import TicketStrip from '../components/beyond/TicketStrip.astro';
 import Band from '../components/primitives/Band.astro';
 import Body from '../components/primitives/Body.astro';
 import Container from '../components/primitives/Container.astro';
@@ -9,205 +14,297 @@ import Meta from '../components/primitives/Meta.astro';
 import RowTitle from '../components/primitives/RowTitle.astro';
 import Rule from '../components/primitives/Rule.astro';
 import SectionTitle from '../components/primitives/SectionTitle.astro';
-import Image from '../components/Image.astro';
+import { groupGallery } from '../lib/gallery.ts';
 import { localImage } from '../lib/local-images.ts';
+import { site } from '../lib/site.ts';
 import { slugify } from '../../scripts/schema.ts';
 import beyond from '../../content/beyond.json';
-import { site } from '../lib/site.ts';
+import gallery from '../../content/gallery.json';
 
-const label = { base: [1, 4], md: [1, 3], wide: [1, 4] } as const;
-const content = { base: [1, -1], md: [3, 8], wide: [6, 12] } as const;
-const full = { base: [1, -1] } as const;
+const copy = site.beyond;
+const places = groupGallery(gallery.images);
+
 const albums = beyond.music.albums.map((album) => {
   const slug = slugify(album.title);
   const cover = localImage('albums', slug);
-  if (!cover) throw new Error(`Missing cover for ranked album: ${album.title}`);
+  if (!cover) throw new Error(`Missing cover for ranked album: src/assets/albums/${slug}.jpg`);
   return { ...album, slug, cover };
 });
-// The cover's share of the row after the gap: 40% from 768px up, 33.33% below,
-// matching the grid-template-columns in the style block at each breakpoint.
-const coverSizes = '(min-width: 1472px) 276px, (min-width: 1200px) calc(20vw - 18.4px), (min-width: 768px) calc(25vw - 19.4px), calc(33.33vw - 16px)';
-// The slot never exceeds 276px, so the default ladder's 320w first rung is
-// already oversized and 640w is what a 1280px source actually served. These
-// rungs cover the widest slot at 1x and 2x and nothing beyond it.
-const coverWidths = [160, 276, 414, 552] as const;
-// One poster per band, for the single favorite each one opens with. Portrait
-// artwork, so it carries its own ratio rather than the albums' square.
-const poster = (slug: string) => {
-  const image = localImage('posters', slug);
-  if (!image) throw new Error(`Missing poster: ${slug}`);
-  return image;
-};
-const posterSizes = '(min-width: 1200px) 220px, (min-width: 768px) 25vw, 40vw';
-const posterWidths = [220, 330, 440] as const;
-const proseBands = [
-  { id: 'film', label: site.beyond.film, paragraphs: beyond.film, poster: poster('interstellar') },
-  { id: 'reading', label: site.beyond.reading, paragraphs: beyond.reading, poster: poster('shoe-dog') },
-];
+
+const poster = localImage('posters', 'interstellar');
+if (!poster) throw new Error('Missing poster: interstellar');
+
+const books = beyond.reading.books.map(({ title, author }) => {
+  const byline = author ?? copy.reading.authors[title];
+  if (!byline) throw new Error(`No author for "${title}": name one in the vault list or site.json.`);
+  return { title, author: byline };
+});
+
 ---
 
-<PhotoPage title={site.beyond.title} pagePlate="beyond">
+<PhotoPage title={copy.title} pagePlate="beyond">
   <PageTitleBand slot="title" labelledBy="beyond-title">
     <Container>
-      <SectionTitle as="h1" id="beyond-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>{site.beyond.title}</SectionTitle>
+      <SectionTitle as="h1" id="beyond-title" span={{ base: [1, -1], md: [1, 7], wide: [1, 10] }}>{copy.title}</SectionTitle>
+      <Body class="beyond-lead beyond-intro" span={{ base: [1, -1], md: [1, 7], wide: [1, 8] }}>{beyond.intro}</Body>
     </Container>
   </PageTitleBand>
+
+  <Rule />
+  <Band labelledBy="photos">
+    <Container>
+      <div class="heading">
+        <Meta sectionLabel>{copy.photos.label}</Meta>
+        <SectionTitle as="h2" id="photos">{copy.photos.title}</SectionTitle>
+      </div>
+      <div class="aside"><Body>{beyond.photos}</Body></div>
+      <PhotoMosaic />
+      <p class="places-count">
+        <span class="beyond-numeral">{places.length}</span>
+        <Meta>{copy.photos.places}</Meta>
+      </p>
+      <div class="places">
+        <ul role="list">
+          {places.map(({ slug, label, count }) => (
+            <li><a href={`/archive/${slug}`}><span>{label}</span> <span class="tally">{count}</span></a></li>
+          ))}
+        </ul>
+        <Control href="/archive" filled>{copy.photos.archive}</Control>
+      </div>
+    </Container>
+  </Band>
+
   <Rule />
   <Band labelledBy="music">
-    <Container class="mb-5">
-      <Body span={{ base: [1, -1], md: [1, 7], wide: [1, 7] }}>{site.beyond.intro}</Body>
-    </Container>
     <Container>
-      <Meta as="h2" id="music" span={label}>{site.beyond.music}</Meta>
-      <Container span={content}>
-        <Body span={full}>{beyond.music.lean}</Body>
-        <Meta as="h3" id="albums" span={full}>{site.beyond.ranked_albums}</Meta>
-        <Container as="ol" span={full} ariaLabel={site.beyond.ranked_albums}>
-          {albums.map((album) => (
-            <li class="album" data-album={album.slug}>
-              <div class="album-cover">
-                {/* Lazy, deliberately. Eager-loading the first cover does not pay:
-                    measured, it moves ~250ms out of load delay and straight into
-                    render delay, for a net LCP of 1278ms against 1203ms. The mobile
-                    column width in the style block is what keeps LCP on the text. */}
-                <Image src={album.cover} alt="" localSizes={coverSizes} localWidths={coverWidths} />
-              </div>
-              <div class="album-copy">
-                <Meta>{String(album.rank).padStart(2, '0')}</Meta>
-                <RowTitle as="div">{album.title}</RowTitle>
-                <Body>{album.artist}</Body>
-              </div>
-            </li>
-          ))}
-        </Container>
-        <Meta as="h3" span={full}>{site.beyond.other_favorites}</Meta>
-        <Container as="ul" span={full}>
-          {beyond.music.favorites.map((favorite) => <li class="favorite"><Body>{favorite}</Body></li>)}
-        </Container>
-        <Meta as="h3" span={full}>{site.beyond.live}</Meta>
-        {beyond.music.live.map((paragraph) => <Body span={full}>{paragraph}</Body>)}
-      </Container>
+      <div class="chart-heading">
+        <Meta sectionLabel>{copy.music.label}</Meta>
+        <SectionTitle as="h2" id="music">{copy.music.title}</SectionTitle>
+        <Body>{beyond.music.prose[0]}</Body>
+      </div>
+      <AlbumChart albums={albums} labelledBy="music" />
+      <div class="rotation">
+        <Meta>{copy.music.rotation}</Meta>
+        <Body measure={false}>{beyond.music.favorites.map(({ title }, index) => (
+          <Fragment>{index > 0 && ' / '}<span>{title}</span></Fragment>
+        ))}</Body>
+      </div>
+      <div class="concerts"><Body>{beyond.music.prose[1]}</Body></div>
+      <TicketStrip names={beyond.music.concerts} stub={copy.music.stub} />
     </Container>
   </Band>
-  {proseBands.map((band) => <>
-    <Rule />
-    <Band labelledBy={band.id}>
-      <Container>
-        <Meta as="h2" id={band.id} span={label}>{band.label}</Meta>
-        <Container span={content}>
-          <div class="poster-row">
-            <div class="poster">
-              <Image src={band.poster} alt="" localSizes={posterSizes} localWidths={posterWidths} />
-            </div>
-            <div class="poster-copy">
-              {band.paragraphs.map((paragraph) => <Body>{paragraph}</Body>)}
-            </div>
-          </div>
-        </Container>
-      </Container>
-    </Band>
-  </>)}
+
   <Rule />
-  <Band labelledBy="games">
+  <Band labelledBy="film">
     <Container>
-      <Meta as="h2" id="games" span={label}>{site.beyond.games}</Meta>
-      <Container span={content}>
-        {beyond.games.map((game) => <>
-          <RowTitle as="h3" span={full}>{game.name}</RowTitle>
-          <Body span={full}>{game.detail}</Body>
-        </>)}
-      </Container>
+      <div class="poster">
+        <Image src={poster} alt="" localSizes="(min-width: 1200px) min(25vw, 351px), (min-width: 768px) 37vw, 50vw" localWidths={[220, 351, 526, 702]} />
+      </div>
+      <div class="film-copy">
+        <Meta sectionLabel>{copy.film.label}</Meta>
+        <SectionTitle as="h2" id="film">{copy.film.title}</SectionTitle>
+        <Body class="beyond-lead">{beyond.film.prose}</Body>
+        <Body>{beyond.film.favorites.map((title, index) => (
+          <Fragment>{index > 0 && ' / '}<span class="film">{title}</span></Fragment>
+        ))}</Body>
+        <div class="recent">
+          <Meta>{copy.film.recent}</Meta>
+          <ul role="list">{beyond.film.recent.map((title) => <li><Meta tone="accent">{title}</Meta></li>)}</ul>
+        </div>
+      </div>
     </Container>
   </Band>
+
   <Rule />
-  <Band labelledBy="travel">
+  <Band labelledBy="reading">
     <Container>
-      <Meta as="h2" id="travel" span={label}>{site.beyond.travel}</Meta>
-      <Container span={content}>
-        <Body span={full}>{beyond.travel}</Body>
-        <Body span={full}>{site.beyond.archive_intro}</Body>
-        <div class="archive-link"><Control href="/archive" bordered>{site.beyond.archive_link}</Control></div>
-      </Container>
+      <div class="shelf-copy">
+        <Meta sectionLabel>{copy.reading.label}</Meta>
+        <SectionTitle as="h2" id="reading">{copy.reading.title}</SectionTitle>
+        <Body>{beyond.reading.prose}</Body>
+      </div>
+      <div class="shelf"><BookShelf books={books} labelledBy="reading" /></div>
     </Container>
   </Band>
+
   <Rule />
-  <Band labelledBy="languages">
+  <Band labelledBy="off-screen">
     <Container>
-      <Meta as="h2" id="languages" span={label}>{site.beyond.languages}</Meta>
-      <Body span={content}>{beyond.languages}</Body>
+      <div class="activities-heading">
+        <Meta sectionLabel>{copy.off_screen.label}</Meta>
+        <SectionTitle as="h2" id="off-screen">{copy.off_screen.title}</SectionTitle>
+      </div>
+      {beyond.off_screen.map(({ name, detail }) => (
+        <div class="activity">
+          <RowTitle as="h3">{name}</RowTitle>
+          <Body>{detail}</Body>
+        </div>
+      ))}
     </Container>
   </Band>
 </PhotoPage>
 
 <style>
-  .album, .favorite, .archive-link {
-    grid-column: 1 / -1;
+  /* The page's speaking voice: the homepage statement's setting. */
+  :global(.body.beyond-lead) {
+    font-size: var(--text-row-title);
+    line-height: 1.35;
+    color: var(--ink);
   }
 
-  /*
-   * This is the band's call to action, and the only route to the archive from
-   * here, so it carries the bordered treatment the contact submit and lightbox
-   * controls use. The label steps up from the 10px meta size to body, which is
-   * the largest this control gets before it stops reading as an editorial
-   * control. Padding is tokens, per the section 11 geometry.
-   */
-  .archive-link :global(.control) {
-    font-size: var(--text-body);
-  }
-
-  .archive-link :global(.label) {
-    padding: var(--space-3) var(--space-5);
-  }
-
-  /* Give compact screens more room for the album text. */
-  .album {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    align-items: center;
-    gap: var(--space-4);
-    margin-block-end: var(--space-5);
-  }
-
-  /*
-   * Same two-column row as a ranked album, but the poster column is narrower:
-   * these are portrait, so an equal width would tower over the copy beside it.
-   * The paragraphs stay the LCP element, as on the album rows above.
-   */
-  .poster-row {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    align-items: start;
-    gap: var(--space-4);
-  }
+  /* The fallback face can wrap the intro one line longer than Archivo, and the
+     opening is centred, so a late font would move the whole title. Reserve the
+     longer count. */
+  :global(.beyond-intro) { min-block-size: 5lh; }
 
   @media (width >= 768px) {
-    .poster-row { gap: var(--space-5); }
+    :global(.beyond-intro) { min-block-size: 3lh; }
   }
 
-  .poster-copy {
+  .heading, .aside, .places-count, .places, .chart-heading, .rotation, .concerts,
+  .film-copy, .shelf-copy, .shelf, .activities-heading { grid-column: 1 / -1; min-width: 0; }
+
+  .heading, .chart-heading, .film-copy, .shelf-copy, .activities-heading {
     display: grid;
+    align-content: start;
     gap: var(--space-4);
   }
 
-  .album-cover :global(picture),
-  .album-cover :global(img),
-  .poster :global(picture),
+  .aside { align-self: end; }
+
+  /* Photos: the place index hangs off a numeral that echoes the mosaic's. */
+  .places-count {
+    display: flex;
+    align-items: end;
+    gap: var(--space-3);
+    margin: var(--space-6) 0 0;
+  }
+
+  /* The two counts, here and in the mosaic. */
+  :global(.beyond-numeral) {
+    font-size: calc(var(--text-hero) * 1.4);
+    line-height: var(--leading-hero);
+    letter-spacing: var(--tracking-hero);
+    font-weight: var(--weight-display);
+    color: var(--ink);
+  }
+
+  .places ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-3);
+    margin-block-end: var(--space-6);
+  }
+
+  .places a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--gray-300);
+    font-weight: var(--weight-display);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .places a:hover { color: var(--accent); border-top: 1px solid var(--accent); }
+  .places a:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+  .tally {
+    font-weight: var(--weight-body);
+    font-variant-numeric: tabular-nums;
+
+    @apply text-(--gray-500);
+  }
+
+  /* Music */
+  .chart-heading { margin-block-end: var(--space-5); }
+
+  .rotation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--gray-300);
+  }
+
+  .concerts { margin-block: var(--space-7) var(--space-4); }
+
+  /* Film */
+  .poster { grid-column: 1 / 3; }
+
   .poster :global(img) {
     display: block;
     width: 100%;
     height: auto;
+    filter: var(--image-filter);
+  }
+
+  @media (hover: hover) {
+    .poster:hover :global(img) { filter: var(--archive-image-color-filter); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .poster :global(img) { transition: filter 120ms linear; }
+  }
+
+  .film-copy { margin-block-start: var(--space-4); }
+
+  /* A title never breaks across lines; the line breaks at a slash. */
+  .film { white-space: nowrap; }
+
+  .recent, .recent ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .recent li {
+    display: flex;
+    border: 1px solid var(--accent);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .shelf { margin-block-start: var(--space-5); }
+
+  /* Everything else: five equal cells. From 768px the heading takes the first
+   * cell, which makes six, so the grid closes at two and at three across. */
+  .activities-heading { margin-block-end: var(--space-5); }
+
+  .activity {
+    display: grid;
+    grid-column: span 2;
+    align-content: start;
+    gap: var(--space-2);
+    padding-block: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--gray-300);
   }
 
   @media (width >= 768px) {
-    .album {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      gap: var(--space-5);
-    }
+    .aside, .concerts, .shelf-copy { grid-column: 1 / 7; }
+    .places-count { grid-column: 1 / 4; flex-direction: column; align-items: start; justify-content: start; }
+    .places { grid-column: 4 / -1; margin-block-start: var(--space-6); }
+    .places a { font-size: var(--text-row-title); letter-spacing: var(--tracking-row-title); line-height: var(--leading-row-title); }
+    .tally { font-size: var(--text-body); letter-spacing: 0; }
+    .chart-heading, .rotation { grid-column: 4 / -1; }
+    .poster { grid-column: 1 / 4; }
+    .film-copy { grid-column: 4 / -1; margin-block-start: 0; }
+    .activity, .activities-heading { grid-column: span 4; }
+    .activities-heading { margin: 0; }
   }
 
-  .album-copy {
-    display: grid;
-    gap: var(--space-2);
+  @media (width >= 1200px) {
+    .heading { grid-column: 1 / 8; }
+    .aside { grid-column: 9 / -1; }
+    .places-count { grid-column: 1 / 5; }
+    .places { grid-column: 5 / -1; }
+    .places ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .chart-heading, .rotation { grid-column: 7 / -1; }
+    .film-copy { grid-column: 5 / 12; }
+    .shelf-copy { grid-column: 1 / 5; align-content: end; }
+    .shelf { grid-column: 6 / -1; margin-block-start: 0; }
   }
 </style>

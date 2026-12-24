@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { extractMetrics } from '../scripts/metrics.ts';
 import { isAcademicDetail } from '../scripts/publication.ts';
 import projects from '../content/projects.json';
+import beyond from '../content/beyond.json';
 
 const builtSlugs = ['icd-10-coding-assistant', 'dsa-in-c-plus-plus', 'matcha', 'ct-scan-reconstruction',
   'edutube', 'arkos', 'whack-a-mole-arduino', 'pocket-secretary', 'signlang-ai'];
@@ -57,7 +58,10 @@ it('publishes no grades, non-placement results, removed Beyond phrases, or inter
   expect(html.length).toBeGreaterThan(30);
   for (const file of [...json, ...html]) {
     const raw = readFileSync(file, 'utf8');
-    const text = file.endsWith('.json') ? JSON.stringify(JSON.parse(raw)) : raw.replace(/&#(?:39|x27);|&apos;/gi, "'");
+    const decoded = file.endsWith('.json') ? JSON.stringify(JSON.parse(raw)) : raw.replace(/&#(?:39|x27);|&apos;/gi, "'");
+    // Brief 9.4: "I don't watch much TV" is now in the visitor copy. Only that
+    // exact paragraph may carry it; the phrase stays banned everywhere else.
+    const text = decoded.replaceAll(beyond.film.prose, '');
     expect(text, file).not.toMatch(/\bcourse grade\b|\bGPA\b|\btranscript\b|\[\[00 Main\]\]|did not place|did not rank|one of (?:my|his) most-loved albums|not much anymore|I['’]ve also read|Not currently playing|I don['’]t watch much TV/i);
   }
 });
